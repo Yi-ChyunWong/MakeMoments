@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View, Image } from 'react-native'
-import React from 'react'
+import { Link } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context'
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import Feather from '@expo/vector-icons/Feather';
+import FilterButton from '@/component/explore/FilterButton';
+import EventCard from '@/component/EventCard';
 
 export default function index() {
 
@@ -24,8 +26,20 @@ export default function index() {
 
       <View style={styles.filterRow}>
         {/* <FontAwesome name="filter" size={24} color="black" /> */}
-        <Feather name="filter" size={24} color="black" />
+        <Link href="/explore-filter">
+          <Feather name="filter" size={24} color="black" />
+        </Link>
+
+        <FilterButton name="Today"/>
+        <FilterButton name="Category" />
+        <FilterButton name="Distance" />
       </View>
+
+      <EventCard
+        title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+        time="12:00 PM"
+        location="Dongping's house"
+      />
     </SafeAreaView>
   )
 }
@@ -33,7 +47,9 @@ export default function index() {
 const styles = StyleSheet.create({
   container: {
     width: '100%',
+    height: '100%',
     paddingHorizontal: 12,
+    backgroundColor: 'white',
   },
   logoRowContainer: {
     width: '100%',
@@ -57,5 +73,8 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: "row",
     paddingLeft: 4,
+    alignItems: 'center',
+    columnGap: 10,
+    marginBottom: 10,
   },
 })

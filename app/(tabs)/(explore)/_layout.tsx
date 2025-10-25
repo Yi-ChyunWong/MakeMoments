@@ -6,6 +6,7 @@ export default function _layout() {
     <Stack screenOptions={{headerShown: false}}>
       <Stack.Screen name='index' />
       <Stack.Screen name='explore-map' />
+      <Stack.Screen name='explore-filter' options={{presentation: "modal", headerTitle: "Filters", headerShown: true}}/>
     </Stack>
   )
 }
