@@ -5,7 +5,19 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 export default function TabLayout() {
   return (
     (
-      <Tabs screenOptions={{ tabBarActiveTintColor: 'blue', headerShown: false }}>
+      <Tabs screenOptions={{ 
+        tabBarActiveTintColor: 'blue', 
+        headerShown: false,
+        tabBarStyle: {
+          // Example shadow styles:
+          shadowColor: '#000',           // color of the shadow (iOS)
+          shadowOffset: { width: 0, height: -3 },  // offset (iOS)
+          shadowOpacity: 0.1,            // opacity (iOS)
+          shadowRadius: 3,               // blur radius (iOS)
+          elevation: 5,                  // elevation (Android)
+          backgroundColor: 'white',
+        },
+      }}>
         <Tabs.Screen
           name="(explore)"
           options={{
