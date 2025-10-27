@@ -1,3 +1,4 @@
+
 import EventCard from "@/component/EventCard";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Link } from "expo-router";
@@ -26,7 +27,7 @@ export default function index() {
 
         <View style={styles.logoRowRight}>
           <FontAwesome name="map" size={22} color="black" />
-          <Link href="/explore-search">
+          <Link href="/you-search">
             <FontAwesome name="search" size={22} color="black" />
           </Link>
         </View>
