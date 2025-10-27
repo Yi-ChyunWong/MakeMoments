@@ -1,6 +1,6 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
-import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface MapCompProps {
@@ -41,5 +41,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',    
     alignItems: 'center',
     paddingHorizontal: 12,
+    pointerEvents: 'box-none',
   },
 });
