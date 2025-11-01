@@ -25,7 +25,15 @@ export default function SettingIndexPage() {
       <ProfileSlider></ProfileSlider>
 
       <Text style={[styles.subtitle]}>Distance</Text>
+
+
       <Text style={[styles.subtitle]}>Location</Text>
+      <View>
+        <Text style={[styles.label]}>Current location</Text>
+    
+      </View>
+
+
       <Text style={[styles.subtitle]}>Event preferences</Text>
 
       <Text style={[styles.title]}>Account settings</Text>
@@ -67,12 +75,26 @@ const styles = StyleSheet.create({
 
   title: {
     fontSize: 16,
-    fontWeight: "800"
+    fontWeight: "800",
+    marginTop: 20,
+    marginBottom: 10
   },
 
   subtitle: {
     fontSize: 12,
-    fontWeight: "400"
-  }
+    fontWeight: "300"
+  },
+
+  card: {
+    fontSize: 16,
+    fontWeight: "800",
+    marginTop: 20
+  },
+
+  label: {
+    fontSize: 16,
+    fontWeight: "800",
+    marginTop: 20
+  },
 
 })
