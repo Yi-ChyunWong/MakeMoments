@@ -1,20 +1,25 @@
-import { StyleSheet, Text, View, Button } from 'react-native'
+import { StyleSheet, Text, View, Pressable, Platform } from 'react-native'
 import DateTimePicker, {
   DateTimePickerAndroid,
   DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Platform } from 'react-native';
+import dayjs from 'dayjs';
 
-export default function DateTimeElement() {
-  const [date, setDate] = useState<Date>(new Date());
+interface DateTimeElementProps {
+  date: Date,
+  setDate: (newDate: Date) => void,
+}
+export default function DateTimeElement({date, setDate}: DateTimeElementProps) {
   const [mode, setMode] = useState<'date' | 'time'>('date');
   const [showIOS, setShowIOS] = useState<boolean>(false);
 
-  // handle date change
+  // handle date change (on Android)
   const onChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
     if (event.type === 'dismissed') return;
-    if (selectedDate) setDate(selectedDate);
+    if (selectedDate) {
+      setDate(selectedDate);
+    }
   };
 
   const showMode = (currentMode: 'date' | 'time') => {
@@ -26,24 +31,30 @@ export default function DateTimeElement() {
         onChange,
         mode: currentMode,
         is24Hour: true,
-        display: "spinner",
+        display: currentMode == 'date' ? "calendar" : "spinner",
       });
     } else {
       // Show inline on iOS
-      setShowIOS(true);
+      setShowIOS(!showIOS);
     }
   };
 
-  const showDatepicker = () => showMode('date');
-  const showTimepicker = () => showMode('time');
-
   return (
     <View style={styles.container}>
-      <Button title="Select Date" onPress={showDatepicker} />
-      <Button title="Select Time" onPress={showTimepicker} />
-      <Text style={styles.text}>
-        Selected: {date.toLocaleString()}
-      </Text>
+      <View style={styles.pickerRow}>
+        <Pressable style={styles.pickerButton} onPress={() => showMode('date')}>
+          <Text style={styles.text}>
+            {dayjs(date).format("dddd, MMM DD")}
+          </Text>
+        </Pressable>
+
+        <Pressable style={styles.pickerButton} onPress={() => showMode('time')}>
+          <Text style={styles.text}>
+            {dayjs(date).format("hA")}
+          </Text>
+        </Pressable>
+      </View>
+
 
       {/* Only show inline picker for iOS */}
       {Platform.OS === 'ios' && showIOS && (
@@ -60,17 +71,25 @@ export default function DateTimeElement() {
           style={styles.picker}
         />
       )}
+      
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
+    backgroundColor: "lightblue",
   },
   text: {
     marginVertical: 10,
     fontSize: 16,
+  },
+  pickerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    columnGap: 10,
+  },
+  pickerButton: {
   },
   picker: {
     marginTop: 10,
