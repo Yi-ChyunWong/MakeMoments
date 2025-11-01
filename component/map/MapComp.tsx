@@ -42,5 +42,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     pointerEvents: 'box-none',
+    backgroundColor: 'transparent',
   },
 });
