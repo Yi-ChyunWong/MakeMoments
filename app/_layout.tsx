@@ -1,15 +1,13 @@
-import { LocationContext } from '@/context/LocationContext';
+import { LocationProvider } from '@/context/LocationContext';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
-import React from 'react';
+import * as SplashScreen from 'expo-splash-screen';
+
+SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
-  const { currLat, currLon } = React.useContext(LocationContext);
-
-  const safeLat = currLat ?? 35.994034;   
-  const safeLon = currLon ?? -78.898621;
   return (
-    <LocationContext.Provider value={{ currLat: safeLat, currLon: safeLon }}>
+    <LocationProvider>
       <Tabs screenOptions={{ 
           tabBarActiveTintColor: 'blue', 
           headerShown: false,
@@ -45,6 +43,6 @@ export default function TabLayout() {
             }}
           />
         </Tabs>
-      </LocationContext.Provider>
-    )
+    </LocationProvider>
+  )
 }
