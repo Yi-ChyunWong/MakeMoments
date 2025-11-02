@@ -1,6 +1,6 @@
 import EventCard from "@/component/EventCard";
+import FilterButton from "@/component/filter/FilterButton";
 import LogoRow from "@/component/LogoRow";
-import FilterButton from "@/component/explore/FilterButton";
 import Feather from "@expo/vector-icons/Feather";
 import { Link } from "expo-router";
 import { useState } from "react";
