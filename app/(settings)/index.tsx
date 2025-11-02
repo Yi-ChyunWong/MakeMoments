@@ -2,8 +2,8 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 //Import components
-import ProfileCard from '@/component/settings/profileCard';
-import ProfileSlider from '@/component/settings/profileSlider';
+import ProfileSlider from '@/component/DistanceSlider';
+import ProfileCard from '@/component/settings/ProfileCard';
 
 export default function SettingIndexPage() {
   return (

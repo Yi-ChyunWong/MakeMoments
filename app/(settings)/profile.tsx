@@ -2,21 +2,21 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 //Import components
-import ProfileCard from '@/component/settings/profileCard';
-import ProfileSlider from '@/component/settings/profileSlider';
+import ProfileSlider from '@/component/DistanceSlider';
+import ProfileCard from '@/component/settings/ProfileCard';
 
 export default function SettingIndexPage() {
   return (
     <SafeAreaView style={[styles.container]}>
 
       <View style={styles.logoRowContainer}>
-              <View style={styles.logoRowLeft}>
-                <Image
-                  source={require("@/assets/images/icon-inside.png")}
-                  style={styles.logo}
-                />
-              </View>
+        <View style={styles.logoRowLeft}>
+          <Image
+            source={require("@/assets/images/icon-inside.png")}
+            style={styles.logo}
+          />
         </View>
+      </View>
 
       <Text style={[styles.title]}>Profile</Text>
       <ProfileCard userName='Don Boulia'></ProfileCard>
@@ -26,7 +26,7 @@ export default function SettingIndexPage() {
 
       <Text style={[styles.subtitle]}>Distance</Text>
       <Text style={[styles.subtitle]}>Location</Text>
-       <Text style={[styles.subtitle]}>Event preferences</Text>
+      <Text style={[styles.subtitle]}>Event preferences</Text>
 
       <Text style={[styles.title]}>Account settings</Text>
 
@@ -65,12 +65,12 @@ const styles = StyleSheet.create({
     height: 32,
   },
 
-  title:{
+  title: {
     fontSize: 16,
     fontWeight: "800"
   },
 
-  subtitle:{
+  subtitle: {
     fontSize: 12,
     fontWeight: "400"
   }

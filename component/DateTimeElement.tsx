@@ -78,11 +78,12 @@ export default function DateTimeElement({date, setDate}: DateTimeElementProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "lightblue",
+    padding: 4,
+    borderRadius: 10,
   },
   text: {
     marginVertical: 10,
-    fontSize: 16,
+    fontSize: 14,
   },
   pickerRow: {
     flexDirection: "row",
@@ -92,6 +93,6 @@ const styles = StyleSheet.create({
   pickerButton: {
   },
   picker: {
-    marginTop: 10,
+
   },
 });

@@ -1,5 +1,6 @@
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import Slider from "@react-native-community/slider";
-import React, { useState } from "react";
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 export default function ProfileSlider() {
@@ -8,7 +9,10 @@ export default function ProfileSlider() {
   return (
     <View style={styles.wrap}>
       <View style={styles.header}>
-        <Text style={styles.label}>Distance</Text>
+        <View style={styles.distanceTitle}>
+          <MaterialIcons name="location-on" size={20} color="black" />
+          <Text style={styles.label}>Distance</Text>
+        </View>
         <Text style={styles.valueLabel}>{value} miles</Text>
       </View>
 
@@ -29,11 +33,13 @@ export default function ProfileSlider() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: 16, paddingVertical: 12 },
+  wrap: { width: "100%"},
 
-  header: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
+  header: { width: "100%", flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
 
-  label: { fontSize: 14, fontWeight: "600" },
+  distanceTitle: { flexDirection: "row", columnGap: 5, alignItems: "center" },
+
+  label: { fontSize: 16, fontWeight: 600 },
 
   valueLabel: { fontSize: 13, color: "#666" },
 

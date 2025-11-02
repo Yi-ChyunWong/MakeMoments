@@ -1,5 +1,5 @@
 import SearchCard from "@/component/SearchCard";
-import FilterButton from "@/component/explore/FilterButton";
+import FilterButton from "@/component/filter/FilterButton";
 import { FontAwesome } from "@expo/vector-icons";
 import Feather from "@expo/vector-icons/Feather";
 import { Link, useRouter } from "expo-router";
