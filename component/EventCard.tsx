@@ -1,5 +1,4 @@
 import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
-import React from "react";
 import {
   Image,
   Pressable,
@@ -43,11 +42,7 @@ export default function EventCard({
 
   return (
     <Pressable style={({ pressed }) => [styles.container, pressed && styles.pressed]}>
-      <Image
-        source={eventImage}
-        style={styles.imagestyle}
-        resizeMode="cover"
-      />
+      
 
       <View style={styles.cardContent}>
         {/* host row: small circle logo + host name */}
@@ -84,7 +79,14 @@ export default function EventCard({
           ) : null}
         </View>
 
+          
       </View>
+
+          <Image
+        source={eventImage}
+        style={styles.imagestyle}
+        resizeMode="cover"
+      />
 
     </Pressable>
 
@@ -99,19 +101,20 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 6,
-    alignItems: "flex-start",
+    alignItems: "center",
     columnGap: 12,
   },
 
   imagestyle: {
-    width: 88,
-    height: 88,
+    width: 140,
+    height:140,
     borderRadius: 10,
     backgroundColor: "#e8e8e8",
+    
   },
 
   hostText: {
-    fontSize: 8,
+    fontSize: 14,
     color: "#333",
     fontWeight: "600",
   },
@@ -135,7 +138,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 10,
+    fontSize: 16,
     fontWeight: "800",
     color: "#111",
     marginBottom: 8,
@@ -161,13 +164,13 @@ const styles = StyleSheet.create({
 
   detailsTextTime: {
     marginLeft: 8,
-    fontSize: 8,
+    fontSize: 14,
     color: "#222",
   },
 
   detailsTextLocation: {
     marginLeft: 8,
-    fontSize: 8,
+    fontSize: 14,
     color: "#222",
     paddingLeft: 4,
   },

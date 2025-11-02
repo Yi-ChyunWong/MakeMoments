@@ -1,29 +1,22 @@
 import EventCard from "@/component/EventCard";
 import FilterButton from "@/component/filter/FilterButton";
+import LogoRow from "@/component/LogoRow";
 import Feather from "@expo/vector-icons/Feather";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Link } from "expo-router";
-import { Image, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function index() {
+  const [isMapView, setIsMapView] = useState(false);
+
   return (
     <SafeAreaView style={[styles.container]}>
-      <View style={styles.logoRowContainer}>
-        <View style={styles.logoRowLeft}>
-          <Image
-            source={require("@/assets/images/icon-inside.png")}
-            style={styles.logo}
-          />
-        </View>
-
-        <View style={styles.logoRowRight}>
-          <FontAwesome name="map" size={22} color="black" />
-          <Link href="/explore-search">
-            <FontAwesome name="search" size={22} color="black" />
-          </Link>
-        </View>
-      </View>
+      <LogoRow
+        isMapView={isMapView}
+        setIsMapView={setIsMapView}
+        searchLink="/explore-search"
+      />
 
       <View style={styles.filterRow}>
         {/* <FontAwesome name="filter" size={24} color="black" /> */}

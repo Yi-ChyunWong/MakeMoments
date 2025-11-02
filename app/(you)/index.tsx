@@ -1,121 +1,54 @@
-
 import EventCard from "@/component/EventCard";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { Link } from "expo-router";
+import LogoRow from "@/component/LogoRow";
+import YouMap from "@/component/map/you-map";
+import YouTop from "@/component/you/YouTop";
 import { useState } from "react";
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function index() {
+export default function Index() {
+  const [isMapView, setIsMapView] = useState(false);
   const [isSelected, setIsSelected] = useState(2);
   return (
-    <SafeAreaView style={[styles.container]}>
-      <View style={styles.logoRowContainer}>
-        <View style={styles.logoRowLeft}>
-          <Image
-            source={require("@/assets/images/icon-inside.png")}
-            style={styles.logo}
+    <>
+      {isMapView && (
+        <YouMap>
+          <LogoRow
+            isMapView={isMapView}
+            setIsMapView={setIsMapView}
+            searchLink="/you-search"
           />
-        </View>
-
-        <View style={styles.logoRowRight}>
-          <FontAwesome name="map" size={22} color="black" />
-          <Link href="/you-search">
-            <FontAwesome name="search" size={22} color="black" />
-          </Link>
-        </View>
-      </View>
-      <View
-        style={{
-          height: 40,
-          flexDirection: "row",
-          justifyContent: "center",
-          paddingTop: 10,
-        }}
-      >
-        <Pressable
-          onPress={() => setIsSelected(1)}
-          style={{ flex: 1, alignItems: "center" }}
-        >
-          <Text
-            style={[
-              {
-                fontWeight: "bold",
-                fontSize: 16,
-              },
-              isSelected === 1 && {
-                borderBottomWidth: 3,
-                borderColor: "black",
-              },
-            ]}
-          >
-            Upcoming
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setIsSelected(2)}
-          style={{ flex: 1, alignItems: "center" }}
-        >
-          <Text
-            style={[
-              {
-                fontWeight: "bold",
-                fontSize: 16,
-              },
-              isSelected === 2 && {
-                borderBottomWidth: 3,
-                borderColor: "black",
-              },
-            ]}
-          >
-            Saved
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setIsSelected(3)}
-          style={{ flex: 1, alignItems: "center" }}
-        >
-          <Text
-            style={[
-              {
-                fontWeight: "bold",
-                fontSize: 16,
-              },
-              isSelected === 3 && {
-                borderBottomWidth: 3,
-                borderColor: "black",
-              },
-            ]}
-          >
-            Past
-          </Text>
-        </Pressable>
-      </View>
-      <ScrollView style={{ gap: 50, marginTop: 10 }}>
-        <EventCard
-          title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-          time="12:00 PM"
-          location="Dongping's house"
-        />
-        <EventCard
-          title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-          time="12:00 PM"
-          location="Dongping's house"
-        />
-        <EventCard
-          title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-          time="12:00 PM"
-          location="Dongping's house"
-        />
-      </ScrollView>
-    </SafeAreaView>
+          <YouTop isSelected={isSelected} setIsSelected={setIsSelected} />
+        </YouMap>
+      )}
+      {!isMapView && (
+        <SafeAreaView style={styles.container}>
+          <LogoRow
+            isMapView={isMapView}
+            setIsMapView={setIsMapView}
+            searchLink="/you-search"
+          />
+          <YouTop isSelected={isSelected} setIsSelected={setIsSelected} />
+          <ScrollView style={{ gap: 50, marginTop: 10 }}>
+            <EventCard
+              title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+              time="12:00 PM"
+              location="Dongping's house"
+            />
+            <EventCard
+              title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+              time="12:00 PM"
+              location="Dongping's house"
+            />
+            <EventCard
+              title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+              time="12:00 PM"
+              location="Dongping's house"
+            />
+          </ScrollView>
+        </SafeAreaView>
+      )}
+    </>
   );
 }
 
@@ -124,7 +57,6 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     paddingHorizontal: 12,
-    backgroundColor: "white",
   },
   logoRowContainer: {
     width: "100%",
