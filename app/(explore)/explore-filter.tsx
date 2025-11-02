@@ -7,10 +7,12 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, Image} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import SourceButton from '@/component/filter/SourceButton';
+import { useRouter } from 'expo-router';
 
 export default function ExploreFilterPage() {
   const [startDate, setStartDate] = useState<Date>(new Date());
   const [endDate, setEndDate] = useState<Date>(new Date());
+  const router = useRouter();
 
   return (
     <SafeAreaView style={[styles.container]}>
@@ -60,11 +62,11 @@ export default function ExploreFilterPage() {
       </ScrollView>
 
       <View style={[styles.buttonRow]}>
-        <Pressable style={styles.button}>
+        <Pressable style={styles.button} onPress={() => router.back()}>
           <Text style={styles.buttonText}>Cancel</Text>
         </Pressable>
 
-        <Pressable style={styles.button}>
+        <Pressable style={styles.button} onPress={() => router.back()}>
           <Text style={[styles.buttonText, { color: "blue" }]}>Apply</Text>
         </Pressable>
       </View>
