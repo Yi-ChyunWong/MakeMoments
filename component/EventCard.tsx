@@ -1,23 +1,16 @@
 import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
-import {
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 //Card properties
 export interface EventCardProps {
   title: string;
   host?: string;
   time: string;
+  date: Date;
   location: string;
   imageUri?: string;
   hostUri?: string;
 }
-
 
 export default function EventCard({
   title,
@@ -25,9 +18,8 @@ export default function EventCard({
   time,
   location,
   imageUri,
-  hostUri
+  hostUri,
 }: EventCardProps) {
-
   //Set Default images
   const eventImage = imageUri
     ? { uri: imageUri }
@@ -39,14 +31,15 @@ export default function EventCard({
 
   const hostName = host || "Unknown host";
 
-
   return (
-    <Pressable style={({ pressed }) => [styles.container, pressed && styles.pressed]}>
-      
+    <Pressable
+      style={({ pressed }) => [styles.container, pressed && styles.pressed]}
+    >
+      <Image source={eventImage} style={styles.imagestyle} resizeMode="cover" />
 
       <View style={styles.cardContent}>
         {/* host row: small circle logo + host name */}
-        <View style={styles.hostRow}>
+        {/* <View style={styles.hostRow}>
           <Image
             source={hostImage}
             style={styles.hostLogo}
@@ -55,7 +48,7 @@ export default function EventCard({
           <Text style={styles.hostText} numberOfLines={1} ellipsizeMode="tail">
             {hostName}
           </Text>
-        </View>
+        </View> */}
 
         {/* Title */}
         <Text style={styles.title} numberOfLines={2} ellipsizeMode="tail">
@@ -74,43 +67,40 @@ export default function EventCard({
           {location ? (
             <View style={styles.detailsIconLocation}>
               <FontAwesome name="map-marker" size={14} />
-              <Text style={styles.detailsTextLocation}>{location}</Text>
+              <Text
+                style={styles.detailsTextLocation}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {location}
+              </Text>
             </View>
           ) : null}
         </View>
-
-          
       </View>
-
-          <Image
-        source={eventImage}
-        style={styles.imagestyle}
-        resizeMode="cover"
-      />
-
     </Pressable>
-
-
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     backgroundColor: "#F5F1F1", // pale background like your design
+    // backgroundColor: "white",
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 6,
-    alignItems: "center",
+    // alignItems: "center",
+    alignItems: "flex-start",
     columnGap: 12,
   },
 
   imagestyle: {
-    width: 140,
-    height:140,
+    width: 96,
+    height: 72,
     borderRadius: 10,
     backgroundColor: "#e8e8e8",
-    
+    // objectFit: "contain",
   },
 
   hostText: {
@@ -180,5 +170,4 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     color: "#222",
   },
-
 });
