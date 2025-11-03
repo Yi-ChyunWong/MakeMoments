@@ -1,19 +1,18 @@
-import { StyleSheet, Text, View, Pressable, Platform } from 'react-native'
 import DateTimePicker, {
   DateTimePickerAndroid,
   DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
-import { useState } from 'react';
 import dayjs from 'dayjs';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface DateTimeElementProps {
   date: Date,
   setDate: (newDate: Date) => void,
 }
-export default function DateTimeElement({date, setDate}: DateTimeElementProps) {
-  const [mode, setMode] = useState<'date' | 'time'>('date');
-  const [showIOS, setShowIOS] = useState<boolean>(false);
 
+type Mode = "date" | "time";
+
+export default function DateTimeElement({ date, setDate }: DateTimeElementProps) {
   // handle date change (on Android)
   const onChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
     if (event.type === 'dismissed') return;
@@ -22,8 +21,7 @@ export default function DateTimeElement({date, setDate}: DateTimeElementProps) {
     }
   };
 
-  const showMode = (currentMode: 'date' | 'time') => {
-    setMode(currentMode);
+  const showMode = (currentMode: Mode) => {
     if (Platform.OS === 'android') {
       // Use Android's modal picker
       DateTimePickerAndroid.open({
@@ -31,47 +29,56 @@ export default function DateTimeElement({date, setDate}: DateTimeElementProps) {
         onChange,
         mode: currentMode,
         is24Hour: true,
-        display: currentMode == 'date' ? "calendar" : "spinner",
+        display: currentMode === "date" ? "calendar" : "spinner"
       });
-    } else {
-      // Show inline on iOS
-      setShowIOS(!showIOS);
     }
   };
 
   return (
     <View style={styles.container}>
-      <View style={styles.pickerRow}>
-        <Pressable style={styles.pickerButton} onPress={() => showMode('date')}>
-          <Text style={styles.text}>
-            {dayjs(date).format("dddd, MMM DD")}
-          </Text>
-        </Pressable>
+      {Platform.OS === 'android' && (
+        <View style={styles.pickerRow}>
+          <Pressable style={styles.pickerButton} onPress={() => showMode('date')}>
+            <Text style={styles.text}>
+              {dayjs(date).format("dddd, MMM DD")}
+            </Text>
+          </Pressable>
 
-        <Pressable style={styles.pickerButton} onPress={() => showMode('time')}>
-          <Text style={styles.text}>
-            {dayjs(date).format("hA")}
-          </Text>
-        </Pressable>
-      </View>
-
+          <Pressable style={styles.pickerButton} onPress={() => showMode('time')}>
+            <Text style={styles.text}>
+              {dayjs(date).format("hA")}
+            </Text>
+          </Pressable>
+        </View>
+      )}
 
       {/* Only show inline picker for iOS */}
-      {Platform.OS === 'ios' && showIOS && (
-        <DateTimePicker
-          testID="dateTimePicker"
-          value={date}
-          mode={mode}
-          display="spinner"
-          onChange={(event, selectedDate) => {
-            if (event.type !== 'dismissed') {
-              setDate(selectedDate || date);
-            }
-          }}
-          style={styles.picker}
-        />
+      {Platform.OS === 'ios' && (
+        <View style={styles.pickerRow}>
+          <DateTimePicker
+            testID="dateTimePicker"
+            value={date}
+            mode='date'
+            display="default"
+            onChange={(event, selectedDate) => {
+              if (event.type !== 'dismissed') {
+                setDate(selectedDate || date);
+              }
+            }}
+          />
+          <DateTimePicker
+            testID="dateTimePicker"
+            value={date}
+            mode='time'
+            display="default"
+            onChange={(event, selectedDate) => {
+              if (event.type !== 'dismissed') {
+                setDate(selectedDate || date);
+              }
+            }}
+          />
+        </View>
       )}
-      
     </View>
   );
 };
@@ -91,8 +98,5 @@ const styles = StyleSheet.create({
     columnGap: 10,
   },
   pickerButton: {
-  },
-  picker: {
-
   },
 });
