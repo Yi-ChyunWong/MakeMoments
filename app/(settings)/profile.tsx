@@ -1,5 +1,3 @@
-
-// screens/ProfileScreen.tsx
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
 import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -35,12 +33,11 @@ export default function ProfileScreen() {
       aspect: [1, 1],
     });
 
-    // NEW API: check `canceled` and read uri from assets
     if (!result.canceled && result.assets && result.assets.length > 0) {
       const uri = result.assets[0].uri;
       setLocalImage(uri);
     }
-  } // <-- make sure this closes!
+  }
 
   // take photo with camera
   async function takePhoto() {
@@ -60,7 +57,7 @@ export default function ProfileScreen() {
       const uri = result.assets[0].uri;
       setLocalImage(uri);
     }
-  } // <-- and this closes too
+  }
 
   function onSave() {
     setName(localName || "Unnamed");
@@ -99,6 +96,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {/* --- KEEP THE REST INSIDE THE SAME CONTAINER --- */}
         <View style={styles.field}>
           <Text style={styles.label}>Name</Text>
           <TextInput value={localName} onChangeText={setLocalName} style={styles.input} />

@@ -1,6 +1,6 @@
+import { usePreferences } from "@/context/PreferencesContext"; // adjust the path as needed
 import Slider from "@react-native-community/slider";
 import { StyleSheet, Text, View } from "react-native";
-import { usePreferences } from "../../context/PreferencesContext"; // adjust the path as needed
 
 export default function ProfileSlider() {
   // use distance and setter from the global context

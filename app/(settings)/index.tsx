@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 // Import components
 import CategoryChip from "@/component/settings/CategoryChip";
-import ProfileCard from "@/component/settings/profileCard";
+import ProfileCard from "@/component/settings/ProfileCard";
 import ProfileSlider from "@/component/settings/profileSlider";
 import { LocationContext } from "../../context/LocationContext";
 import { Category, usePreferences } from "../../context/PreferencesContext";
