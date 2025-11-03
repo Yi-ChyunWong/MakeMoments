@@ -6,7 +6,7 @@ import Feather from "@expo/vector-icons/Feather";
 import { Link } from "expo-router";
 import { useContext, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const ticketmasterKey = process.env.EXPO_PUBLIC_TICKETMASTER_API_KEY;
 const ticketmasterURL = process.env.EXPO_PUBLIC_TICKETMASTER_ROOT_URL;
@@ -68,63 +68,61 @@ export default function index() {
   }, []);
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <LogoRow
-          isMapView={isMapView}
-          setIsMapView={setIsMapView}
-          searchLink="/explore-search"
-        />
+    <SafeAreaView style={styles.container}>
+      <LogoRow
+        isMapView={isMapView}
+        setIsMapView={setIsMapView}
+        searchLink="/explore-search"
+      />
 
-        <View style={styles.filterRow}>
-          {/* <FontAwesome name="filter" size={24} color="black" /> */}
-          <Link href="/explore-filter">
-            <Feather name="filter" size={24} color="black" />
-          </Link>
+      <View style={styles.filterRow}>
+        {/* <FontAwesome name="filter" size={24} color="black" /> */}
+        <Link href="/explore-filter">
+          <Feather name="filter" size={24} color="black" />
+        </Link>
 
-          <FilterButton name="Today" />
-          <FilterButton name="Category" />
-          <FilterButton name="Distance" />
+        <FilterButton name="Today" />
+        <FilterButton name="Category" />
+        <FilterButton name="Distance" />
+      </View>
+      <ScrollView>
+        <View style={styles.scroll}>
+          <Text>Oct 12 / Sunday</Text>
+          <EventCard
+            title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+            time="12:00 PM"
+            location="Dongping's house"
+            date={new Date("2025-10-12")}
+          />
+          {loadedEvents.map((event, index) => {
+            display = false;
+            if (lastDate.getTime() !== event.date.getTime()) {
+              display = true;
+              lastDate = event.date;
+            }
+            return (
+              <View key={index}>
+                {display && (
+                  <Text>
+                    {lastDate.toLocaleString("en-US", { month: "short" })}{" "}
+                    {lastDate.getDate()}
+                    {" / "}
+                    {lastDate.toLocaleString("en-US", { weekday: "long" })}
+                  </Text>
+                )}
+                <EventCard
+                  title={event.title}
+                  time={event.time}
+                  location={event.location}
+                  date={event.date}
+                  imageUri={event.imageUri}
+                />
+              </View>
+            );
+          })}
         </View>
-        <ScrollView>
-          <View style={styles.scroll}>
-            <Text>Oct 12 / Sunday</Text>
-            <EventCard
-              title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-              time="12:00 PM"
-              location="Dongping's house"
-              date={new Date("2025-10-12")}
-            />
-            {loadedEvents.map((event, index) => {
-              display = false;
-              if (lastDate.getTime() !== event.date.getTime()) {
-                display = true;
-                lastDate = event.date;
-              }
-              return (
-                <View key={index}>
-                  {display && (
-                    <Text>
-                      {lastDate.toLocaleString("en-US", { month: "short" })}{" "}
-                      {lastDate.getDate()}
-                      {" / "}
-                      {lastDate.toLocaleString("en-US", { weekday: "long" })}
-                    </Text>
-                  )}
-                  <EventCard
-                    title={event.title}
-                    time={event.time}
-                    location={event.location}
-                    date={event.date}
-                    imageUri={event.imageUri}
-                  />
-                </View>
-              );
-            })}
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </SafeAreaProvider>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
