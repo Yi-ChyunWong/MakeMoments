@@ -1,4 +1,4 @@
-import { usePreferences } from "@/context/PreferencesContext"; // adjust the path as needed
+import { usePreferences } from "@/context/PreferencesContext";
 import Slider from "@react-native-community/slider";
 import { StyleSheet, Text, View } from "react-native";
 
