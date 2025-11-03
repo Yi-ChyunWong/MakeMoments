@@ -1,9 +1,10 @@
 import EventCard, { EventCardProps } from "@/component/EventCard";
-import FilterButton from "@/component/filter/FilterButton";
 import LogoRow from "@/component/LogoRow";
+import FilterButton from "@/component/filter/FilterButton";
+import { CalendarContext } from "@/context/CalendarContext";
 import Feather from "@expo/vector-icons/Feather";
 import { Link } from "expo-router";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -17,8 +18,18 @@ interface Images {
 
 export default function index() {
   const [isMapView, setIsMapView] = useState(false);
-  const [events, setEvents] = useState<EventCardProps[]>([]);
+  const [loadedEvents, setLoadedEvents] = useState<EventCardProps[]>([]);
   const numEvents = 20;
+  const {
+    status,
+    calendars,
+    events,
+    getCalendars,
+    getEventsFromCalendars,
+    createEvent,
+  } = useContext(CalendarContext);
+  console.log("status: ", status);
+  console.log("calendar: ", calendars);
 
   let lastDate: Date = new Date("2000-01-01");
   let display = true;
@@ -51,7 +62,7 @@ export default function index() {
           });
         }
       }
-      setEvents(newEvents);
+      setLoadedEvents(newEvents);
     };
     loadEvents();
   }, []);
@@ -84,7 +95,7 @@ export default function index() {
               location="Dongping's house"
               date={new Date("2025-10-12")}
             />
-            {events.map((event, index) => {
+            {loadedEvents.map((event, index) => {
               display = false;
               if (lastDate.getTime() !== event.date.getTime()) {
                 display = true;
