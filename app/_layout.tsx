@@ -1,3 +1,4 @@
+import CalendarProvider from '@/context/CalendarContext';
 import { LocationProvider } from '@/context/LocationContext';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
@@ -8,8 +9,9 @@ SplashScreen.preventAutoHideAsync();
 export default function TabLayout() {
   return (
     <LocationProvider>
-      <Tabs screenOptions={{ 
-          tabBarActiveTintColor: 'blue', 
+      <CalendarProvider>
+        <Tabs screenOptions={{
+          tabBarActiveTintColor: 'blue',
           headerShown: false,
           tabBarStyle: {
             // Example shadow styles:
@@ -43,6 +45,7 @@ export default function TabLayout() {
             }}
           />
         </Tabs>
+      </CalendarProvider>
     </LocationProvider>
   )
 }
