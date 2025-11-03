@@ -1,4 +1,7 @@
 import { LocationProvider } from '@/context/LocationContext';
+import { PreferencesProvider } from "@/context/PreferencesContext";
+import { ProfileProvider } from "@/context/ProfileContext";
+
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -7,6 +10,8 @@ SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
   return (
+    <PreferencesProvider>
+    <ProfileProvider>
     <LocationProvider>
       <Tabs screenOptions={{ 
           tabBarActiveTintColor: 'blue', 
@@ -44,5 +49,7 @@ export default function TabLayout() {
           />
         </Tabs>
     </LocationProvider>
+    </ProfileProvider>
+  </PreferencesProvider>
   )
 }

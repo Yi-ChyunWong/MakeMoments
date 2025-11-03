@@ -1,78 +1,152 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-//Import components
-import ProfileCard from '@/component/settings/profileCard';
-import ProfileSlider from '@/component/settings/profileSlider';
+// screens/ProfileScreen.tsx
+import * as ImagePicker from "expo-image-picker";
+import { useEffect, useState } from "react";
+import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function SettingIndexPage() {
+import { useProfile } from "@/context/ProfileContext";
+
+export default function ProfileScreen() {
+  const { name, about, imageUri, setName, setAbout, setImageUri, clearProfile } = useProfile();
+
+  const [localName, setLocalName] = useState(name);
+  const [localAbout, setLocalAbout] = useState(about ?? "");
+  const [localImage, setLocalImage] = useState<string | null>(imageUri ?? null);
+
+  useEffect(() => {
+    setLocalName(name);
+    setLocalAbout(about ?? "");
+    setLocalImage(imageUri ?? null);
+  }, [name, about, imageUri]);
+
+  // pick from gallery
+  async function pickImage() {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert("Permission needed", "Allow access to your photos to pick a profile image.");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 0.8,
+      allowsEditing: true,
+      aspect: [1, 1],
+    });
+
+    // NEW API: check `canceled` and read uri from assets
+    if (!result.canceled && result.assets && result.assets.length > 0) {
+      const uri = result.assets[0].uri;
+      setLocalImage(uri);
+    }
+  } // <-- make sure this closes!
+
+  // take photo with camera
+  async function takePhoto() {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert("Permission needed", "Allow camera access to take a photo.");
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (!result.canceled && result.assets && result.assets.length > 0) {
+      const uri = result.assets[0].uri;
+      setLocalImage(uri);
+    }
+  } // <-- and this closes too
+
+  function onSave() {
+    setName(localName || "Unnamed");
+    setAbout(localAbout || null);
+    setImageUri(localImage ?? null);
+    Alert.alert("Saved", "Your profile was updated.");
+  }
+
+  function onClear() {
+    clearProfile();
+  }
+
   return (
-    <SafeAreaView style={[styles.container]}>
+    <SafeAreaView style={styles.safe}>
+      <View style={styles.container}>
+        <Text style={styles.header}>Profile</Text>
 
-      <View style={styles.logoRowContainer}>
-              <View style={styles.logoRowLeft}>
-                <Image
-                  source={require("@/assets/images/icon-inside.png")}
-                  style={styles.logo}
-                />
+        <View style={styles.center}>
+          <Pressable onPress={pickImage} style={styles.avatarWrap}>
+            {localImage ? (
+              <Image source={{ uri: localImage }} style={styles.avatar} />
+            ) : (
+              <View style={[styles.avatar, styles.avatarPlaceholder]}>
+                <Text style={styles.avatarPlaceholderText}>Add</Text>
               </View>
+            )}
+          </Pressable>
+
+          <View style={styles.actionRow}>
+            <Pressable style={styles.smallButton} onPress={pickImage}>
+              <Text style={styles.smallText}>Choose</Text>
+            </Pressable>
+            <Pressable style={styles.smallButton} onPress={takePhoto}>
+              <Text style={styles.smallText}>Take Photo</Text>
+            </Pressable>
+          </View>
         </View>
 
-      <Text style={[styles.title]}>Profile</Text>
-      <ProfileCard userName='Don Boulia'></ProfileCard>
+        <View style={styles.field}>
+          <Text style={styles.label}>Name</Text>
+          <TextInput value={localName} onChangeText={setLocalName} style={styles.input} />
+        </View>
 
-      <Text style={[styles.title]}>Preferences</Text>
-      <ProfileSlider></ProfileSlider>
+        <View style={styles.field}>
+          <Text style={styles.label}>About</Text>
+          <TextInput
+            value={localAbout}
+            onChangeText={setLocalAbout}
+            style={[styles.input, { height: 100 }]}
+            multiline
+          />
+        </View>
 
-      <Text style={[styles.subtitle]}>Distance</Text>
-      <Text style={[styles.subtitle]}>Location</Text>
-       <Text style={[styles.subtitle]}>Event preferences</Text>
-
-      <Text style={[styles.title]}>Account settings</Text>
-
-
-
-
+        <View style={styles.footer}>
+          <Pressable style={styles.clearBtn} onPress={onClear}>
+            <Text style={styles.clearText}>Clear</Text>
+          </Pressable>
+          <Pressable style={styles.saveBtn} onPress={onSave}>
+            <Text style={styles.saveText}>Apply</Text>
+          </Pressable>
+        </View>
+      </View>
     </SafeAreaView>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: "white" },
+  container: { padding: 16, flex: 1 },
+  header: { fontSize: 18, fontWeight: "700", textAlign: "center", marginBottom: 20 },
+  center: { alignItems: "center", marginBottom: 20 },
+  avatarWrap: {},
+  avatar: { width: 160, height: 160, borderRadius: 160, backgroundColor: "#eee" },
+  avatarPlaceholder: { alignItems: "center", justifyContent: "center" },
+  avatarPlaceholderText: { color: "#999" },
+  actionRow: { flexDirection: "row", marginTop: 8, gap: 8 },
+  smallButton: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: "#ddd" },
+  smallText: { fontSize: 14 },
 
-  container: {
-    width: '100%',
-    height: '100%',
-    paddingHorizontal: 12,
-    backgroundColor: 'white',
-  },
+  field: { marginBottom: 16 },
+  label: { fontSize: 14, color: "#333", marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: "#eee", borderRadius: 8, padding: 12, fontSize: 14 },
 
-  logoRowContainer: {
-    width: '100%',
-    flexDirection: "row",
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  logoRowLeft: {
-    flexDirection: "row",
-  },
-  logoRowRight: {
-    flexDirection: "row",
-    columnGap: 20,
-  },
-  logo: {
-    width: 32,
-    height: 32,
-  },
-
-  title:{
-    fontSize: 16,
-    fontWeight: "800"
-  },
-
-  subtitle:{
-    fontSize: 12,
-    fontWeight: "400"
-  }
-
-})
+  footer: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 24 },
+  clearBtn: { padding: 12 },
+  clearText: { color: "#333" },
+  saveBtn: { padding: 12 },
+  saveText: { color: "#111", fontWeight: "700" },
+});

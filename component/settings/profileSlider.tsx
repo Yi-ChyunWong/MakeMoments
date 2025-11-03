@@ -1,15 +1,16 @@
 import Slider from "@react-native-community/slider";
-import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { usePreferences } from "../../context/PreferencesContext"; // adjust the path as needed
 
 export default function ProfileSlider() {
-  const [value, setValue] = useState<number>(50);
+  // use distance and setter from the global context
+  const { distance, setDistance } = usePreferences();
 
   return (
     <View style={styles.wrap}>
       <View style={styles.header}>
         <Text style={styles.label}>Distance</Text>
-        <Text style={styles.valueLabel}>{value} miles</Text>
+        <Text style={styles.valueLabel}>{distance} miles</Text>
       </View>
 
       <Slider
@@ -17,8 +18,8 @@ export default function ProfileSlider() {
         minimumValue={0}
         maximumValue={100}
         step={1}
-        value={value}
-        onValueChange={v => setValue(Math.round(v))}
+        value={distance}
+        onValueChange={(v) => setDistance(Math.round(v))}
         minimumTrackTintColor="#333"
         maximumTrackTintColor="#e6e6e6"
         thumbTintColor="#222"
@@ -30,12 +31,8 @@ export default function ProfileSlider() {
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingVertical: 12 },
-
   header: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
-
   label: { fontSize: 14, fontWeight: "600" },
-
-  valueLabel: { fontSize: 13, color: "#666" },
-
+  valueLabel: { fontSize: 12, color: "#666" },
   slider: { height: 40 },
 });
