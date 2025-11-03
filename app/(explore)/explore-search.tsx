@@ -44,7 +44,7 @@ export default function ExploreSearchPage() {
           <Feather name="filter" size={24} color="black" />
         </Link>
 
-        <FilterButton name="Today" />
+        <FilterButton name="Today"/>
         <FilterButton name="Category" />
         <FilterButton name="Distance" />
       </View>

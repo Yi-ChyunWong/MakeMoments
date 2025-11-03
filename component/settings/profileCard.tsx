@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Image,
   Pressable,
@@ -38,7 +37,7 @@ export default function ProfileCard({
       />
 
       <View style={styles.cardContent}>
-        {/* hProfile details */}
+        {/* Profile details */}
 
         {/* User name */}
         <Text style={styles.userName} numberOfLines={2} ellipsizeMode="tail">
@@ -98,7 +97,7 @@ const styles = StyleSheet.create({
   },
 
   detailsTextDate: {
-    marginLeft: 8,
+    marginLeft: 2,
     fontSize: 12,
     color: "#222",
   },

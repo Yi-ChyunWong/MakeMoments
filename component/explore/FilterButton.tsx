@@ -1,5 +1,4 @@
-import { StyleSheet, Text, Pressable } from 'react-native'
-import React from 'react'
+import { Pressable, StyleSheet, Text } from 'react-native'
 
 interface FilterButtonProps {
   name: string,
@@ -18,14 +17,14 @@ export default function FilterButton({ name }: FilterButtonProps) {
 const styles = StyleSheet.create({
   button: {
     borderRadius: 6,
-    height: 28,
+    height: 26,
     backgroundColor: "#ded2d2ff",
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 8,
   },
   text: {
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: 600,
   }
 })
