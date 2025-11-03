@@ -34,16 +34,19 @@ export default function Index() {
               title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
               time="12:00 PM"
               location="Dongping's house"
+              date={new Date("2025-10-12")}
             />
             <EventCard
               title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
               time="12:00 PM"
               location="Dongping's house"
+              date={new Date("2025-10-12")}
             />
             <EventCard
               title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
               time="12:00 PM"
               location="Dongping's house"
+              date={new Date("2025-10-12")}
             />
           </ScrollView>
         </SafeAreaView>
