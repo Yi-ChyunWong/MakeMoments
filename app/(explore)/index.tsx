@@ -3,12 +3,16 @@ import FilterButton from "@/component/filter/FilterButton";
 import LogoRow from "@/component/LogoRow";
 import Feather from "@expo/vector-icons/Feather";
 import { Link } from "expo-router";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { CalendarContext } from "@/context/CalendarContext";
 
 export default function index() {
   const [isMapView, setIsMapView] = useState(false);
+  const {status, calendars, events, getCalendars, getEventsFromCalendars, createEvent} = useContext(CalendarContext);
+  console.log("status: ", status);
+  console.log("calendar: ", calendars);
 
   return (
     <SafeAreaView style={[styles.container]}>
