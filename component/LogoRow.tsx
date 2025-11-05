@@ -1,25 +1,59 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { Href, Link } from "expo-router";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { Pressable, StyleSheet, TextInput, View, Image, Text } from "react-native";
 
 interface Props {
   isMapView: boolean;
   setIsMapView: (item: boolean) => void;
-  searchLink: string;
+  input: string;
+  setInput: (s: string) => void;
 }
 
-export default function LogoRow({
+export default function LogoRow2({
   isMapView,
   setIsMapView,
-  searchLink,
+  input,
+  setInput,
 }: Props) {
+  const [isFocused, setIsFocused] = useState<boolean>(false);
+  const textInputRef = useRef<TextInput>(null);
+
   return (
     <View style={styles.logoRowContainer}>
       <View style={styles.logoRowLeft}>
-        <Image
-          source={require("@/assets/images/icon-inside.png")}
-          style={styles.logo}
+        <Pressable style={styles.logoButton} onPress={() => {
+          setInput("");
+          setIsFocused(false);
+          textInputRef.current?.blur();
+        }}>
+          {isFocused ?
+            <FontAwesome name={"angle-left"} size={32} />
+            :
+            <Image
+              source={require("@/assets/images/icon-inside.png")}
+              style={styles.logo}
+            />
+          }
+        </Pressable>
+        <TextInput
+          style={styles.input}
+          autoFocus={false}
+          placeholder="Search Events..."
+          placeholderTextColor="#AAAAAA"
+          value={input}
+          onChangeText={setInput}
+          keyboardType="default"
+          maxLength={40}
+          onFocus={() => setIsFocused(true)}
+          ref={textInputRef}
         />
+        {
+          input.length > 0 && (
+            <Pressable style={styles.clearTextButton} onPress={() => setInput("")}>
+              <Text style={{ fontSize: 28 }}>×</Text>
+            </Pressable>
+          )
+        }
       </View>
 
       <View style={styles.logoRowRight}>
@@ -43,9 +77,6 @@ export default function LogoRow({
             <FontAwesome name="list" size={22} color="black" />
           </Pressable>
         )}
-        <Link href={searchLink as Href}>
-          <FontAwesome name="search" size={22} color="black" />
-        </Link>
       </View>
     </View>
   );
@@ -56,11 +87,32 @@ const styles = StyleSheet.create({
     width: "100%",
     flexDirection: "row",
     justifyContent: "space-between",
+    columnGap: 10,
     alignItems: "center",
     marginBottom: 4,
+    height: 40,
   },
   logoRowLeft: {
     flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#EEEEEE",
+    height: "100%",
+    borderColor: "#EEEEEE",
+    borderRadius: 20,
+    flex: 1,
+    paddingLeft: 2,
+  },
+  logoButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 32,
+    height: 32,
+  },
+  input: {
+    fontSize: 16,
+    flex: 1,
+    paddingLeft: 8,
+    paddingRight: 30,
   },
   logoRowRight: {
     flexDirection: "row",
@@ -70,4 +122,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
   },
+  clearTextButton: {
+    position: "absolute",
+    right: 10,
+    height: "100%",
+  }
 });
