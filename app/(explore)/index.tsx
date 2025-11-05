@@ -50,7 +50,7 @@ export default function index() {
         if (!data.dates.start.dateTBA) {
           const time = data.dates.start.timeTBA
             ? "TBA"
-            : data.dates.start.localTime;
+            : data.dates.start.localTime.substring(0, 5); // 19:00
           const temp: Images[] = data.images;
           const image = temp.find((i) => i.ratio === "4_3");
 

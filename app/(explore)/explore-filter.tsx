@@ -1,21 +1,23 @@
 import DateTimeElement from '@/component/DateTimeElement';
 import ProfileSlider from '@/component/DistanceSlider';
-import CategoryButton from '@/component/filter/CategoryButton';
+import CategoryChip from '@/component/filter/CategoryChip';
+import SourceButton from '@/component/filter/SourceButton';
+import { ALL_CATEGORIES, usePreferences } from '@/context/PreferencesContext';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, Image} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import SourceButton from '@/component/filter/SourceButton';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export default function ExploreFilterPage() {
   const [startDate, setStartDate] = useState<Date>(new Date());
   const [endDate, setEndDate] = useState<Date>(new Date());
   const router = useRouter();
+  const bottom = 10;
+  const { clearCategories } = usePreferences();
 
   return (
-    <SafeAreaView style={[styles.container]}>
+    <View style={[styles.container, { paddingBottom: bottom }]}>
       <ScrollView style={styles.scrollView}>
         <View style={styles.titleRow}>
           <FontAwesome5 name="clock" size={18} color="black" />
@@ -33,31 +35,33 @@ export default function ExploreFilterPage() {
 
         {/* Source options */}
         <View style={[styles.titleRow, { marginTop: 10, marginBottom: 20 }]}>
-          <Image source={require("@/assets/filter_icons/source.png")} style={{width: 20, height: 20,}}/>
+          <Image source={require("@/assets/filter_icons/source.png")} style={{ width: 20, height: 20, }} />
           <Text style={styles.titleText}>Sources</Text>
         </View>
 
         {/* List of event source */}
         <View style={styles.sourceContainer}>
-          <SourceButton name="Duke"/>
-          <SourceButton name="eventbrite"/>
-          <SourceButton name="ticketmaster"/>
+          <SourceButton name="Duke" />
+          <SourceButton name="eventbrite" />
+          <SourceButton name="ticketmaster" />
         </View>
 
         {/* category*/}
-        <View style={[styles.titleRow, {marginTop: 10, marginBottom: 20}]}>
-          <MaterialIcons name="category" size={20} color="black" />
-          <Text style={styles.titleText}>Category</Text>
+        <View style={styles.categoryTitleRow}>
+          <View style={styles.titleRow}>
+            <MaterialIcons name="category" size={20} color="black" />
+            <Text style={styles.titleText}>Category</Text>
+          </View>
+          <Pressable onPress={() => clearCategories()} style={styles.clearButton}>
+            <Text style={styles.clearButtonText}>Clear All</Text>
+          </Pressable>
         </View>
 
         {/* list of categories */}
         <View style={styles.categoryRow}>
-          <CategoryButton name="tech" eventNumber={1000} />
-          <CategoryButton name="ai" eventNumber={2100} />
-          <CategoryButton name="art" eventNumber={300} />
-          <CategoryButton name="wellness" eventNumber={5000} />
-          <CategoryButton name="movie" eventNumber={12100} />
-          <CategoryButton name="concert" eventNumber={100} />
+          {ALL_CATEGORIES.map((cat) => (
+            <CategoryChip key={cat} cat={cat} />
+          ))}
         </View>
       </ScrollView>
 
@@ -65,12 +69,12 @@ export default function ExploreFilterPage() {
         <Pressable style={styles.button} onPress={() => router.back()}>
           <Text style={styles.buttonText}>Cancel</Text>
         </Pressable>
-
+        <View style={styles.buttonSeparator}></View>
         <Pressable style={styles.button} onPress={() => router.back()}>
           <Text style={[styles.buttonText, { color: "blue" }]}>Apply</Text>
         </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -112,22 +116,42 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
+  categoryTitleRow: {
+    flexDirection: "row",
+    justifyContent: 'space-between',
+    marginTop: 10, 
+    marginBottom: 10,
+  },
   categoryRow: {
     flexDirection: "row",
     flexWrap: 'wrap',
-    rowGap: 10,
-    justifyContent: "space-evenly",
+  },
+  clearButton: {
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    backgroundColor: "transparent",
+  },
+  clearButtonText: {
+    color: "#111",
+    fontSize: 14,
+    fontWeight: "600",
   },
   buttonRow: {
+    position: "absolute",
     left: 0,
     right: 0,
-    width: "100%",
+    bottom: 0,
+    height: 60,
+    flex: 1,
+    borderTopWidth: 0.5,
+    borderColor: 'grey',
     flexDirection: "row",
   },
   button: {
     flex: 1,
-    height: 40,
-    borderWidth: 0.5,
+    height: "90%",
+    paddingBottom: 6,
     borderColor: 'grey',
     alignItems: 'center',
     justifyContent: 'center',
@@ -137,4 +161,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 600,
   },
+  buttonSeparator: {
+    height: '100%',
+    borderColor: 'grey',
+    borderLeftWidth: 0.5,
+  }
 });
