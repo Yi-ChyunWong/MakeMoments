@@ -1,20 +1,35 @@
 import DateTimeElement from '@/component/DateTimeElement';
-import ProfileSlider from '@/component/DistanceSlider';
 import CategoryChip from '@/component/filter/CategoryChip';
+import FilterDistanceSlider from '@/component/filter/FilterDistanceSlider';
 import SourceButton from '@/component/filter/SourceButton';
-import { ALL_CATEGORIES, usePreferences } from '@/context/PreferencesContext';
+import { useFilters } from '@/context/FilterContext';
+import { ALL_CATEGORIES } from '@/context/PreferencesContext';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export default function ExploreFilterPage() {
-  const [startDate, setStartDate] = useState<Date>(new Date());
-  const [endDate, setEndDate] = useState<Date>(new Date());
   const router = useRouter();
   const bottom = 10;
-  const { clearCategories } = usePreferences();
+  const {
+    startDate,
+    setStartDate,
+
+    endDate,
+    setEndDate,
+
+    distance,
+    setDistance,
+
+    eventSource,
+    toggleEventSource,
+    clearEventSource,
+
+    filterCategories,
+    toggleFilterCategory,
+    clearFilterCategories,
+  } = useFilters();
 
   return (
     <View style={[styles.container, { paddingBottom: bottom }]}>
@@ -30,8 +45,15 @@ export default function ExploreFilterPage() {
           <DateTimeElement date={endDate} setDate={setEndDate} />
         </View>
 
-        {/* slider */}
-        <ProfileSlider />
+        {/* distance slider */}
+        <View style={styles.distanceSliderRow}>
+          <View style={styles.distanceTitle}>
+            <MaterialIcons name="location-on" size={20} color="black"/>
+            <Text style={styles.titleText}>Distance</Text>
+          </View>
+          <Text style={styles.distanceValueText}>{distance} miles</Text>
+        </View>
+        <FilterDistanceSlider contextType='filters' />
 
         {/* Source options */}
         <View style={[styles.titleRow, { marginTop: 10, marginBottom: 20 }]}>
@@ -52,7 +74,7 @@ export default function ExploreFilterPage() {
             <MaterialIcons name="category" size={20} color="black" />
             <Text style={styles.titleText}>Category</Text>
           </View>
-          <Pressable onPress={() => clearCategories()} style={styles.clearButton}>
+          <Pressable onPress={() => clearFilterCategories()} style={styles.clearButton}>
             <Text style={styles.clearButtonText}>Clear All</Text>
           </Pressable>
         </View>
@@ -60,7 +82,7 @@ export default function ExploreFilterPage() {
         {/* list of categories */}
         <View style={styles.categoryRow}>
           {ALL_CATEGORIES.map((cat) => (
-            <CategoryChip key={cat} cat={cat} />
+            <CategoryChip key={cat} cat={cat} contextType='filters' />
           ))}
         </View>
       </ScrollView>
@@ -109,6 +131,23 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 600,
   },
+  distanceSliderRow: {
+    flexDirection: "row",
+    alignContent: 'flex-start',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
+  },
+  distanceTitle: { 
+    flexDirection: "row", 
+    columnGap: 10, 
+    alignItems: 'center',
+  },
+  distanceValueText: {
+    fontSize: 16,
+    fontWeight: 400,
+    color: "gray",
+  },
   sourceContainer: {
     flexDirection: "row",
     flexWrap: 'wrap',
@@ -119,7 +158,7 @@ const styles = StyleSheet.create({
   categoryTitleRow: {
     flexDirection: "row",
     justifyContent: 'space-between',
-    marginTop: 10, 
+    marginTop: 10,
     marginBottom: 10,
   },
   categoryRow: {

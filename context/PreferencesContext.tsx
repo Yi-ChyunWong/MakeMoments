@@ -36,7 +36,7 @@ export interface Preferences {
   setDistance: (d: number) => void;
 
   categories: Category[];
-  toggleCategory: (cat: Category) => void;
+  toggleCategory: (category: Category) => void;
   clearCategories: () => void;
 
   useCurrentLocation: boolean;

@@ -146,7 +146,7 @@ export default function SettingIndexPage() {
 
           <View style={styles.chipsRow}>
             {ALL_CATEGORIES.map((cat) => (
-              <CategoryChip key={cat} cat={cat} />
+              <CategoryChip key={cat} cat={cat} contextType="preferences"/>
             ))}
           </View>
         </View>

@@ -1,8 +1,17 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 import { Category, usePreferences } from "../../context/PreferencesContext"; // adjust path if needed
+import { useFilters } from "@/context/FilterContext";
 
-export default function CategoryChip({ cat }: { cat: Category }) {
-  const { categories, toggleCategory } = usePreferences();
+type ContextType = "preferences" | "filters";
+
+export default function CategoryChip({ cat, contextType }: { cat: Category, contextType: ContextType }) {
+  const { categories, toggleCategory } = contextType === "preferences" 
+    ? usePreferences()
+    : {
+      categories: useFilters().filterCategories,
+      toggleCategory: useFilters().toggleFilterCategory,
+    }
+  
   const selected = categories.includes(cat);
   const isDisabled = categories.includes("All") && cat !== "All";
 
