@@ -9,6 +9,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function Index() {
   const [isMapView, setIsMapView] = useState(false);
   const [isSelected, setIsSelected] = useState(2);
+  const [input, setInput] = useState<string>("");
+
   return (
     <>
       {isMapView && (
@@ -16,7 +18,8 @@ export default function Index() {
           <LogoRow
             isMapView={isMapView}
             setIsMapView={setIsMapView}
-            searchLink="/you-search"
+            input={input}
+            setInput={setInput}
           />
           <YouTop isSelected={isSelected} setIsSelected={setIsSelected} />
         </YouMap>
@@ -26,7 +29,8 @@ export default function Index() {
           <LogoRow
             isMapView={isMapView}
             setIsMapView={setIsMapView}
-            searchLink="/you-search"
+            input={input}
+            setInput={setInput}
           />
           <YouTop isSelected={isSelected} setIsSelected={setIsSelected} />
           <ScrollView style={{ gap: 50, marginTop: 10 }}>

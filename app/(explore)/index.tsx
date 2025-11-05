@@ -19,17 +19,18 @@ interface Images {
 export default function index() {
   const [isMapView, setIsMapView] = useState(false);
   const [loadedEvents, setLoadedEvents] = useState<EventCardProps[]>([]);
+  const [input, setInput] = useState<string>("");
   const numEvents = 20;
-  const {
-    status,
-    calendars,
-    events,
-    getCalendars,
-    getEventsFromCalendars,
-    createEvent,
-  } = useContext(CalendarContext);
-  console.log("status: ", status);
-  console.log("calendar: ", calendars);
+  // const {
+  //   status,
+  //   calendars,
+  //   events,
+  //   getCalendars,
+  //   getEventsFromCalendars,
+  //   createEvent,
+  // } = useContext(CalendarContext);
+  // console.log("status: ", status);
+  // console.log("calendar: ", calendars);
 
   let lastDate: Date = new Date("2000-01-01");
   let display = true;
@@ -69,10 +70,16 @@ export default function index() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <LogoRow
+      {/* <LogoRow
         isMapView={isMapView}
         setIsMapView={setIsMapView}
         searchLink="/explore-search"
+      /> */}
+      <LogoRow 
+        isMapView={isMapView}
+        setIsMapView={setIsMapView}
+        input={input}
+        setInput={setInput}
       />
 
       <View style={styles.filterRow}>
