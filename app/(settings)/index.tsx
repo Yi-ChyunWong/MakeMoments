@@ -4,47 +4,33 @@ import { useContext, useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-
 // Import components
 import ProfileSlider from "@/component/DistanceSlider";
-import CategoryChip from "@/component/settings/CategoryChip";
+import CategoryChip from "@/component/filter/CategoryChip";
 import ProfileCard from "@/component/settings/ProfileCard";
 import { LocationContext } from "../../context/LocationContext";
-import { Category, usePreferences } from "../../context/PreferencesContext";
+import { ALL_CATEGORIES, usePreferences } from "../../context/PreferencesContext";
 
 export default function SettingIndexPage() {
-  
- const router = useRouter();
+  const router = useRouter();
+  const {
+    useCurrentLocation,
+    setUseCurrentLocation,
+    differentLocation,
+    setDifferentLocation,
+    calendarLink,
+    setCalendarLink,
+    clearCategories,
+    darkMode,
+    setDarkMode,
+  } = usePreferences();
 
-  const all_categories: Category[] = [
-    "Concerts",
-    "Tech",
-    "Arts",
-    "Sports",
-    "Markets",
-    "Restaurant",
-    "Movies",
-    "Wellness",
-  ];
+  const { currLat, currLon } = useContext(LocationContext);
+  const [editingLocation, setEditingLocation] = useState<string>(differentLocation ?? "");
 
-const {
-  useCurrentLocation,
-  setUseCurrentLocation,
-  differentLocation,
-  setDifferentLocation,
-  calendarLink,
-  setCalendarLink,
-  clearCategories,
-  darkMode,
-  setDarkMode,
-} = usePreferences();
-
-const { currLat, currLon } = useContext(LocationContext);
-const [editingLocation, setEditingLocation] = useState<string>(differentLocation ?? "");
-
-useEffect(() => {
-  setEditingLocation(differentLocation ?? "");
-}, [differentLocation]);
+  useEffect(() => {
+    setEditingLocation(differentLocation ?? "");
+  }, [differentLocation]);
 
 
 
@@ -72,74 +58,74 @@ useEffect(() => {
 
 
         <View style={styles.locationSection}>
-  <Text style={styles.locationTitle}>Location</Text>
+          <Text style={styles.locationTitle}>Location</Text>
 
-  {/* Current location row */}
-  <View style={styles.locationRow}>
-    <View style={styles.locationLeft}>
-      <Text style={styles.locationLabel}>Current location</Text>
-      <Text style={styles.locationHint}>
-        {useCurrentLocation ? "Using GPS" : "Not using GPS"}
-      </Text>
-    </View>
+          {/* Current location row */}
+          <View style={styles.locationRow}>
+            <View style={styles.locationLeft}>
+              <Text style={styles.locationLabel}>Current location</Text>
+              <Text style={styles.locationHint}>
+                {useCurrentLocation ? "Using GPS" : "Not using GPS"}
+              </Text>
+            </View>
 
-    <Switch
-      value={!!useCurrentLocation}
-      onValueChange={(v) => setUseCurrentLocation(v)}
-      trackColor={{ false: "#ccc", true: "#111" }}
-      thumbColor={useCurrentLocation ? "#fff" : "#fff"}
-    />
-  </View>
+            <Switch
+              value={!!useCurrentLocation}
+              onValueChange={(v) => setUseCurrentLocation(v)}
+              trackColor={{ false: "#ccc", true: "#111" }}
+              thumbColor={useCurrentLocation ? "#fff" : "#fff"}
+            />
+          </View>
 
-  {/* If using current location, show small coords summary */}
-  {useCurrentLocation ? (
-    <Text style={styles.coords}>
-      {currLat != null && currLon != null
-        ? `Lat ${currLat.toFixed(4)}, Lon ${currLon.toFixed(4)}`
-        : "Location not available"}
-    </Text>
-  ) : (
-    /* If NOT using current location, show an input to set different location */
-    <View style={styles.differentRow}>
-      <Text style={styles.differentLabel}>Different location</Text>
+          {/* If using current location, show small coords summary */}
+          {useCurrentLocation ? (
+            <Text style={styles.coords}>
+              {currLat != null && currLon != null
+                ? `Lat ${currLat.toFixed(4)}, Lon ${currLon.toFixed(4)}`
+                : "Location not available"}
+            </Text>
+          ) : (
+            /* If NOT using current location, show an input to set different location */
+            <View style={styles.differentRow}>
+              <Text style={styles.differentLabel}>Different location</Text>
 
-      <View style={styles.differentInputRow}>
-        <TextInput
-          style={styles.differentInput}
-          value={editingLocation}
-          onChangeText={setEditingLocation}
-          placeholder="Enter a city or address"
-          placeholderTextColor="#999"
-        />
+              <View style={styles.differentInputRow}>
+                <TextInput
+                  style={styles.differentInput}
+                  value={editingLocation}
+                  onChangeText={setEditingLocation}
+                  placeholder="Enter a city or address"
+                  placeholderTextColor="#999"
+                />
 
-        {/* Save/check button */}
-        <Pressable
-          onPress={() => setDifferentLocation(editingLocation || null)}
-          style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
-          accessibilityRole="button"
-        >
-          <Text style={styles.saveText}>✓</Text>
-        </Pressable>
+                {/* Save/check button */}
+                <Pressable
+                  onPress={() => setDifferentLocation(editingLocation || null)}
+                  style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.saveText}>✓</Text>
+                </Pressable>
 
-        {/* Clear button */}
-        <Pressable
-          onPress={() => {
-            setDifferentLocation(null);
-            setEditingLocation("");
-          }}
-          style={styles.clearSmall}
-        >
-          <Text style={styles.clearText}>Clear</Text>
-        </Pressable>
-      </View>
+                {/* Clear button */}
+                <Pressable
+                  onPress={() => {
+                    setDifferentLocation(null);
+                    setEditingLocation("");
+                  }}
+                  style={styles.clearSmall}
+                >
+                  <Text style={styles.clearText}>Clear</Text>
+                </Pressable>
+              </View>
 
-      {/* show saved value */}
-      {differentLocation ? (
-        <Text style={styles.savedNote}>Saved: {differentLocation}</Text>
-      ) : null}
-    </View>
-  )}
-</View>
+              {/* show saved value */}
+              {differentLocation ? (
+                <Text style={styles.savedNote}>Saved: {differentLocation}</Text>
+              ) : null}
+            </View>
+          )}
+        </View>
 
 
         <View>
@@ -159,7 +145,7 @@ useEffect(() => {
           </View>
 
           <View style={styles.chipsRow}>
-            {all_categories.map((cat) => (
+            {ALL_CATEGORIES.map((cat) => (
               <CategoryChip key={cat} cat={cat} />
             ))}
           </View>
@@ -184,18 +170,18 @@ useEffect(() => {
         </View>
 
         <View style={styles.darkRow}>
-      <View>
-        <Text style={styles.title}>Dark Mode</Text>
-        <Text style={styles.subtitle}>{darkMode ? "On" : "Off"}</Text>
-      </View>
+          <View>
+            <Text style={styles.title}>Dark Mode</Text>
+            <Text style={styles.subtitle}>{darkMode ? "On" : "Off"}</Text>
+          </View>
 
-      <Switch
-        value={darkMode}
-        onValueChange={(v) => setDarkMode(v)}
-        trackColor={{ false: "#ccc", true: "#333" }}
-        thumbColor={darkMode ? "#fff" : "#fff"}
-      />
-    </View>
+          <Switch
+            value={darkMode}
+            onValueChange={(v) => setDarkMode(v)}
+            trackColor={{ false: "#ccc", true: "#333" }}
+            thumbColor={darkMode ? "#fff" : "#fff"}
+          />
+        </View>
 
 
         {/* add some bottom padding so the last content isn't hidden by navbars */}
@@ -325,113 +311,113 @@ const styles = StyleSheet.create({
   },
 
   darkRow: {
-  marginTop: 12,
-  flexDirection: "row",
-  justifyContent: "space-between",
-  alignItems: "center",
-  color: "#111",
-},
+    marginTop: 12,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    color: "#111",
+  },
 
-locationSection: {
-  marginTop: 12,
-},
+  locationSection: {
+    marginTop: 12,
+  },
 
-locationTitle: {
-  fontSize: 16,
-  fontWeight: "700",
-  marginBottom: 8,
-},
+  locationTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    marginBottom: 8,
+  },
 
-locationRow: {
-  flexDirection: "row",
-  justifyContent: "space-between",
-  alignItems: "center",
-  marginBottom: 8,
-},
+  locationRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
 
-locationLeft: {
-  flexDirection: "column",
-},
+  locationLeft: {
+    flexDirection: "column",
+  },
 
-locationLabel: {
-  fontSize: 14,
-  fontWeight: "600",
-},
+  locationLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
 
-locationHint: {
-  fontSize: 12,
-  color: "#777",
-  marginTop: 2,
-},
+  locationHint: {
+    fontSize: 12,
+    color: "#777",
+    marginTop: 2,
+  },
 
-coords: {
-  fontSize: 12,
-  color: "#555",
-  marginBottom: 10,
-},
+  coords: {
+    fontSize: 12,
+    color: "#555",
+    marginBottom: 10,
+  },
 
-differentRow: {
-  marginTop: 6,
-},
+  differentRow: {
+    marginTop: 6,
+  },
 
-differentLabel: {
-  fontSize: 14,
-  color: "#666",
-  marginBottom: 6,
-},
+  differentLabel: {
+    fontSize: 14,
+    color: "#666",
+    marginBottom: 6,
+  },
 
-differentInputRow: {
-  flexDirection: "row",
-  alignItems: "center",
-},
+  differentInputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
 
-differentInput: {
-  flex: 1,
-  borderWidth: 1,
-  borderColor: "#eee",
-  borderRadius: 8,
-  paddingHorizontal: 12,
-  paddingVertical: 10,
-  fontSize: 14,
-  color: "#111",
-},
+  differentInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: "#eee",
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: "#111",
+  },
 
-saveButton: {
-  marginLeft: 8,
-  backgroundColor: "#111",
-  width: 40,
-  height: 40,
-  borderRadius: 8,
-  alignItems: "center",
-  justifyContent: "center",
-},
+  saveButton: {
+    marginLeft: 8,
+    backgroundColor: "#111",
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 
-savePressed: {
-  opacity: 0.85,
-},
+  savePressed: {
+    opacity: 0.85,
+  },
 
-saveText: {
-  color: "#fff",
-  fontSize: 18,
-  fontWeight: "700",
-},
+  saveText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "700",
+  },
 
-clearSmall: {
-  marginLeft: 8,
-  paddingHorizontal: 8,
-  paddingVertical: 6,
-},
+  clearSmall: {
+    marginLeft: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
 
-clearText: {
-  color: "#111",
-  fontSize: 14,
-  fontWeight: "600",
-},
+  clearText: {
+    color: "#111",
+    fontSize: 14,
+    fontWeight: "600",
+  },
 
-savedNote: {
-  marginTop: 8,
-  fontSize: 13,
-  color: "#333",
-},
+  savedNote: {
+    marginTop: 8,
+    fontSize: 13,
+    color: "#333",
+  },
 
 });

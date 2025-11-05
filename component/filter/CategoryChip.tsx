@@ -4,6 +4,7 @@ import { Category, usePreferences } from "../../context/PreferencesContext"; // 
 export default function CategoryChip({ cat }: { cat: Category }) {
   const { categories, toggleCategory } = usePreferences();
   const selected = categories.includes(cat);
+  const isDisabled = categories.includes("All") && cat !== "All";
 
   return (
     <Pressable
@@ -12,9 +13,9 @@ export default function CategoryChip({ cat }: { cat: Category }) {
         styles.chip,
         selected ? styles.chipSelected : styles.chipDefault,
         pressed && styles.chipPressed,
+        isDisabled && styles.chipDisabled,
       ]}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
+      disabled={isDisabled}
     >
       <Text style={[styles.text, selected && styles.textSelected]}>{cat}</Text>
     </Pressable>
@@ -41,12 +42,15 @@ const styles = StyleSheet.create({
   chipPressed: {
     opacity: 0.8,
   },
+  chipDisabled: {
+    opacity: 0.6,
+  },
   text: {
     fontSize: 13,
+    fontWeight: 600,
     color: "#333",
   },
   textSelected: {
     color: "#fff",
-    fontWeight: "600",
   },
 });

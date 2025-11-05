@@ -2,15 +2,32 @@
 import { createContext, ReactNode, useContext, useState } from "react";
 
 export interface CategoryMap {
-  Concerts: string;
-  Tech: string;
+  All: string,
+  Academics: string;
   Arts: string;
+  Social: string;
+  Music: string;
   Sports: string;
-  Markets: string;
-  Restaurant: string;
-  Movies: string;
-  Wellness: string;
+  Global: string;
+  Professional: string;
+  Science: string;
+  Outreach: string;
+  Food: string;
 }
+
+export const ALL_CATEGORIES: Category[] = [
+  "All",
+  "Academics",
+  "Arts",
+  "Food",
+  "Music",
+  "Global",
+  "Outreach",
+  "Professional",
+  "Social",
+  "Science",
+  "Sports",
+];
 
 export type Category = keyof CategoryMap;
 
@@ -50,9 +67,13 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
   const [differentLocationState, setDifferentLocationState] = useState<string | null>(null);
 
   function toggleCategory(cat: Category) {
-    setCategories(prev =>
-      prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
-    );
+    if (cat === 'All') {
+      setCategories(prev => prev.includes("All") ? [] : ["All"]);
+    } else {
+      setCategories(prev =>
+        prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
+      );
+    }
   }
 
   function clearCategories() {
