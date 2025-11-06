@@ -2,27 +2,39 @@ import dukeIcon from "@/assets/filter_icons/duke_icon.png";
 import eventBriteIcon from "@/assets/filter_icons/eventbrite-icon.png";
 import ticketMasterIcon from "@/assets/filter_icons/ticketmaster-icon.png";
 import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
+import { type EventSource } from "@/context/FilterContext";
 
-type sourceType = "Duke" | "eventbrite" | "ticketmaster";
 interface SourceButtonProps {
-  name: sourceType
+  name: EventSource;
+  eventSource: EventSource[];
+  setEventSource: (source: EventSource[]) => void;
 };
 
-const sourceMap: Record<sourceType, ImageSourcePropType> = {
+const sourceMap: Record<EventSource, ImageSourcePropType> = {
   "Duke": dukeIcon,
-  "eventbrite": eventBriteIcon,
-  "ticketmaster": ticketMasterIcon,
+  "Eventbrite": eventBriteIcon,
+  "TicketMaster": ticketMasterIcon,
 }
 
-export default function SourceButton({ name }: SourceButtonProps) {
+export default function SourceButton({ name, eventSource, setEventSource }: SourceButtonProps) {
+
+  const handlePress = () => {
+    if (eventSource.includes(name)) {
+      setEventSource(eventSource.filter(source => source !== name));
+    } else {
+      setEventSource([...eventSource, name]);
+    }
+  }
+  const isSelected = eventSource.includes(name);
+
   return (
-    <Pressable style={styles.button}>
-      <View style={styles.rowContainer}>
+    <Pressable style={[styles.button, isSelected && styles.containerSelected]} onPress={handlePress}>
+      <View style={[styles.rowContainer, isSelected && styles.containerSelected]}>
         <View>
           <Image source={sourceMap[name]} style={styles.icon} />
         </View>
         <View style={{paddingTop: 2}}>
-          <Text style={styles.text}>{name}</Text>
+          <Text style={[styles.text]}>{name}</Text>
         </View>
       </View>
     </Pressable>
@@ -40,6 +52,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     columnGap: 4,
     alignContent: 'center',
+    backgroundColor: "white",
+  },
+  containerSelected: {
+    backgroundColor: '#d1f8fe',
+    // backgroundColor: '#dee2e4',
   },
   icon: {
     width: 26,
@@ -49,5 +66,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
     fontWeight: 500,
-  }
+    color: 'black',
+  },
 })

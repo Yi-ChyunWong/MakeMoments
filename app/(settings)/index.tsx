@@ -20,7 +20,8 @@ export default function SettingIndexPage() {
     setDifferentLocation,
     calendarLink,
     setCalendarLink,
-    clearCategories,
+    categories,
+    setCategories,
     darkMode,
     setDarkMode,
   } = usePreferences();
@@ -139,14 +140,18 @@ export default function SettingIndexPage() {
             <Text style={styles.chipsTitle}>Event Preferences</Text>
 
             {/* Small styled Pressable "Clear All" */}
-            <Pressable onPress={() => clearCategories()} style={styles.clearButton}>
+            <Pressable onPress={() => setCategories([])} style={styles.clearButton}>
               <Text style={styles.clearButtonText}>Clear All</Text>
             </Pressable>
           </View>
 
           <View style={styles.chipsRow}>
-            {ALL_CATEGORIES.map((cat) => (
-              <CategoryChip key={cat} cat={cat} />
+            {ALL_CATEGORIES.map((categoryName) => (
+              <CategoryChip key={categoryName}
+                categoryName={categoryName}
+                categories={categories}
+                setCategories={setCategories}
+              />
             ))}
           </View>
         </View>

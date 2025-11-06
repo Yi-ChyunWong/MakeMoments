@@ -1,12 +1,13 @@
 import EventCard, { EventCardProps } from "@/component/EventCard";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
-import { CalendarContext } from "@/context/CalendarContext";
+import { useFilters } from "@/context/FilterContext";
 import Feather from "@expo/vector-icons/Feather";
 import { Link } from "expo-router";
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { type Category } from "@/context/PreferencesContext";
 
 const ticketmasterKey = process.env.EXPO_PUBLIC_TICKETMASTER_API_KEY;
 const ticketmasterURL = process.env.EXPO_PUBLIC_TICKETMASTER_ROOT_URL;
@@ -20,17 +21,8 @@ export default function index() {
   const [isMapView, setIsMapView] = useState(false);
   const [loadedEvents, setLoadedEvents] = useState<EventCardProps[]>([]);
   const [input, setInput] = useState<string>("");
-  const numEvents = 20;
-  // const {
-  //   status,
-  //   calendars,
-  //   events,
-  //   getCalendars,
-  //   getEventsFromCalendars,
-  //   createEvent,
-  // } = useContext(CalendarContext);
-  // console.log("status: ", status);
-  // console.log("calendar: ", calendars);
+  const { endDate, setEndDate, distance, setDistance, filterCategories, setFilterCategories } = useFilters();
+  const numEvents = 30;
 
   let lastDate: Date = new Date("2000-01-01");
   let display = true;
@@ -68,30 +60,60 @@ export default function index() {
     loadEvents();
   }, []);
 
+  const onFilterTodayEvents = () => {
+    const endOfDay = new Date();
+    endOfDay.setHours(23, 59, 0, 0);
+    setEndDate(endOfDay);
+  }
+
+  const checkFilterTodayEvents = (): boolean => {
+    const endOfDay = new Date();
+    endOfDay.setHours(23, 59, 0, 0);
+    return endOfDay.getTime() === endDate.getTime();
+  }
+
+  const onFilterNearMeEvents = () => {
+    setDistance(15);
+  }
+
+  const checkFilterNearMeEvents = (): boolean => {
+    return distance === 15;
+  }
+  
+  const onFilterCategory = (category: Category) => {
+    if (!filterCategories.includes(category)) {
+      setFilterCategories([...filterCategories, category]);
+    }
+  }
+
+  const checkFilterCategory = (category: Category): boolean => {
+    return filterCategories.includes(category);
+  }
+
   return (
     <SafeAreaView style={styles.container}>
-      {/* <LogoRow
-        isMapView={isMapView}
-        setIsMapView={setIsMapView}
-        searchLink="/explore-search"
-      /> */}
-      <LogoRow 
+      <LogoRow
         isMapView={isMapView}
         setIsMapView={setIsMapView}
         input={input}
         setInput={setInput}
       />
 
-      <View style={styles.filterRow}>
-        {/* <FontAwesome name="filter" size={24} color="black" /> */}
+      <ScrollView 
+        horizontal={true}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.filterRow}
+      >
         <Link href="/explore-filter">
           <Feather name="filter" size={24} color="black" />
         </Link>
 
-        <FilterButton name="Today" />
-        <FilterButton name="Category" />
-        <FilterButton name="Distance" />
-      </View>
+        <FilterButton name="Today" onPress={onFilterTodayEvents} checkSelected={checkFilterTodayEvents()}/>
+        <FilterButton name="Near Me" onPress={onFilterNearMeEvents} checkSelected={checkFilterNearMeEvents()}/>
+        <FilterButton name="Sports" onPress={() => onFilterCategory("Sports")} checkSelected={checkFilterCategory("Sports")}/>
+        <FilterButton name="Food" onPress={() => onFilterCategory("Food")} checkSelected={checkFilterCategory("Food")} />
+      </ScrollView>
+
       <ScrollView>
         <View style={styles.scroll}>
           <Text>Oct 12 / Sunday</Text>
@@ -158,10 +180,10 @@ const styles = StyleSheet.create({
     height: 32,
   },
   filterRow: {
-    width: "100%",
-    flexDirection: "row",
     paddingLeft: 4,
     alignItems: "center",
+    width: "100%",
+    flexDirection: "row",
     columnGap: 10,
     marginBottom: 10,
   },

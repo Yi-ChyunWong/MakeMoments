@@ -36,8 +36,7 @@ export interface Preferences {
   setDistance: (d: number) => void;
 
   categories: Category[];
-  toggleCategory: (cat: Category) => void;
-  clearCategories: () => void;
+  setCategories: (categories: Category[]) => void;
 
   useCurrentLocation: boolean;
   setUseCurrentLocation: (v: boolean) => void;
@@ -66,20 +65,6 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
   const [calendarLinkState, setCalendarLinkState] = useState<string | null>(null);
   const [differentLocationState, setDifferentLocationState] = useState<string | null>(null);
 
-  function toggleCategory(cat: Category) {
-    if (cat === 'All') {
-      setCategories(prev => prev.includes("All") ? [] : ["All"]);
-    } else {
-      setCategories(prev =>
-        prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
-      );
-    }
-  }
-
-  function clearCategories() {
-    setCategories([]);
-  }
-
   function setCalendarLink(link?: string | null) {
     setCalendarLinkState(link ?? null);
   }
@@ -92,15 +77,19 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
   const value: Preferences = {
     distance,
     setDistance,
+
     categories,
-    toggleCategory,
-    clearCategories,
+    setCategories,
+
     useCurrentLocation,
     setUseCurrentLocation,
+
     darkMode,
     setDarkMode,
+
     calendarLink: calendarLinkState,
     setCalendarLink,
+
     differentLocation: differentLocationState,
     setDifferentLocation,
   };
