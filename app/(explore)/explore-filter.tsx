@@ -3,7 +3,7 @@ import CategoryChip from '@/component/filter/CategoryChip';
 import FilterDistanceSlider from '@/component/filter/FilterDistanceSlider';
 import SourceButton from '@/component/filter/SourceButton';
 import { useFilters, type EventSource } from '@/context/FilterContext';
-import { ALL_CATEGORIES, Category } from '@/context/PreferencesContext';
+import { ALL_CATEGORIES, Category, usePreferences } from '@/context/PreferencesContext';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
@@ -29,6 +29,7 @@ export default function ExploreFilterPage() {
     filterCategories,
     setFilterCategories,
   } = useFilters();
+  const {categories: preferenceCategories, distance: preferenceDistance,} = usePreferences();
   const [tempStartDate, setTempStartDate] = useState<Date>(startDate);
   const [tempEndDate, setTempEndDate] = useState<Date>(endDate);
   const [tempDistance, setTempDistance] = useState<number>(distance);
@@ -43,6 +44,33 @@ export default function ExploreFilterPage() {
     setFilterCategories(tempFilterCategories);
 
     router.back();
+  }
+
+  const onResetFilters = () => {
+    // set to preference Distance
+    setTempDistance(preferenceDistance);
+    // set to preference event source (not yet implemented)
+    // setTempEventSource()
+    // setTempEventSource(eventSource);
+    setTempFilterCategories(preferenceCategories);
+  }
+
+  function arraysHaveSameElements<T>(a: T[], b: T[]): boolean {
+    if (a.length !== b.length) return false;
+
+    const sortedA = [...a].sort();
+    const sortedB = [...b].sort();
+
+    return sortedA.every((val, index) => val === sortedB[index]);
+  }
+
+  const isFilterChanged = (): boolean => {
+
+    return (
+      tempDistance !== preferenceDistance
+      // || !arraysHaveSameElements(tempEventSource, eventSource)
+      || !arraysHaveSameElements(tempFilterCategories, preferenceCategories)
+    )
   }
 
   return (
@@ -108,6 +136,20 @@ export default function ExploreFilterPage() {
               />
             ))}
           </View>
+          
+          {/* Reset Button (reset filters to preferences) */}
+          {
+            isFilterChanged() && (
+              <View style={styles.resetRow}>
+                <Pressable onPress={onResetFilters}>
+                  <Text style={styles.resetText}>
+                    Reset to Preferences
+                  </Text>
+                </Pressable>
+              </View>
+            )
+          }
+          
         </ScrollView>
 
         <View style={[styles.buttonRow]}>
@@ -206,6 +248,16 @@ const styles = StyleSheet.create({
     color: "#111",
     fontSize: 14,
     fontWeight: "600",
+  },
+  resetRow: {
+    marginTop: 20,
+    width: '100%',
+    alignItems: 'center',
+  },
+  resetText: {
+    fontSize: 16,
+    fontWeight: 400,
+    color: "#1c86f8",
   },
   buttonRow: {
     position: "absolute",

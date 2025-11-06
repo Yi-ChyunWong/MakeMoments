@@ -143,7 +143,7 @@ export default function index() {
             <EventCard
               title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
               time="12:00 PM"
-              location="Dongping's house"
+              location="somewhere on earth, definitely not on Mars"
               date={new Date("2025-10-12")}
             />
             {loadedEvents.map((event, index) => {
