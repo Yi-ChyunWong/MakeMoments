@@ -1,26 +1,16 @@
-import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface FilterButtonProps {
   name: string,
   onPress: () => void,
-  checkSelected: boolean,
+  isSelected: boolean,
 };
 
-export default function FilterButton({ name, onPress, checkSelected }: FilterButtonProps) {
-  const [isSelected, setIsSelected] = useState<boolean>(false);
+export default function FilterButton({ name, onPress, isSelected }: FilterButtonProps) {
 
-  useEffect(() => {
-    setIsSelected(checkSelected);
-  }, [checkSelected])
-
-  const handlePress = () => {
-    setIsSelected(!isSelected);
-    onPress();
-  }
   return (
-    <Pressable style={[styles.button, isSelected && styles.buttonSelected]} onPress={handlePress}>
+    <Pressable style={[styles.button, isSelected && styles.buttonSelected]} onPress={onPress}>
       {isSelected && (
         <Ionicons name="checkmark" size={16} color="black" />
       )}
