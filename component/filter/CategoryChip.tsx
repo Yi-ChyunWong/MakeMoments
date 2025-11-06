@@ -1,23 +1,32 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import { Category, usePreferences } from "../../context/PreferencesContext"; // adjust path if needed
-import { useFilters } from "@/context/FilterContext";
+import { Category } from "@/context/PreferencesContext";
 
-type ContextType = "preferences" | "filters";
+interface CategoryChipProps {
+  categoryName: Category,
+  categories: Category[], 
+  setCategories: (categories: Category[]) => void,
+};
 
-export default function CategoryChip({ cat, contextType }: { cat: Category, contextType: ContextType }) {
-  const { categories, toggleCategory } = contextType === "preferences" 
-    ? usePreferences()
-    : {
-      categories: useFilters().filterCategories,
-      toggleCategory: useFilters().toggleFilterCategory,
-    }
+export default function CategoryChip({ categoryName, categories, setCategories }: CategoryChipProps) {
   
-  const selected = categories.includes(cat);
-  const isDisabled = categories.includes("All") && cat !== "All";
+  const selected = categories.includes(categoryName);
+  const isDisabled = categories.includes("All") && categoryName !== "All";
+
+  const toggleCategory = (category: Category) => {
+    if (category === 'All') {
+      categories.includes("All") ? setCategories([]) : setCategories(["All"]);
+    } else {
+      if (categories.includes(category)) {
+        setCategories(categories.filter(item => item !== category));
+      } else {
+        setCategories([...categories, category]);
+      }
+    }
+  }
 
   return (
     <Pressable
-      onPress={() => toggleCategory(cat)}
+      onPress={() => toggleCategory(categoryName)}
       style={({ pressed }) => [
         styles.chip,
         selected ? styles.chipSelected : styles.chipDefault,
@@ -26,7 +35,7 @@ export default function CategoryChip({ cat, contextType }: { cat: Category, cont
       ]}
       disabled={isDisabled}
     >
-      <Text style={[styles.text, selected && styles.textSelected]}>{cat}</Text>
+      <Text style={[styles.text, selected && styles.textSelected]}>{categoryName}</Text>
     </Pressable>
   );
 }

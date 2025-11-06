@@ -3,15 +3,17 @@ import CategoryChip from '@/component/filter/CategoryChip';
 import FilterDistanceSlider from '@/component/filter/FilterDistanceSlider';
 import SourceButton from '@/component/filter/SourceButton';
 import { useFilters } from '@/context/FilterContext';
-import { ALL_CATEGORIES } from '@/context/PreferencesContext';
+import { ALL_CATEGORIES, Category } from '@/context/PreferencesContext';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import {type EventSource} from "@/context/FilterContext";
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 
 export default function ExploreFilterPage() {
   const router = useRouter();
-  const bottom = 10;
   const {
     startDate,
     setStartDate,
@@ -23,80 +25,99 @@ export default function ExploreFilterPage() {
     setDistance,
 
     eventSource,
-    toggleEventSource,
-    clearEventSource,
+    setEventSource,
 
     filterCategories,
-    toggleFilterCategory,
-    clearFilterCategories,
+    setFilterCategories,
   } = useFilters();
+  const [tempStartDate, setTempStartDate] = useState<Date>(startDate);
+  const [tempEndDate, setTempEndDate] = useState<Date>(endDate);
+  const [tempDistance, setTempDistance] = useState<number>(distance);
+  const [tempEventSource, setTempEventSource] = useState<EventSource[]>(eventSource);
+  const [tempFilterCategories, setTempFilterCategories] = useState<Category[]>(filterCategories);
+
+  const applyChanges = () => {
+    setStartDate(tempStartDate);
+    setEndDate(tempEndDate);
+    setDistance(tempDistance);
+    setEventSource(tempEventSource);
+    setFilterCategories(tempFilterCategories);
+
+    router.back();
+  }
 
   return (
-    <View style={[styles.container, { paddingBottom: bottom }]}>
-      <ScrollView style={styles.scrollView}>
-        <View style={styles.titleRow}>
-          <FontAwesome5 name="clock" size={18} color="black" />
-          <Text style={styles.titleText}>Time</Text>
-        </View>
-        <View style={styles.timePickersRow}>
-          <Text style={styles.timeRangeText}>Start Time</Text>
-          <DateTimeElement date={startDate} setDate={setStartDate} />
-          <Text style={styles.timeRangeText}>End Time</Text>
-          <DateTimeElement date={endDate} setDate={setEndDate} />
-        </View>
-
-        {/* distance slider */}
-        <View style={styles.distanceSliderRow}>
-          <View style={styles.distanceTitle}>
-            <MaterialIcons name="location-on" size={20} color="black"/>
-            <Text style={styles.titleText}>Distance</Text>
-          </View>
-          <Text style={styles.distanceValueText}>{distance} miles</Text>
-        </View>
-        <FilterDistanceSlider contextType='filters' />
-
-        {/* Source options */}
-        <View style={[styles.titleRow, { marginTop: 10, marginBottom: 20 }]}>
-          <Image source={require("@/assets/filter_icons/source.png")} style={{ width: 20, height: 20, }} />
-          <Text style={styles.titleText}>Sources</Text>
-        </View>
-
-        {/* List of event source */}
-        <View style={styles.sourceContainer}>
-          <SourceButton name="Duke" />
-          <SourceButton name="eventbrite" />
-          <SourceButton name="ticketmaster" />
-        </View>
-
-        {/* category*/}
-        <View style={styles.categoryTitleRow}>
+    <SafeAreaProvider>
+      <SafeAreaView style={[styles.container]}>
+        <ScrollView style={styles.scrollView}>
           <View style={styles.titleRow}>
-            <MaterialIcons name="category" size={20} color="black" />
-            <Text style={styles.titleText}>Category</Text>
+            <FontAwesome5 name="clock" size={18} color="black" />
+            <Text style={styles.titleText}>Time</Text>
           </View>
-          <Pressable onPress={() => clearFilterCategories()} style={styles.clearButton}>
-            <Text style={styles.clearButtonText}>Clear All</Text>
+          <View style={styles.timePickersRow}>
+            <Text style={styles.timeRangeText}>Start Time</Text>
+            <DateTimeElement date={tempStartDate} setDate={setTempStartDate} />
+            <Text style={styles.timeRangeText}>End Time</Text>
+            <DateTimeElement date={tempEndDate} setDate={setTempEndDate} />
+          </View>
+
+          {/* distance slider */}
+          <View style={styles.distanceSliderRow}>
+            <View style={styles.distanceTitle}>
+              <MaterialIcons name="location-on" size={20} color="black" />
+              <Text style={styles.titleText}>Distance</Text>
+            </View>
+            <Text style={styles.distanceValueText}>{tempDistance} miles</Text>
+          </View>
+          <FilterDistanceSlider distance={tempDistance} setDistance={setTempDistance} />
+
+          {/* Source options */}
+          <View style={[styles.titleRow, { marginTop: 10, marginBottom: 20 }]}>
+            <Image source={require("@/assets/filter_icons/source.png")} style={{ width: 20, height: 20, }} />
+            <Text style={styles.titleText}>Sources</Text>
+          </View>
+
+          {/* List of event source */}
+          <View style={styles.sourceContainer}>
+            <SourceButton name="Duke" eventSource={tempEventSource} setEventSource={setTempEventSource} />
+            <SourceButton name="Eventbrite" eventSource={tempEventSource} setEventSource={setTempEventSource} />
+            <SourceButton name="TicketMaster" eventSource={tempEventSource} setEventSource={setTempEventSource} />
+          </View>
+
+          {/* category*/}
+          <View style={styles.categoryTitleRow}>
+            <View style={styles.titleRow}>
+              <MaterialIcons name="category" size={20} color="black" />
+              <Text style={styles.titleText}>Category</Text>
+            </View>
+            <Pressable onPress={() => setTempFilterCategories([])} style={styles.clearButton}>
+              <Text style={styles.clearButtonText}>Clear All</Text>
+            </Pressable>
+          </View>
+
+          {/* list of categories */}
+          <View style={styles.categoryRow}>
+            {ALL_CATEGORIES.map((categoryName) => (
+              <CategoryChip key={categoryName}
+                categoryName={categoryName}
+                categories={tempFilterCategories}
+                setCategories={setTempFilterCategories}
+              />
+            ))}
+          </View>
+        </ScrollView>
+
+        <View style={[styles.buttonRow]}>
+          <Pressable style={styles.button} onPress={() => router.back()}>
+            <Text style={styles.buttonText}>Cancel</Text>
+          </Pressable>
+          <View style={styles.buttonSeparator}></View>
+          <Pressable style={styles.button} onPress={applyChanges}>
+            <Text style={[styles.buttonText, { color: "blue" }]}>Apply</Text>
           </Pressable>
         </View>
-
-        {/* list of categories */}
-        <View style={styles.categoryRow}>
-          {ALL_CATEGORIES.map((cat) => (
-            <CategoryChip key={cat} cat={cat} contextType='filters' />
-          ))}
-        </View>
-      </ScrollView>
-
-      <View style={[styles.buttonRow]}>
-        <Pressable style={styles.button} onPress={() => router.back()}>
-          <Text style={styles.buttonText}>Cancel</Text>
-        </Pressable>
-        <View style={styles.buttonSeparator}></View>
-        <Pressable style={styles.button} onPress={() => router.back()}>
-          <Text style={[styles.buttonText, { color: "blue" }]}>Apply</Text>
-        </Pressable>
-      </View>
-    </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 };
 
@@ -189,8 +210,7 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    height: "90%",
-    paddingBottom: 6,
+    height: "100%",
     borderColor: 'grey',
     alignItems: 'center',
     justifyContent: 'center',

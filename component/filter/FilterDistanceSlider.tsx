@@ -3,13 +3,13 @@ import { usePreferences } from "@/context/PreferencesContext";
 import Slider from "@react-native-community/slider";
 import { StyleSheet, View, ViewStyle } from "react-native";
 
-type ContextType = "preferences" | "filters";
+interface FilterDistanceSliderProps {
+  distance: number,
+  setDistance: (distance: number) => void,
+  style?: ViewStyle,
+}
 
-export default function FilterDistanceSlider({ contextType, style }: {contextType: ContextType, style?: ViewStyle}) {
-  // use distance and setter from the global context
-  const { distance, setDistance } = contextType === "preferences"
-    ? usePreferences()
-    : useFilters();
+export default function FilterDistanceSlider({ distance, setDistance, style }: FilterDistanceSliderProps) {
 
   return (
     <View style={[styles.wrap, style]}>

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect } from 'react'
 import { Category, usePreferences } from './PreferencesContext';
 import { useState } from 'react';
 
-type EventSource = "Duke" | "Eventbrite" | "TicketMaster";
+export type EventSource = "Duke" | "Eventbrite" | "TicketMaster";
 
 export interface Filters {
   startDate: Date,
@@ -15,12 +15,10 @@ export interface Filters {
   setDistance: (distance: number) => void,
 
   eventSource: EventSource[],
-  toggleEventSource: (source: EventSource) => void,
-  clearEventSource: () => void,
+  setEventSource: (eventSource: EventSource[]) => void,
 
   filterCategories: Category[],
-  toggleFilterCategory: (category: Category) => void;
-  clearFilterCategories: () => void;
+  setFilterCategories: (categories: Category[]) => void;
 };
 
 export const FilterContext = createContext<Filters | undefined>(undefined);
@@ -38,18 +36,6 @@ export default function FilterContextProvider({children}: {children: React.React
   // init eventSource with all
   const [eventSource, setEventSource] = useState<EventSource[]>(["Duke", "Eventbrite", "TicketMaster"]);
 
-  const toggleEventSource = (source: EventSource) => {
-    if (eventSource.includes(source)) {
-      setEventSource(eventSource.filter(src => src !== source));
-    } else {
-      setEventSource([...eventSource, source]);
-    }
-  }
-
-  const clearEventSource = () => {
-    setEventSource([]);
-  }
-
 
   // init categories with preference settings
   const { categories: pref_categories } = usePreferences();
@@ -59,21 +45,6 @@ export default function FilterContextProvider({children}: {children: React.React
     setFilterCategories(pref_categories);
   }, [pref_categories]);
 
-  const toggleFilterCategory = (category: Category) => {
-    if (category === 'All') {
-      setFilterCategories(prev => prev.includes("All") ? [] : ["All"]);
-    } else {
-      if (filterCategories.includes(category)) {
-        setFilterCategories(prev => prev.filter(item => item !== category));
-      } else {
-        setFilterCategories(prev => [...prev, category]);
-      }
-    }
-  }
-
-  const clearFilterCategories = () => {
-    setFilterCategories([]);
-  }
 
   const filters = {
     startDate,
@@ -86,12 +57,10 @@ export default function FilterContextProvider({children}: {children: React.React
     setDistance,
 
     eventSource,
-    toggleEventSource,
-    clearEventSource,
+    setEventSource,
 
     filterCategories,
-    toggleFilterCategory,
-    clearFilterCategories,
+    setFilterCategories,
   }
 
   return (
