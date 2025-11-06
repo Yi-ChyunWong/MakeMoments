@@ -5,7 +5,7 @@ import { useFilters } from "@/context/FilterContext";
 import Feather from "@expo/vector-icons/Feather";
 import { Link } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { type Category } from "@/context/PreferencesContext";
 
@@ -19,6 +19,7 @@ interface Images {
 
 export default function index() {
   const [isMapView, setIsMapView] = useState(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadedEvents, setLoadedEvents] = useState<EventCardProps[]>([]);
   const [input, setInput] = useState<string>("");
   const { endDate, setEndDate, distance, setDistance, filterCategories, setFilterCategories } = useFilters();
@@ -29,6 +30,7 @@ export default function index() {
 
   useEffect(() => {
     const loadEvents = async () => {
+      setIsLoading(true);
       const response = await fetch(
         `${ticketmasterURL}events.json?apikey=${ticketmasterKey}&size=${numEvents}&city=Durham&radius=1000`
       );
@@ -56,6 +58,7 @@ export default function index() {
         }
       }
       setLoadedEvents(newEvents);
+      setIsLoading(false);
     };
     loadEvents();
   }, []);
@@ -111,6 +114,7 @@ export default function index() {
         setInput={setInput}
       />
 
+      {/* Filter Row */}
       <ScrollView 
         horizontal={true}
         showsHorizontalScrollIndicator={false}
@@ -126,59 +130,63 @@ export default function index() {
         <FilterButton name="Food" onPress={() => toggleFilterCategory("Food")} isSelected={isFilterCategorySelected("Food")} />
       </ScrollView>
 
-      <ScrollView>
-        <View style={styles.scroll}>
-          <Text>Oct 12 / Sunday</Text>
-          <EventCard
-            title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-            time="12:00 PM"
-            location="Dongping's house"
-            date={new Date("2025-10-12")}
-          />
-          {loadedEvents.map((event, index) => {
-            display = false;
-            if (lastDate.getTime() !== event.date.getTime()) {
-              display = true;
-              lastDate = event.date;
-            }
-            return (
-              <View key={index}>
-                {display && (
-                  <Text>
-                    {lastDate.toLocaleString("en-US", { month: "short" })}{" "}
-                    {lastDate.getDate()}
-                    {" / "}
-                    {lastDate.toLocaleString("en-US", { weekday: "long" })}
-                  </Text>
-                )}
-                <EventCard
-                  title={event.title}
-                  time={event.time}
-                  location={event.location}
-                  date={event.date}
-                  imageUri={event.imageUri}
-                />
-              </View>
-            );
-          })}
+      {isLoading && (
+        <View style={{flex: 1}}>
+          <ActivityIndicator />
         </View>
-      </ScrollView>
+      )}
+
+      {!isLoading && (
+        <ScrollView>
+          <View style={styles.scroll}>
+            <Text>Oct 12 / Sunday</Text>
+            <EventCard
+              title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+              time="12:00 PM"
+              location="Dongping's house"
+              date={new Date("2025-10-12")}
+            />
+            {loadedEvents.map((event, index) => {
+              display = false;
+              if (lastDate.getTime() !== event.date.getTime()) {
+                display = true;
+                lastDate = event.date;
+              }
+              return (
+                <View key={index}>
+                  {display && (
+                    <Text>
+                      {lastDate.toLocaleString("en-US", { month: "short" })}{" "}
+                      {lastDate.getDate()}
+                      {" / "}
+                      {lastDate.toLocaleString("en-US", { weekday: "long" })}
+                    </Text>
+                  )}
+                  <EventCard
+                    title={event.title}
+                    time={event.time}
+                    location={event.location}
+                    date={event.date}
+                    imageUri={event.imageUri}
+                  />
+                </View>
+              );
+            })}
+          </View>
+        </ScrollView>
+      )}
+      
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    width: '100%',
+    height: '100%',
+    justifyContent: 'flex-start',
     paddingHorizontal: 12,
-    backgroundColor: "white",
-  },
-  logoRowContainer: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 4,
+    backgroundColor: 'white',
   },
   logoRowLeft: {
     flexDirection: "row",
@@ -195,11 +203,13 @@ const styles = StyleSheet.create({
     paddingLeft: 4,
     alignItems: "center",
     width: "100%",
+    height: 30,
     flexDirection: "row",
     columnGap: 10,
     marginBottom: 10,
   },
   scroll: {
     rowGap: 10,
+    marginBottom: 10,
   },
 });

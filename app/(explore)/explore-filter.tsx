@@ -2,15 +2,14 @@ import DateTimeElement from '@/component/DateTimeElement';
 import CategoryChip from '@/component/filter/CategoryChip';
 import FilterDistanceSlider from '@/component/filter/FilterDistanceSlider';
 import SourceButton from '@/component/filter/SourceButton';
-import { useFilters } from '@/context/FilterContext';
+import { useFilters, type EventSource } from '@/context/FilterContext';
 import { ALL_CATEGORIES, Category } from '@/context/PreferencesContext';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useState } from 'react';
-import {type EventSource} from "@/context/FilterContext";
-import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ExploreFilterPage() {
   const router = useRouter();
@@ -55,10 +54,14 @@ export default function ExploreFilterPage() {
             <Text style={styles.titleText}>Time</Text>
           </View>
           <View style={styles.timePickersRow}>
-            <Text style={styles.timeRangeText}>Start Time</Text>
-            <DateTimeElement date={tempStartDate} setDate={setTempStartDate} minimumDate={new Date()}/>
-            <Text style={styles.timeRangeText}>End Time</Text>
-            <DateTimeElement date={tempEndDate} setDate={setTempEndDate} minimumDate={tempStartDate}/>
+            <View style={styles.timePickerElementRow}>
+              <Text style={styles.timeRangeText}>Start Time</Text>
+              <DateTimeElement date={tempStartDate} setDate={setTempStartDate} minimumDate={new Date()} />
+            </View>
+            <View style={styles.timePickerElementRow}>
+              <Text style={styles.timeRangeText}>End Time</Text>
+              <DateTimeElement date={tempEndDate} setDate={setTempEndDate} minimumDate={tempStartDate} />
+            </View>
           </View>
 
           {/* distance slider */}
@@ -124,7 +127,7 @@ export default function ExploreFilterPage() {
 const styles = StyleSheet.create({
   container: {
     paddingTop: 16,
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     height: "100%",
     backgroundColor: 'white',
     justifyContent: "space-between",
@@ -144,9 +147,16 @@ const styles = StyleSheet.create({
     fontWeight: 600,
   },
   timePickersRow: {
-    paddingHorizontal: 30,
+    width: '100%',
+    paddingHorizontal: 4,
     paddingVertical: 10,
     marginBottom: 10,
+  },
+  timePickerElementRow: {
+    width: '100%',
+    flexDirection: "row",
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   timeRangeText: {
     fontSize: 16,
@@ -159,9 +169,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
   },
-  distanceTitle: { 
-    flexDirection: "row", 
-    columnGap: 10, 
+  distanceTitle: {
+    flexDirection: "row",
+    columnGap: 10,
     alignItems: 'center',
   },
   distanceValueText: {
@@ -172,7 +182,7 @@ const styles = StyleSheet.create({
   sourceContainer: {
     flexDirection: "row",
     flexWrap: 'wrap',
-    justifyContent: 'space-evenly',
+    gap: 4,
     alignItems: 'center',
     marginBottom: 10,
   },
