@@ -5,7 +5,7 @@ import { useFilters } from "@/context/FilterContext";
 import Feather from "@expo/vector-icons/Feather";
 import { Link } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { type Category } from "@/context/PreferencesContext";
 
@@ -19,6 +19,7 @@ interface Images {
 
 export default function index() {
   const [isMapView, setIsMapView] = useState(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadedEvents, setLoadedEvents] = useState<EventCardProps[]>([]);
   const [input, setInput] = useState<string>("");
   const { endDate, setEndDate, distance, setDistance, filterCategories, setFilterCategories } = useFilters();
@@ -29,6 +30,7 @@ export default function index() {
 
   useEffect(() => {
     const loadEvents = async () => {
+      setIsLoading(true);
       const response = await fetch(
         `${ticketmasterURL}events.json?apikey=${ticketmasterKey}&size=${numEvents}&city=Durham&radius=1000`
       );
@@ -56,37 +58,50 @@ export default function index() {
         }
       }
       setLoadedEvents(newEvents);
+      setIsLoading(false);
     };
     loadEvents();
   }, []);
 
-  const onFilterTodayEvents = () => {
-    const endOfDay = new Date();
-    endOfDay.setHours(23, 59, 0, 0);
-    setEndDate(endOfDay);
+  const toggleFilterTodayEvents = () => {
+    if (isFilterTodayEventsSelected()) {
+      const endOfWeek = new Date();
+      endOfWeek.setDate(endOfWeek.getDate() + 7);
+      setEndDate(endOfWeek);
+    } else {
+      const endOfDay = new Date();
+      endOfDay.setHours(23, 59, 0, 0);
+      setEndDate(endOfDay);
+    }
   }
 
-  const checkFilterTodayEvents = (): boolean => {
+  const isFilterTodayEventsSelected = (): boolean => {
     const endOfDay = new Date();
     endOfDay.setHours(23, 59, 0, 0);
     return endOfDay.getTime() === endDate.getTime();
   }
 
-  const onFilterNearMeEvents = () => {
-    setDistance(15);
+  const toggleFilterNearMeEvents = () => {
+    if (isFilterNearMeEventsSelected()) {
+      setDistance(30);
+    } else {
+      setDistance(15);
+    }
   }
 
-  const checkFilterNearMeEvents = (): boolean => {
+  const isFilterNearMeEventsSelected = (): boolean => {
     return distance === 15;
   }
   
-  const onFilterCategory = (category: Category) => {
-    if (!filterCategories.includes(category)) {
+  const toggleFilterCategory = (category: Category) => {
+    if (isFilterCategorySelected(category)) {
+      setFilterCategories(filterCategories.filter(item => item !== category));
+    } else {
       setFilterCategories([...filterCategories, category]);
     }
   }
 
-  const checkFilterCategory = (category: Category): boolean => {
+  const isFilterCategorySelected = (category: Category): boolean => {
     return filterCategories.includes(category);
   }
 
@@ -99,6 +114,7 @@ export default function index() {
         setInput={setInput}
       />
 
+      {/* Filter Row */}
       <ScrollView 
         horizontal={true}
         showsHorizontalScrollIndicator={false}
@@ -108,65 +124,69 @@ export default function index() {
           <Feather name="filter" size={24} color="black" />
         </Link>
 
-        <FilterButton name="Today" onPress={onFilterTodayEvents} checkSelected={checkFilterTodayEvents()}/>
-        <FilterButton name="Near Me" onPress={onFilterNearMeEvents} checkSelected={checkFilterNearMeEvents()}/>
-        <FilterButton name="Sports" onPress={() => onFilterCategory("Sports")} checkSelected={checkFilterCategory("Sports")}/>
-        <FilterButton name="Food" onPress={() => onFilterCategory("Food")} checkSelected={checkFilterCategory("Food")} />
+        <FilterButton name="Today" onPress={toggleFilterTodayEvents} isSelected={isFilterTodayEventsSelected()}/>
+        <FilterButton name="Near Me" onPress={toggleFilterNearMeEvents} isSelected={isFilterNearMeEventsSelected()}/>
+        <FilterButton name="Sports" onPress={() => toggleFilterCategory("Sports")} isSelected={isFilterCategorySelected("Sports")}/>
+        <FilterButton name="Food" onPress={() => toggleFilterCategory("Food")} isSelected={isFilterCategorySelected("Food")} />
       </ScrollView>
 
-      <ScrollView>
-        <View style={styles.scroll}>
-          <Text>Oct 12 / Sunday</Text>
-          <EventCard
-            title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-            time="12:00 PM"
-            location="Dongping's house"
-            date={new Date("2025-10-12")}
-          />
-          {loadedEvents.map((event, index) => {
-            display = false;
-            if (lastDate.getTime() !== event.date.getTime()) {
-              display = true;
-              lastDate = event.date;
-            }
-            return (
-              <View key={index}>
-                {display && (
-                  <Text>
-                    {lastDate.toLocaleString("en-US", { month: "short" })}{" "}
-                    {lastDate.getDate()}
-                    {" / "}
-                    {lastDate.toLocaleString("en-US", { weekday: "long" })}
-                  </Text>
-                )}
-                <EventCard
-                  title={event.title}
-                  time={event.time}
-                  location={event.location}
-                  date={event.date}
-                  imageUri={event.imageUri}
-                />
-              </View>
-            );
-          })}
+      {isLoading && (
+        <View style={{flex: 1}}>
+          <ActivityIndicator />
         </View>
-      </ScrollView>
+      )}
+
+      {!isLoading && (
+        <ScrollView>
+          <View style={styles.scroll}>
+            <Text>Oct 12 / Sunday</Text>
+            <EventCard
+              title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+              time="12:00 PM"
+              location="Dongping's house"
+              date={new Date("2025-10-12")}
+            />
+            {loadedEvents.map((event, index) => {
+              display = false;
+              if (lastDate.getTime() !== event.date.getTime()) {
+                display = true;
+                lastDate = event.date;
+              }
+              return (
+                <View key={index}>
+                  {display && (
+                    <Text>
+                      {lastDate.toLocaleString("en-US", { month: "short" })}{" "}
+                      {lastDate.getDate()}
+                      {" / "}
+                      {lastDate.toLocaleString("en-US", { weekday: "long" })}
+                    </Text>
+                  )}
+                  <EventCard
+                    title={event.title}
+                    time={event.time}
+                    location={event.location}
+                    date={event.date}
+                    imageUri={event.imageUri}
+                  />
+                </View>
+              );
+            })}
+          </View>
+        </ScrollView>
+      )}
+      
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    width: '100%',
+    height: '100%',
+    justifyContent: 'flex-start',
     paddingHorizontal: 12,
-    backgroundColor: "white",
-  },
-  logoRowContainer: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 4,
+    backgroundColor: 'white',
   },
   logoRowLeft: {
     flexDirection: "row",
@@ -183,11 +203,13 @@ const styles = StyleSheet.create({
     paddingLeft: 4,
     alignItems: "center",
     width: "100%",
+    height: 30,
     flexDirection: "row",
     columnGap: 10,
     marginBottom: 10,
   },
   scroll: {
     rowGap: 10,
+    marginBottom: 10,
   },
 });

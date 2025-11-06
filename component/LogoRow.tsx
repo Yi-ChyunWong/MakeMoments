@@ -91,8 +91,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     columnGap: 10,
     alignItems: "center",
-    marginBottom: 12,
-    height: 46,
+    marginBottom: 8,
+    height: 44,
   },
   logoRowLeft: {
     flexDirection: "row",

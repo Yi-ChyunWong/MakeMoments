@@ -39,16 +39,16 @@ export default function DateTimeElement({ date, setDate, minimumDate }: DateTime
   return (
     <View style={styles.container}>
       {Platform.OS === 'android' && (
-        <View style={styles.pickerRow}>
+        <View style={styles.androidPickerRow}>
           <Pressable style={styles.pickerButton} onPress={() => showMode('date')}>
             <Text style={styles.text}>
-              {dayjs(date).format("dddd, MMM DD")}
+              {dayjs(date).format("MMM D, YYYY")}
             </Text>
           </Pressable>
 
           <Pressable style={styles.pickerButton} onPress={() => showMode('time')}>
             <Text style={styles.text}>
-              {dayjs(date).format("hA")}
+              {dayjs(date).format("h:mm A")}
             </Text>
           </Pressable>
         </View>
@@ -56,7 +56,7 @@ export default function DateTimeElement({ date, setDate, minimumDate }: DateTime
 
       {/* Only show inline picker for iOS */}
       {Platform.OS === 'ios' && (
-        <View style={styles.pickerRow}>
+        <View style={styles.iosPickerRow}>
           <DateTimePicker
             testID="dateTimePicker"
             value={date}
@@ -68,6 +68,8 @@ export default function DateTimeElement({ date, setDate, minimumDate }: DateTime
                 setDate(selectedDate || date);
               }
             }}
+            themeVariant='light'
+            accentColor='light'
           />
           <DateTimePicker
             testID="dateTimePicker"
@@ -79,6 +81,8 @@ export default function DateTimeElement({ date, setDate, minimumDate }: DateTime
                 setDate(selectedDate || date);
               }
             }}
+            themeVariant='light'
+            accentColor='light'
           />
         </View>
       )}
@@ -93,11 +97,15 @@ const styles = StyleSheet.create({
   },
   text: {
     marginVertical: 10,
-    fontSize: 14,
+    fontSize: 16,
   },
-  pickerRow: {
+  iosPickerRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    alignItems: 'center',
+  },
+  androidPickerRow: {
+    flexDirection: "row",
+    alignItems: 'center',
     columnGap: 10,
   },
   pickerButton: {
