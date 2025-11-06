@@ -1,25 +1,27 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useRef, useState } from "react";
-import { Pressable, StyleSheet, TextInput, View, Image, Text } from "react-native";
+import { Pressable, StyleSheet, TextInput, View, Image, Text, ViewStyle } from "react-native";
 
 interface Props {
   isMapView: boolean;
   setIsMapView: (item: boolean) => void;
   input: string;
   setInput: (s: string) => void;
+  style?: ViewStyle,
 }
 
-export default function LogoRow2({
+export default function LogoRow({
   isMapView,
   setIsMapView,
   input,
   setInput,
+  style,
 }: Props) {
   const [isFocused, setIsFocused] = useState<boolean>(false);
   const textInputRef = useRef<TextInput>(null);
 
   return (
-    <View style={styles.logoRowContainer}>
+    <View style={[styles.logoRowContainer, style]}>
       <View style={styles.logoRowLeft}>
         <Pressable style={styles.logoButton} onPress={() => {
           setInput("");
@@ -89,8 +91,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     columnGap: 10,
     alignItems: "center",
-    marginBottom: 4,
-    height: 40,
+    marginBottom: 12,
+    height: 46,
   },
   logoRowLeft: {
     flexDirection: "row",
@@ -109,7 +111,7 @@ const styles = StyleSheet.create({
     height: 32,
   },
   input: {
-    fontSize: 16,
+    fontSize: 18,
     flex: 1,
     paddingLeft: 8,
     paddingRight: 30,

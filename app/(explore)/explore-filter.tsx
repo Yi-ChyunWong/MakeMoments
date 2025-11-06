@@ -56,9 +56,9 @@ export default function ExploreFilterPage() {
           </View>
           <View style={styles.timePickersRow}>
             <Text style={styles.timeRangeText}>Start Time</Text>
-            <DateTimeElement date={tempStartDate} setDate={setTempStartDate} />
+            <DateTimeElement date={tempStartDate} setDate={setTempStartDate} minimumDate={new Date()}/>
             <Text style={styles.timeRangeText}>End Time</Text>
-            <DateTimeElement date={tempEndDate} setDate={setTempEndDate} />
+            <DateTimeElement date={tempEndDate} setDate={setTempEndDate} minimumDate={tempStartDate}/>
           </View>
 
           {/* distance slider */}

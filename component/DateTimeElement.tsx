@@ -8,11 +8,12 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 interface DateTimeElementProps {
   date: Date,
   setDate: (newDate: Date) => void,
+  minimumDate: Date,
 }
 
 type Mode = "date" | "time";
 
-export default function DateTimeElement({ date, setDate }: DateTimeElementProps) {
+export default function DateTimeElement({ date, setDate, minimumDate }: DateTimeElementProps) {
   // handle date change (on Android)
   const onChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
     if (event.type === 'dismissed') return;
@@ -29,7 +30,8 @@ export default function DateTimeElement({ date, setDate }: DateTimeElementProps)
         onChange,
         mode: currentMode,
         is24Hour: true,
-        display: currentMode === "date" ? "calendar" : "spinner"
+        display: currentMode === "date" ? "calendar" : "spinner",
+        minimumDate: minimumDate,
       });
     }
   };
@@ -60,6 +62,7 @@ export default function DateTimeElement({ date, setDate }: DateTimeElementProps)
             value={date}
             mode='date'
             display="default"
+            minimumDate={minimumDate}
             onChange={(event, selectedDate) => {
               if (event.type !== 'dismissed') {
                 setDate(selectedDate || date);
