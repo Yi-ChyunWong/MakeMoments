@@ -42,14 +42,14 @@ export default function SettingIndexPage() {
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.logoRowContainer}>
+        {/* <View style={styles.logoRowContainer}>
           <View style={styles.logoRowLeft}>
             <Image
               source={require("@/assets/images/icon-inside.png")}
               style={styles.logo}
             />
           </View>
-        </View>
+        </View> */}
 
         <Text style={styles.title}>Profile</Text>
         <ProfileCard userName="Don Boulia" onPress={() => router.push("/(settings)/profile")} />
@@ -231,7 +231,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: "800",
-    marginTop: 20,
     marginBottom: 10,
   },
 

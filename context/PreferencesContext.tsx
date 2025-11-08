@@ -54,6 +54,10 @@ export interface Preferences {
 
 const Default_Distance = 50;
 
+export type EventSource = "Duke" | "Eventbrite" | "TicketMaster";
+
+export type Availability = "All events" | "Fit to my calendars"
+
 const PreferencesContext = createContext<Preferences | undefined>(undefined);
 
 export const PreferencesProvider = ({ children }: { children: ReactNode }) => {

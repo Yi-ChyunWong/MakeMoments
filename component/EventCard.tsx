@@ -25,12 +25,6 @@ export default function EventCard({
     ? { uri: imageUri }
     : require("@/assets/images/default-event-image.png");
 
-  const hostImage = hostUri
-    ? { uri: hostUri }
-    : require("@/assets/images/icon.png");
-
-  const hostName = host || "Unknown host";
-
   return (
     <Pressable
       style={({ pressed }) => [styles.container, pressed && styles.pressed]}
@@ -38,18 +32,6 @@ export default function EventCard({
       <Image source={eventImage} style={styles.imagestyle} resizeMode="cover" />
 
       <View style={styles.cardContent}>
-        {/* host row: small circle logo + host name */}
-        {/* <View style={styles.hostRow}>
-          <Image
-            source={hostImage}
-            style={styles.hostLogo}
-            resizeMode="cover"
-          />
-          <Text style={styles.hostText} numberOfLines={1} ellipsizeMode="tail">
-            {hostName}
-          </Text>
-        </View> */}
-
         {/* Title */}
         <Text style={styles.title} numberOfLines={2} ellipsizeMode="tail">
           {title}
@@ -103,28 +85,8 @@ const styles = StyleSheet.create({
     // objectFit: "contain",
   },
 
-  hostText: {
-    fontSize: 14,
-    color: "#333",
-    fontWeight: "600",
-  },
-
   pressed: {
     opacity: 0.9,
-  },
-
-  hostRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 6,
-  },
-
-  hostLogo: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    marginRight: 8,
-    backgroundColor: "#fff",
   },
 
   title: {
@@ -135,6 +97,7 @@ const styles = StyleSheet.create({
   },
 
   detailsRow: {
+    width: '100%',
     flexDirection: "column",
     alignItems: "flex-start",
   },
@@ -146,10 +109,13 @@ const styles = StyleSheet.create({
   },
 
   detailsIconLocation: {
+    width: '100%',
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 6,
-    marginLeft: 3,
+    paddingLeft: 3,
+    paddingRight: 20,
+    columnGap: 12,
   },
 
   detailsTextTime: {
@@ -159,15 +125,12 @@ const styles = StyleSheet.create({
   },
 
   detailsTextLocation: {
-    marginLeft: 8,
     fontSize: 14,
     color: "#222",
-    paddingLeft: 4,
   },
 
   cardContent: {
     flex: 1,
-    flexDirection: "column",
     color: "#222",
   },
 });

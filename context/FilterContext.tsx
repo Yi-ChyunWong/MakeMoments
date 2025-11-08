@@ -1,8 +1,6 @@
 import { createContext, useContext, useEffect } from 'react'
-import { Category, usePreferences } from './PreferencesContext';
+import { Category, usePreferences, type EventSource, type Availability } from './PreferencesContext';
 import { useState } from 'react';
-
-export type EventSource = "Duke" | "Eventbrite" | "TicketMaster";
 
 export interface Filters {
   startDate: Date,
@@ -19,6 +17,9 @@ export interface Filters {
 
   filterCategories: Category[],
   setFilterCategories: (categories: Category[]) => void;
+
+  filterAvailability: Availability,
+  setFilterAvailability: (availability: Availability) => void;
 };
 
 export const FilterContext = createContext<Filters | undefined>(undefined);
@@ -45,6 +46,8 @@ export default function FilterContextProvider({children}: {children: React.React
     setFilterCategories(pref_categories);
   }, [pref_categories]);
 
+  const [filterAvailability, setFilterAvailability] = useState<Availability>("Fit to my calendars");
+
 
   const filters = {
     startDate,
@@ -61,6 +64,9 @@ export default function FilterContextProvider({children}: {children: React.React
 
     filterCategories,
     setFilterCategories,
+
+    filterAvailability,
+    setFilterAvailability,
   }
 
   return (

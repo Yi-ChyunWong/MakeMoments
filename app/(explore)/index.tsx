@@ -31,33 +31,39 @@ export default function index() {
   useEffect(() => {
     const loadEvents = async () => {
       setIsLoading(true);
-      const response = await fetch(
-        `${ticketmasterURL}events.json?apikey=${ticketmasterKey}&size=${numEvents}&city=Durham&radius=1000`
-      );
-      const json = await response.json();
-      if (json.error) {
-        return;
-      }
-      const eventList = json._embedded.events;
-      const newEvents: EventCardProps[] = [];
-      for (const data of eventList) {
-        if (!data.dates.start.dateTBA) {
-          const time = data.dates.start.timeTBA
-            ? "TBA"
-            : data.dates.start.localTime.substring(0, 5); // 19:00
-          const temp: Images[] = data.images;
-          const image = temp.find((i) => i.ratio === "4_3");
-
-          newEvents.push({
-            title: data.name,
-            time: time,
-            date: new Date(data.dates.start.localDate),
-            location: data._embedded.venues[0].name,
-            ...(image?.url && { imageUri: image.url }),
-          });
+      try {
+        // should add startDate ("localStartDateTime") in API call
+        const response = await fetch(
+          `${ticketmasterURL}events.json?apikey=${ticketmasterKey}&size=${numEvents}&city=Durham&radius=1000`
+        );
+        const json = await response.json();
+        if (json.error) {
+          return;
         }
+        const eventList = json._embedded.events;
+        const newEvents: EventCardProps[] = [];
+        for (const data of eventList) {
+          if (!data.dates.start.dateTBA) {
+            const time = data.dates.start.timeTBA
+              ? "TBA"
+              : data.dates.start.localTime.substring(0, 5); // 19:00
+            const temp: Images[] = data.images;
+            const image = temp.find((i) => i.ratio === "4_3");
+
+            newEvents.push({
+              title: data.name,
+              time: time,
+              date: new Date(data.dates.start.localDate),
+              location: data._embedded.venues[0].name,
+              ...(image?.url && { imageUri: image.url }),
+            });
+          }
+        }
+        setLoadedEvents(newEvents);
+      } catch (e) {
+        console.error("Failed to fetch from API");
       }
-      setLoadedEvents(newEvents);
+      
       setIsLoading(false);
     };
     loadEvents();
@@ -115,65 +121,71 @@ export default function index() {
       />
 
       {/* Filter Row */}
-      <ScrollView 
-        horizontal={true}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filterRow}
-      >
-        <Link href="/explore-filter">
-          <Feather name="filter" size={24} color="black" />
-        </Link>
+      <View style={styles.filterRowContainer}>
+        <ScrollView
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}
+        >
+          <Link href="/explore-filter">
+            <Feather name="filter" size={24} color="black" />
+          </Link>
 
-        <FilterButton name="Today" onPress={toggleFilterTodayEvents} isSelected={isFilterTodayEventsSelected()}/>
-        <FilterButton name="Near Me" onPress={toggleFilterNearMeEvents} isSelected={isFilterNearMeEventsSelected()}/>
-        <FilterButton name="Sports" onPress={() => toggleFilterCategory("Sports")} isSelected={isFilterCategorySelected("Sports")}/>
-        <FilterButton name="Food" onPress={() => toggleFilterCategory("Food")} isSelected={isFilterCategorySelected("Food")} />
-      </ScrollView>
+          <FilterButton name="Today" onPress={toggleFilterTodayEvents} isSelected={isFilterTodayEventsSelected()} />
+          <FilterButton name="Near Me" onPress={toggleFilterNearMeEvents} isSelected={isFilterNearMeEventsSelected()} />
+          <FilterButton name="Sports" onPress={() => toggleFilterCategory("Sports")} isSelected={isFilterCategorySelected("Sports")} />
+          <FilterButton name="Food" onPress={() => toggleFilterCategory("Food")} isSelected={isFilterCategorySelected("Food")} />
+        </ScrollView>
+      </View>
+      
 
       {isLoading && (
-        <View style={{flex: 1}}>
+        <View style={{flex: 1, justifyContent: 'center'}}>
           <ActivityIndicator />
         </View>
       )}
 
       {!isLoading && (
-        <ScrollView>
-          <View style={styles.scroll}>
-            <Text>Oct 12 / Sunday</Text>
-            <EventCard
-              title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-              time="12:00 PM"
-              location="Dongping's house"
-              date={new Date("2025-10-12")}
-            />
-            {loadedEvents.map((event, index) => {
-              display = false;
-              if (lastDate.getTime() !== event.date.getTime()) {
-                display = true;
-                lastDate = event.date;
-              }
-              return (
-                <View key={index}>
-                  {display && (
-                    <Text>
-                      {lastDate.toLocaleString("en-US", { month: "short" })}{" "}
-                      {lastDate.getDate()}
-                      {" / "}
-                      {lastDate.toLocaleString("en-US", { weekday: "long" })}
-                    </Text>
-                  )}
-                  <EventCard
-                    title={event.title}
-                    time={event.time}
-                    location={event.location}
-                    date={event.date}
-                    imageUri={event.imageUri}
-                  />
-                </View>
-              );
-            })}
-          </View>
-        </ScrollView>
+        <View style={styles.eventCardsContainer}>
+          <ScrollView>
+            <View style={styles.scroll}>
+              <Text>Oct 12 / Sunday</Text>
+              <EventCard
+                title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+                time="12:00 PM"
+                location="somewhere on earth, definitely not on Mars"
+                date={new Date("2025-10-12")}
+              />
+              {loadedEvents.map((event, index) => {
+                display = false;
+                if (lastDate.getTime() !== event.date.getTime()) {
+                  display = true;
+                  lastDate = event.date;
+                }
+                return (
+                  <View key={index}>
+                    {display && (
+                      <Text>
+                        {lastDate.toLocaleString("en-US", { month: "short" })}{" "}
+                        {lastDate.getDate()}
+                        {" / "}
+                        {lastDate.toLocaleString("en-US", { weekday: "long" })}
+                      </Text>
+                    )}
+                    <EventCard
+                      title={event.title}
+                      time={event.time}
+                      location={event.location}
+                      date={event.date}
+                      imageUri={event.imageUri}
+                    />
+                  </View>
+                );
+              })}
+            </View>
+          </ScrollView>
+        </View>
+
       )}
       
     </SafeAreaView>
@@ -183,7 +195,7 @@ export default function index() {
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    height: '100%',
+    flex: 1,
     justifyContent: 'flex-start',
     paddingHorizontal: 12,
     backgroundColor: 'white',
@@ -199,16 +211,23 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
   },
+  filterRowContainer: {
+    width: "100%", 
+    height: 30, 
+  },
   filterRow: {
     paddingLeft: 4,
     alignItems: "center",
-    width: "100%",
-    height: 30,
     flexDirection: "row",
     columnGap: 10,
     marginBottom: 10,
   },
+  eventCardsContainer: {
+    flex: 1,
+    width: '100%',
+  },
   scroll: {
+    height: '100%',
     rowGap: 10,
     marginBottom: 10,
   },

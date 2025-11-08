@@ -1,9 +1,10 @@
 import DateTimeElement from '@/component/DateTimeElement';
 import CategoryChip from '@/component/filter/CategoryChip';
 import FilterDistanceSlider from '@/component/filter/FilterDistanceSlider';
+import SegmentedControlTab from '@/component/filter/SegmentedControlTab';
 import SourceButton from '@/component/filter/SourceButton';
-import { useFilters, type EventSource } from '@/context/FilterContext';
-import { ALL_CATEGORIES, Category } from '@/context/PreferencesContext';
+import { useFilters} from '@/context/FilterContext';
+import { ALL_CATEGORIES, Category, usePreferences, type EventSource, type Availability } from '@/context/PreferencesContext';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
@@ -28,12 +29,17 @@ export default function ExploreFilterPage() {
 
     filterCategories,
     setFilterCategories,
+
+    filterAvailability,
+    setFilterAvailability,
   } = useFilters();
+  const {categories: preferenceCategories, distance: preferenceDistance,} = usePreferences();
   const [tempStartDate, setTempStartDate] = useState<Date>(startDate);
   const [tempEndDate, setTempEndDate] = useState<Date>(endDate);
   const [tempDistance, setTempDistance] = useState<number>(distance);
   const [tempEventSource, setTempEventSource] = useState<EventSource[]>(eventSource);
   const [tempFilterCategories, setTempFilterCategories] = useState<Category[]>(filterCategories);
+  const [tempFilterAvailability, setTempFilterAvailability] = useState<Availability>(filterAvailability);
 
   const applyChanges = () => {
     setStartDate(tempStartDate);
@@ -41,8 +47,38 @@ export default function ExploreFilterPage() {
     setDistance(tempDistance);
     setEventSource(tempEventSource);
     setFilterCategories(tempFilterCategories);
-
+    setFilterAvailability(tempFilterAvailability);
     router.back();
+  }
+
+  const onResetFilters = () => {
+    // set to preference Distance
+    setTempDistance(preferenceDistance);
+    // set to preference event source (not yet implemented)
+    // setTempEventSource()
+    // setTempEventSource(eventSource);
+    setTempFilterCategories(preferenceCategories);
+
+    // set availability to prefernce
+    // setTempFilterAvailability();
+  }
+
+  function arraysHaveSameElements<T>(a: T[], b: T[]): boolean {
+    if (a.length !== b.length) return false;
+
+    const sortedA = [...a].sort();
+    const sortedB = [...b].sort();
+
+    return sortedA.every((val, index) => val === sortedB[index]);
+  }
+
+  const isFilterChanged = (): boolean => {
+
+    return (
+      tempDistance !== preferenceDistance
+      // || !arraysHaveSameElements(tempEventSource, eventSource)
+      || !arraysHaveSameElements(tempFilterCategories, preferenceCategories)
+    )
   }
 
   return (
@@ -108,6 +144,33 @@ export default function ExploreFilterPage() {
               />
             ))}
           </View>
+          
+          {/* calendar options */}
+          <View style={styles.titleRow}>
+            <MaterialIcons name="event-available" size={20} color="black" />
+            <Text style={styles.titleText}>Availability</Text>
+          </View>
+          <SegmentedControlTab<Availability>
+            options={["All events", "Fit to my calendars"]}
+            selectedOption={tempFilterAvailability}
+            onTabPress={setTempFilterAvailability}
+            viewStyle={{marginTop: 10,}}
+            textStyle={{fontWeight: 500}}
+          />
+
+          {/* Reset Button (reset filters to preferences) */}
+          {
+            isFilterChanged() && (
+              <View style={styles.resetRow}>
+                <Pressable onPress={onResetFilters}>
+                  <Text style={styles.resetText}>
+                    Reset to Preferences
+                  </Text>
+                </Pressable>
+              </View>
+            )
+          }
+          
         </ScrollView>
 
         <View style={[styles.buttonRow]}>
@@ -195,6 +258,7 @@ const styles = StyleSheet.create({
   categoryRow: {
     flexDirection: "row",
     flexWrap: 'wrap',
+    marginBottom: 10,
   },
   clearButton: {
     paddingVertical: 6,
@@ -206,6 +270,16 @@ const styles = StyleSheet.create({
     color: "#111",
     fontSize: 14,
     fontWeight: "600",
+  },
+  resetRow: {
+    marginTop: 26,
+    width: '100%',
+    alignItems: 'center',
+  },
+  resetText: {
+    fontSize: 16,
+    fontWeight: 400,
+    color: "#1c86f8",
   },
   buttonRow: {
     position: "absolute",
