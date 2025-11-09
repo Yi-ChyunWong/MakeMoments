@@ -11,21 +11,22 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import dayjs from 'dayjs';
 
 export default function ExploreFilterPage() {
   const router = useRouter();
   const {
-    startDate,
-    setStartDate,
+    filterStartDate,
+    setFilterStartDate,
 
-    endDate,
-    setEndDate,
+    filterEndDate,
+    setFilterEndDate,
 
-    distance,
-    setDistance,
+    filterDistance,
+    setFilterDistance,
 
-    eventSource,
-    setEventSource,
+    filterEventSource,
+    setFilterEventSource,
 
     filterCategories,
     setFilterCategories,
@@ -34,18 +35,24 @@ export default function ExploreFilterPage() {
     setFilterAvailability,
   } = useFilters();
   const {categories: preferenceCategories, distance: preferenceDistance,} = usePreferences();
-  const [tempStartDate, setTempStartDate] = useState<Date>(startDate);
-  const [tempEndDate, setTempEndDate] = useState<Date>(endDate);
-  const [tempDistance, setTempDistance] = useState<number>(distance);
-  const [tempEventSource, setTempEventSource] = useState<EventSource[]>(eventSource);
+  const [tempStartDate, setTempStartDate] = useState<Date>(filterStartDate);
+  const [tempEndDate, setTempEndDate] = useState<Date>(filterEndDate);
+  const [tempDistance, setTempDistance] = useState<number>(filterDistance);
+  const [tempEventSource, setTempEventSource] = useState<EventSource[]>(filterEventSource);
   const [tempFilterCategories, setTempFilterCategories] = useState<Category[]>(filterCategories);
   const [tempFilterAvailability, setTempFilterAvailability] = useState<Availability>(filterAvailability);
 
   const applyChanges = () => {
-    setStartDate(tempStartDate);
-    setEndDate(tempEndDate);
-    setDistance(tempDistance);
-    setEventSource(tempEventSource);
+    setFilterStartDate(tempStartDate);
+    if (dayjs(tempEndDate).isBefore(tempStartDate)) {
+      const endOfDay = dayjs(tempStartDate).hour(23).minute(59).second(0).millisecond(0).toDate();
+      setTempEndDate(endOfDay);
+      setFilterEndDate(endOfDay);
+    } else {
+      setFilterEndDate(tempEndDate);
+    }
+    setFilterDistance(tempDistance);
+    setFilterEventSource(tempEventSource);
     setFilterCategories(tempFilterCategories);
     setFilterAvailability(tempFilterAvailability);
     router.back();

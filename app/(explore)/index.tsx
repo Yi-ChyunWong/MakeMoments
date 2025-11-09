@@ -22,7 +22,7 @@ export default function index() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadedEvents, setLoadedEvents] = useState<EventCardProps[]>([]);
   const [input, setInput] = useState<string>("");
-  const { endDate, setEndDate, distance, setDistance, filterCategories, setFilterCategories } = useFilters();
+  const { filterEndDate, setFilterEndDate, filterDistance, setFilterDistance, filterCategories, setFilterCategories } = useFilters();
   const numEvents = 30;
 
   let lastDate: Date = new Date("2000-01-01");
@@ -73,37 +73,42 @@ export default function index() {
     if (isFilterTodayEventsSelected()) {
       const endOfWeek = new Date();
       endOfWeek.setDate(endOfWeek.getDate() + 7);
-      setEndDate(endOfWeek);
+      setFilterEndDate(endOfWeek);
     } else {
       const endOfDay = new Date();
       endOfDay.setHours(23, 59, 0, 0);
-      setEndDate(endOfDay);
+      setFilterEndDate(endOfDay);
     }
   }
 
   const isFilterTodayEventsSelected = (): boolean => {
     const endOfDay = new Date();
     endOfDay.setHours(23, 59, 0, 0);
-    return endOfDay.getTime() === endDate.getTime();
+    return endOfDay.getTime() === filterEndDate.getTime();
   }
 
   const toggleFilterNearMeEvents = () => {
     if (isFilterNearMeEventsSelected()) {
-      setDistance(30);
+      setFilterDistance(30);
     } else {
-      setDistance(15);
+      setFilterDistance(15);
     }
   }
 
   const isFilterNearMeEventsSelected = (): boolean => {
-    return distance === 15;
+    return filterDistance === 15;
   }
   
   const toggleFilterCategory = (category: Category) => {
     if (isFilterCategorySelected(category)) {
       setFilterCategories(filterCategories.filter(item => item !== category));
     } else {
-      setFilterCategories([...filterCategories, category]);
+      if (filterCategories.includes("All")) {
+        const newFilterCategories = filterCategories.filter(item => item !== 'All');
+        setFilterCategories([...newFilterCategories, category])
+      } else {
+        setFilterCategories([...filterCategories, category]);
+      }
     }
   }
 
@@ -213,7 +218,7 @@ const styles = StyleSheet.create({
   },
   filterRowContainer: {
     width: "100%", 
-    height: 30, 
+    height: 32, 
   },
   filterRow: {
     paddingLeft: 4,
