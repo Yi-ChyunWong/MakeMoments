@@ -50,6 +50,12 @@ export interface Preferences {
   // NEW fields for different location
   differentLocation?: string | null;
   setDifferentLocation: (loc?: string | null) => void;
+
+  eventSource: EventSource[];
+  setEventSource: (eventSource: EventSource[]) => void;
+
+  availability: Availability;
+  setAvailability: (availability: Availability) => void;
 }
 
 const Default_Distance = 50;
@@ -68,6 +74,11 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
 
   const [calendarLinkState, setCalendarLinkState] = useState<string | null>(null);
   const [differentLocationState, setDifferentLocationState] = useState<string | null>(null);
+
+  // init eventSource with all
+  const [eventSource, setEventSource] = useState<EventSource[]>(["Duke", "Eventbrite", "TicketMaster"]);
+
+  const [availability, setAvailability] = useState<Availability>("Fit to my calendars");
 
   function setCalendarLink(link?: string | null) {
     setCalendarLinkState(link ?? null);
@@ -96,6 +107,12 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
 
     differentLocation: differentLocationState,
     setDifferentLocation,
+
+    eventSource,
+    setEventSource,
+
+    availability,
+    setAvailability,
   };
 
   return (
