@@ -44,9 +44,9 @@ export default function YouSearchPage() {
           <Feather name="filter" size={24} color="black" />
         </Link>
 
-        <FilterButton name="Today" />
+        {/* <FilterButton name="Today" />
         <FilterButton name="Category" />
-        <FilterButton name="Distance" />
+        <FilterButton name="Distance" /> */}
       </View>
       <Text style={{ fontWeight: "bold", fontSize: 15, paddingLeft: 20 }}>
         Suggestions

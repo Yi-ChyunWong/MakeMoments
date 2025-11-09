@@ -3,19 +3,19 @@ import { Category, usePreferences, type EventSource, type Availability } from '.
 import { useState } from 'react';
 
 export interface Filters {
-  startDate: Date,
-  setStartDate: (date: Date) => void,
+  filterStartDate: Date;
+  setFilterStartDate: (date: Date) => void;
 
-  endDate: Date,
-  setEndDate: (date: Date) => void,
+  filterEndDate: Date;
+  setFilterEndDate: (date: Date) => void;
 
-  distance: number,
-  setDistance: (distance: number) => void,
+  filterDistance: number,
+  setFilterDistance: (distance: number) => void;
 
-  eventSource: EventSource[],
-  setEventSource: (eventSource: EventSource[]) => void,
+  filterEventSource: EventSource[];
+  setFilterEventSource: (eventSource: EventSource[]) => void;
 
-  filterCategories: Category[],
+  filterCategories: Category[];
   setFilterCategories: (categories: Category[]) => void;
 
   filterAvailability: Availability,
@@ -26,16 +26,16 @@ export const FilterContext = createContext<Filters | undefined>(undefined);
 
 export default function FilterContextProvider({children}: {children: React.ReactNode}) {
   const now = new Date();
-  const [startDate, setStartDate] = useState<Date>(now);
+  const [filterStartDate, setFilterStartDate] = useState<Date>(now);
   
   const end = new Date(now);
   end.setDate(end.getDate() + 7);
-  const [endDate, setEndDate] = useState<Date>(end);
+  const [filterEndDate, setFilterEndDate] = useState<Date>(end);
   
-  const [distance, setDistance] = useState<number>(30);
+  const [filterDistance, setFilterDistance] = useState<number>(30);
 
   // init eventSource with all
-  const [eventSource, setEventSource] = useState<EventSource[]>(["Duke", "Eventbrite", "TicketMaster"]);
+  const [filterEventSource, setFilterEventSource] = useState<EventSource[]>(["Duke", "Eventbrite", "TicketMaster"]);
 
 
   // init categories with preference settings
@@ -50,17 +50,17 @@ export default function FilterContextProvider({children}: {children: React.React
 
 
   const filters = {
-    startDate,
-    setStartDate,
+    filterStartDate,
+    setFilterStartDate,
 
-    endDate,
-    setEndDate,
+    filterEndDate,
+    setFilterEndDate,
 
-    distance,
-    setDistance,
+    filterDistance,
+    setFilterDistance,
 
-    eventSource,
-    setEventSource,
+    filterEventSource,
+    setFilterEventSource,
 
     filterCategories,
     setFilterCategories,
