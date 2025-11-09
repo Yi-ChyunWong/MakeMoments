@@ -1,28 +1,82 @@
 import EventCard from "@/component/EventCard";
 import LogoRow from "@/component/LogoRow";
+import MapBottomSheet from "@/component/map/MapBottomSheet";
 import YouMap from "@/component/map/you-map";
 import YouTop from "@/component/you/YouTop";
 import { useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
   const [isMapView, setIsMapView] = useState(false);
   const [isSelected, setIsSelected] = useState(2);
   const [input, setInput] = useState<string>("");
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [bottomSheetIndex, setBottomSheetIndex] = useState(0);
+
+  const handleMarkerPress = (eventid: string) => {
+    console.log("Marker pressed with eventid:", eventid);
+    setSelectedEventId(eventid);
+  }
+
+  const handleSnapChange = (index: number) => {
+    console.log("Bottom sheet snapped to index:", index);
+    setBottomSheetIndex(index);
+  }
 
   return (
     <>
       {isMapView && (
-        <YouMap>
-          <LogoRow
-            isMapView={isMapView}
-            setIsMapView={setIsMapView}
-            input={input}
-            setInput={setInput}
-          />
-          <YouTop isSelected={isSelected} setIsSelected={setIsSelected} />
-        </YouMap>
+        <>
+          <YouMap onMarkerPress={handleMarkerPress}>
+            <LogoRow
+              isMapView={isMapView}
+              setIsMapView={setIsMapView}
+              input={input}
+              setInput={setInput}
+            />
+            <YouTop isSelected={isSelected} setIsSelected={setIsSelected} />
+          </YouMap>
+          <MapBottomSheet onSnapChange={handleSnapChange}>
+            {selectedEventId === null && (
+            <>
+              <Text style={{ marginBottom: 10 }}>Pull up for events!</Text>
+              <ScrollView scrollEnabled={bottomSheetIndex === 2} style={{ gap: 20, maxHeight: 450 }}>
+                <EventCard
+                    title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+                    time="12:00 PM"
+                    location="Dongping's house"
+                    date={new Date("2025-10-12")}
+                />
+                <EventCard
+                    title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+                    time="12:00 PM"
+                    location="Dongping's house"
+                    date={new Date("2025-10-12")}
+                />
+                <EventCard
+                    title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+                    time="12:00 PM"
+                    location="Dongping's house"
+                    date={new Date("2025-10-12")}
+                />
+                <EventCard
+                    title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+                    time="12:00 PM"
+                    location="Dongping's house"
+                    date={new Date("2025-10-12")}
+                />
+                <EventCard
+                    title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+                    time="12:00 PM"
+                    location="Dongping's house"
+                    date={new Date("2025-10-12")}
+                />
+              </ScrollView>
+            </>
+            )}
+          </MapBottomSheet>
+        </>
       )}
       {!isMapView && (
         <SafeAreaView style={styles.container}>
