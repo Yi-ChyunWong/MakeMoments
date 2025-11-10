@@ -3,10 +3,10 @@ import { useProfile } from "@/context/ProfileContext";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 export interface ProfileCardProps {
-  userName?: string;          // optional now
+  userName?: string;          
   memberSince?: string;
   imageUri?: string;
-  onPress?: () => void;       // optional navigation handler
+  onPress?: () => void;     
 }
 
 export default function ProfileCard({
