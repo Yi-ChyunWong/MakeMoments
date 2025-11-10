@@ -1,5 +1,6 @@
 import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 
 //Card properties
 export interface EventCardProps {
@@ -11,6 +12,7 @@ export interface EventCardProps {
   imageUri?: string;
   hostUri?: string;
 }
+
 
 export default function EventCard({
   title,
@@ -25,9 +27,12 @@ export default function EventCard({
     ? { uri: imageUri }
     : require("@/assets/images/default-event-image.png");
 
+  const router = useRouter();
+
   return (
     <Pressable
       style={({ pressed }) => [styles.container, pressed && styles.pressed]}
+      onPress={() => router.push("/event-detail")}
     >
       <Image source={eventImage} style={styles.imagestyle} resizeMode="cover" />
 
