@@ -16,7 +16,7 @@ export default function _layout() {
           }}
         />
         <Stack.Screen name="explore-search" />
-        <Stack.Screen name="detail-page" options={{headerTitle: "Event Details"}}/>
+        <Stack.Screen name="event-detail" options={{headerTitle: "Event Details"}}/>
       </Stack>
     </SafeAreaProvider>
   );

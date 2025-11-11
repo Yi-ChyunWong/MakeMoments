@@ -37,22 +37,13 @@ export default function SettingIndexPage() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* ScrollView contains the whole page content so things can scroll on small screens */}
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        {/* <View style={styles.logoRowContainer}>
-          <View style={styles.logoRowLeft}>
-            <Image
-              source={require("@/assets/images/icon-inside.png")}
-              style={styles.logo}
-            />
-          </View>
-        </View> */}
 
         <Text style={styles.title}>Profile</Text>
-        <ProfileCard userName="Don Boulia" onPress={() => router.push("/(settings)/profile")} />
+        <ProfileCard onPress={() => router.push("/(settings)/profile")} />
 
         <Text style={styles.title}>Preferences</Text>
         <ProfileSlider />
@@ -159,14 +150,9 @@ export default function SettingIndexPage() {
         <Text style={styles.title}>Account settings</Text>
 
         <View style={styles.calendarSection}>
-          <Text style={styles.calendarLabel}>Google Calendar</Text>
-          <TextInput
-            style={styles.calendarInput}
-            value={calendarLink ?? ""}
-            onChangeText={(text) => setCalendarLink(text)}
-            placeholder="Add your calendar link"
-            placeholderTextColor="#999"
-          />
+          <Text style={styles.calendarLabel}>Calendar</Text>
+          <Text> Placeholder for phone calendars</Text>
+          
 
           {/* Small Clear pressable */}
           <Pressable onPress={() => setCalendarLink(null)} style={styles.clearButtonInline}>
