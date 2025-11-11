@@ -1,0 +1,293 @@
+import { EventDetails } from "@/utils/ticketmaster";
+import { Feather, FontAwesome5, Ionicons } from "@expo/vector-icons";
+import {
+  Image,
+  Linking,
+  Pressable,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+  ViewStyle,
+} from "react-native";
+import { formatInTimeZone } from 'date-fns-tz'
+
+function formatEventTime(startDateUTC: string, endDateUTC: string): string {
+  const {timezone} = usePreferences();
+  // const tz = "America/New_York";
+  const dateFmt = 'EEE, MMM d'
+  const timeFmt = 'h:mm a'
+
+  const dateStr = formatInTimeZone(startDateUTC, timezone, dateFmt)
+  const startTime = formatInTimeZone(startDateUTC, timezone, timeFmt)
+  const endTime = formatInTimeZone(endDateUTC, timezone, timeFmt)
+
+  return `${dateStr} · ${startTime} - ${endTime}`
+}
+
+import MapCompDetail from "@/component/MapCompDetail";
+import { usePreferences } from "@/context/PreferencesContext";
+
+// export interface EventProps {
+//   imageUrl?: string | null;
+//   title: string;
+//   organizer?: string | null;
+//   datetimeText?: string; // e.g. "Tue, Oct 21 · 6:00 PM - 9:00 PM"
+//   venueName?: string | null;
+//   address?: string | null;
+//   cityState?: string | null;
+//   lat?: number | null;
+//   lon?: number | null;
+//   description?: string | null;
+//   registerUrl?: string | null;
+// }
+
+interface Props {
+  event: EventDetails;
+  onSave?: (ev: EventDetails) => void;
+  onAddToCalendar?: (ev: EventDetails) => void;
+  onRegister?: (url?: string | null) => void;
+  style?: ViewStyle;
+}
+
+export default function EventDetailCard({
+  event,
+  onSave,
+  onAddToCalendar,
+  onRegister,
+  style,
+}: Props) {
+  const {
+    imageLink,
+    name,
+    organizer,
+    eventStartDate,
+    eventEndDate,
+    venue: {
+      name: venueName,
+      addressLine,
+      longitude,
+      latitude,
+      city,
+      state,
+    },
+    eventInfo,
+    url,
+  } = event;
+  const address = `${addressLine}, ${city}, ${state}`;
+  const datetimeText = formatEventTime(eventStartDate, eventEndDate);
+
+  async function handleShare() {
+    try {
+      const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${url ?? ""}`;
+      await Share.share({ message, url });
+    } catch (err) {
+      console.warn("Share failed", err);
+    }
+  }
+
+  function openMap() {
+    if (latitude != null && longitude != null) {
+      const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+      Linking.canOpenURL(url).then(ok => ok && Linking.openURL(url));
+    } else if (address) {
+      const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+      Linking.canOpenURL(url).then(ok => ok && Linking.openURL(url));
+    }
+  }
+
+  return (
+    <View style={[styles.container, style]}>
+      {/* Poster */}
+      <View style={styles.posterWrap}>
+        {imageLink ? (
+          <Image source={{ uri: imageLink }} style={styles.poster} resizeMode="cover" />
+        ) : (
+          <View style={[styles.poster, styles.posterPlaceholder]}>
+            <Text style={styles.posterPlaceholderText}>No image</Text>
+          </View>
+        )}
+      </View>
+
+      {/* Organizer */}
+      {organizer ? <Text style={styles.organizer}>Events by {organizer}</Text> : null}
+
+      {/* name */}
+      <Text style={styles.title}>{name}</Text>
+
+      {/* Date/time */}
+      {datetimeText ? <Text style={styles.datetime}>{datetimeText}</Text> : null}
+
+      {/* CTA row */}
+      <View style={styles.ctaRow}>
+        <Pressable
+          style={styles.ctaButton}
+          onPress={() => onRegister?.(url)}
+        >
+          <FontAwesome5 name="ticket-alt" size={18} color="#111" />
+          <Text style={styles.ctaText}>Register</Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.ctaButton}
+          onPress={() => onAddToCalendar?.(event)}
+        >
+          <Feather name="calendar" size={20} color="#111" />
+          <Text style={styles.ctaText}>Add to calendar</Text>
+
+        </Pressable>
+
+        <Pressable style={styles.ctaButton} onPress={() => onSave?.(event)}>
+          <Feather name="bookmark" size={20} color="#111" />
+          <Text style={styles.ctaText}>Save</Text>
+        </Pressable>
+
+        <Pressable style={styles.ctaButton} onPress={handleShare}>
+          <Ionicons name="share-outline" size={20} color="#111" />
+          <Text style={styles.ctaText}>Share</Text>
+        </Pressable>
+      </View>
+
+      {/* Location + map */}
+      <View style={styles.locationWrap}>
+        <Text style={styles.locationLabel}>{venueName ?? "Location"}</Text>
+        <Text style={styles.locationAddress}>{address}</Text>
+
+        <Pressable onPress={openMap} style={styles.mapThumbWrap} accessibilityRole="button">
+          {latitude && longitude ? (
+            <View style={{ marginTop: 10, marginBottom: 20 }}>
+              <MapCompDetail latitude={latitude} longitude={longitude} title={venueName ?? "Event location"} />
+            </View>
+          ) : null}
+        </Pressable>
+      </View>
+
+      {/* About / description */}
+      <View style={styles.aboutWrap}>
+        <Text style={styles.sectionTitle}>About Event</Text>
+        <Text style={styles.description}>{eventInfo ?? "No description available."}</Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    padding: 16,
+  },
+
+  posterWrap: {
+    borderRadius: 14,
+    overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  poster: {
+    width: "100%",
+    height: 300,
+    borderRadius: 14,
+  },
+  posterPlaceholder: {
+    backgroundColor: "#f0f0f0",
+  },
+  posterPlaceholderText: {
+    color: "#999",
+    padding: 24,
+  },
+
+  organizer: {
+    fontSize: 12,
+    color: "#666",
+    marginBottom: 6,
+  },
+
+  title: {
+    fontSize: 20,
+    fontWeight: "800",
+    marginBottom: 6,
+    color: "#111",
+  },
+
+  datetime: {
+    fontSize: 13,
+    color: "#444",
+    marginBottom: 12,
+  },
+
+  ctaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 8,
+    marginBottom: 12,
+  },
+
+  ctaButton: {
+    flex: 1,
+    minWidth: 80,
+    maxWidth: 90,
+    paddingVertical: 12,
+    marginHorizontal: 2,
+    borderRadius: 12,
+    backgroundColor: "#f7f5f5",
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "column",
+    gap: 6,
+    minHeight: 80,
+  },
+
+  ctaText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: "#111",
+    textAlign: "center",
+    lineHeight: 16,
+  },
+
+  locationWrap: {
+    marginTop: 6,
+    marginBottom: 12,
+  },
+  locationLabel: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#222",
+    marginBottom: 4,
+  },
+  locationAddress: { fontSize: 12, color: "#666", marginBottom: 8 },
+
+  mapThumbWrap: {
+    borderRadius: 8,
+    overflow: "hidden",
+  },
+  mapThumb: {
+    width: "100%",
+    height: 140,
+    backgroundColor: "#e8f5ff",
+  },
+  mapPlaceholder: {
+    backgroundColor: "#eef6ff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  mapPlaceholderText: { color: "#007aff" },
+
+  aboutWrap: {
+    marginTop: 8,
+    paddingBottom: 24,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    marginBottom: 8,
+  },
+  description: {
+    fontSize: 13,
+    color: "#333",
+    lineHeight: 20,
+  },
+});
+
+
+

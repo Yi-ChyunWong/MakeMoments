@@ -30,7 +30,7 @@ export default function EventCard({
 
   return (
     <Link 
-      href={{pathname: '/detail-page', params: {id}}}
+      href={{pathname: '/(explore)/event-detail', params: {id}}}
       style={styles.container}
       asChild
     >

@@ -1,5 +1,7 @@
 
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useContext, useState} from "react";
+import { getCalendars } from 'expo-localization';
+
 
 export interface CategoryMap {
   All: string,
@@ -56,6 +58,9 @@ export interface Preferences {
 
   availability: Availability;
   setAvailability: (availability: Availability) => void;
+
+  timezone: string;
+  setTimezone: (timezone: string) => void;
 }
 
 const Default_Distance = 50;
@@ -89,6 +94,11 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
     setDifferentLocationState(loc ?? null);
   }
 
+  const userTimeZone = getCalendars()[0].timeZone ?? "America/New_York";
+  console.log('User timezone:', userTimeZone);
+  const [timezone, setTimezone] = useState<string>(userTimeZone);
+  
+
   const value: Preferences = {
     distance,
     setDistance,
@@ -113,6 +123,9 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
 
     availability,
     setAvailability,
+
+    timezone,
+    setTimezone,
   };
 
   return (
