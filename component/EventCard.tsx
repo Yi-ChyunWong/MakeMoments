@@ -1,9 +1,11 @@
 import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Link } from "expo-router";
+import { Image, Pressable, StyleSheet, Text, View, } from "react-native";
 
 //Card properties
 export interface EventCardProps {
   title: string;
+  id: string;
   host?: string;
   time: string;
   date: Date;
@@ -19,6 +21,7 @@ export default function EventCard({
   location,
   imageUri,
   hostUri,
+  id,
 }: EventCardProps) {
   //Set Default images
   const eventImage = imageUri
@@ -26,41 +29,48 @@ export default function EventCard({
     : require("@/assets/images/default-event-image.png");
 
   return (
-    <Pressable
-      style={({ pressed }) => [styles.container, pressed && styles.pressed]}
+    <Link 
+      href={{pathname: '/detail-page', params: {id}}}
+      style={styles.container}
+      asChild
     >
-      <Image source={eventImage} style={styles.imagestyle} resizeMode="cover" />
+      <Pressable
+        style={({ pressed }) => [ pressed && styles.pressed]}
+      >
+        <Image source={eventImage} style={styles.imagestyle} resizeMode="cover" />
 
-      <View style={styles.cardContent}>
-        {/* Title */}
-        <Text style={styles.title} numberOfLines={2} ellipsizeMode="tail">
-          {title}
-        </Text>
+        <View style={styles.cardContent}>
+          {/* Title */}
+          <Text style={styles.title} numberOfLines={2} ellipsizeMode="tail">
+            {title}
+          </Text>
 
-        {/* Time and location */}
-        <View style={styles.detailsRow}>
-          {time ? (
-            <View style={styles.detailsIconTime}>
-              <MaterialIcons name="schedule" size={14} />
-              <Text style={styles.detailsTextTime}>{time}</Text>
-            </View>
-          ) : null}
+          {/* Time and location */}
+          <View style={styles.detailsRow}>
+            {time ? (
+              <View style={styles.detailsIconTime}>
+                <MaterialIcons name="schedule" size={14} />
+                <Text style={styles.detailsTextTime}>{time}</Text>
+              </View>
+            ) : null}
 
-          {location ? (
-            <View style={styles.detailsIconLocation}>
-              <FontAwesome name="map-marker" size={14} />
-              <Text
-                style={styles.detailsTextLocation}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {location}
-              </Text>
-            </View>
-          ) : null}
+            {location ? (
+              <View style={styles.detailsIconLocation}>
+                <FontAwesome name="map-marker" size={14} />
+                <Text
+                  style={styles.detailsTextLocation}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {location}
+                </Text>
+              </View>
+            ) : null}
+          </View>
         </View>
-      </View>
-    </Pressable>
+      </Pressable>
+    </Link>
+    
   );
 }
 

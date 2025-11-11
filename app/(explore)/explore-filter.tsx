@@ -91,7 +91,7 @@ export default function ExploreFilterPage() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={[styles.container]}>
-        <ScrollView style={styles.scrollView}>
+        <ScrollView>
           <View style={styles.titleRow}>
             <FontAwesome5 name="clock" size={18} color="black" />
             <Text style={styles.titleText}>Time</Text>
@@ -202,10 +202,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     justifyContent: "space-between",
   },
-  scrollView: {
-    width: "100%",
-    height: "100%",
-  },
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -282,6 +278,7 @@ const styles = StyleSheet.create({
     marginTop: 26,
     width: '100%',
     alignItems: 'center',
+    marginBottom: 40,
   },
   resetText: {
     fontSize: 16,
@@ -298,6 +295,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 0.5,
     borderColor: 'grey',
     flexDirection: "row",
+    backgroundColor: 'white',
   },
   button: {
     flex: 1,

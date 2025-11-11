@@ -2,12 +2,12 @@ import EventCard, { EventCardProps } from "@/component/EventCard";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
 import { useFilters } from "@/context/FilterContext";
-import Feather from "@expo/vector-icons/Feather";
-import { Link } from "expo-router";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { type Category } from "@/context/PreferencesContext";
+import Feather from "@expo/vector-icons/Feather";
+import { Link, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const ticketmasterKey = process.env.EXPO_PUBLIC_TICKETMASTER_API_KEY;
 const ticketmasterURL = process.env.EXPO_PUBLIC_TICKETMASTER_ROOT_URL;
@@ -23,6 +23,7 @@ export default function index() {
   const [loadedEvents, setLoadedEvents] = useState<EventCardProps[]>([]);
   const [input, setInput] = useState<string>("");
   const { filterEndDate, setFilterEndDate, filterDistance, setFilterDistance, filterCategories, setFilterCategories } = useFilters();
+  const router = useRouter();
   const numEvents = 30;
 
   let lastDate: Date = new Date("2000-01-01");
@@ -52,6 +53,7 @@ export default function index() {
 
             newEvents.push({
               title: data.name,
+              id: data.id,
               time: time,
               date: new Date(data.dates.start.localDate),
               location: data._embedded.venues[0].name,
@@ -63,7 +65,7 @@ export default function index() {
       } catch (e) {
         console.error("Failed to fetch from API");
       }
-      
+
       setIsLoading(false);
     };
     loadEvents();
@@ -98,7 +100,7 @@ export default function index() {
   const isFilterNearMeEventsSelected = (): boolean => {
     return filterDistance === 15;
   }
-  
+
   const toggleFilterCategory = (category: Category) => {
     if (isFilterCategorySelected(category)) {
       setFilterCategories(filterCategories.filter(item => item !== category));
@@ -132,8 +134,10 @@ export default function index() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filterRow}
         >
-          <Link href="/explore-filter">
-            <Feather name="filter" size={24} color="black" />
+          <Link href="/explore-filter" asChild>
+            <Pressable>
+              <Feather name="filter" size={24} color="black" />
+            </Pressable>
           </Link>
 
           <FilterButton name="Today" onPress={toggleFilterTodayEvents} isSelected={isFilterTodayEventsSelected()} />
@@ -142,10 +146,10 @@ export default function index() {
           <FilterButton name="Food" onPress={() => toggleFilterCategory("Food")} isSelected={isFilterCategorySelected("Food")} />
         </ScrollView>
       </View>
-      
+
 
       {isLoading && (
-        <View style={{flex: 1, justifyContent: 'center'}}>
+        <View style={{ flex: 1, justifyContent: 'center' }}>
           <ActivityIndicator />
         </View>
       )}
@@ -157,6 +161,7 @@ export default function index() {
               <Text>Oct 12 / Sunday</Text>
               <EventCard
                 title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
+                id="abcd"
                 time="12:00 PM"
                 location="somewhere on earth, definitely not on Mars"
                 date={new Date("2025-10-12")}
@@ -179,6 +184,7 @@ export default function index() {
                     )}
                     <EventCard
                       title={event.title}
+                      id={event.id}
                       time={event.time}
                       location={event.location}
                       date={event.date}
@@ -192,7 +198,7 @@ export default function index() {
         </View>
 
       )}
-      
+
     </SafeAreaView>
   );
 }
@@ -217,8 +223,8 @@ const styles = StyleSheet.create({
     height: 32,
   },
   filterRowContainer: {
-    width: "100%", 
-    height: 32, 
+    width: "100%",
+    height: 36,
   },
   filterRow: {
     paddingLeft: 4,

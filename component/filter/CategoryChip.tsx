@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import { Category } from "@/context/PreferencesContext";
+import { Category, ALL_CATEGORIES } from "@/context/PreferencesContext";
 
 interface CategoryChipProps {
   categoryName: Category,
@@ -10,16 +10,19 @@ interface CategoryChipProps {
 export default function CategoryChip({ categoryName, categories, setCategories }: CategoryChipProps) {
   
   const selected = categories.includes(categoryName);
-  const isDisabled = categories.includes("All") && categoryName !== "All";
 
   const toggleCategory = (category: Category) => {
     if (category === 'All') {
-      categories.includes("All") ? setCategories([]) : setCategories(["All"]);
+      categories.includes("All") ? setCategories([]) : setCategories([...ALL_CATEGORIES]);
     } else {
       if (categories.includes(category)) {
-        setCategories(categories.filter(item => item !== category));
+        setCategories(categories.filter(item => item !== category && item !== 'All'));
       } else {
-        setCategories([...categories, category]);
+        if (categories.length === ALL_CATEGORIES.length - 2) {
+          setCategories([...ALL_CATEGORIES])
+        } else {
+          setCategories([...categories, category]);
+        }
       }
     }
   }
@@ -31,9 +34,7 @@ export default function CategoryChip({ categoryName, categories, setCategories }
         styles.chip,
         selected ? styles.chipSelected : styles.chipDefault,
         pressed && styles.chipPressed,
-        isDisabled && styles.chipDisabled,
       ]}
-      disabled={isDisabled}
     >
       <Text style={[styles.text, selected && styles.textSelected]}>{categoryName}</Text>
     </Pressable>
@@ -59,9 +60,6 @@ const styles = StyleSheet.create({
   },
   chipPressed: {
     opacity: 0.8,
-  },
-  chipDisabled: {
-    opacity: 0.6,
   },
   text: {
     fontSize: 13,
