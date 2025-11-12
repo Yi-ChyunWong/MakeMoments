@@ -64,7 +64,7 @@ export const getEventDetails = async (id: string): Promise<EventDetails | null> 
     console.log("event id: ", id);
     const response = await fetch(`${TICKETMASTER_ROOT_URL}events/${id}.json?apikey=${TICKETMASTER_API_KEY}`);
     if (!response.ok) {
-      console.error("Failed to fetch event details from ticketmaster:", response.status, response.statusText);
+      console.log("Failed to fetch event details from ticketmaster:", response.status, response.statusText);
       return null;
     }
     const json = await response.json();
