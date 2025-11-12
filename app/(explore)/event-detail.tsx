@@ -11,24 +11,39 @@ export default function EventDetailPage() {
   useEffect(() => {
     const loadEventDetails = async () => {
       const data = await getEventDetails(id);
-      setEvent(data);
+      if (!data) { // used for sample event
+        setEvent(sampleEvent);
+      } else {
+        setEvent(data);
+      }
     }
     loadEventDetails();
   }, [id]);
 
-  // const sampleEvent = {
-  //   imageUrl: "https://picsum.photos/800/400",
-  //   title: "Massive Scale Training & Inference Panel + Networking",
-  //   organizer: "TensorWave",
-  //   datetimeText: "Tue, Oct 21 · 6:00 PM - 9:00 PM",
-  //   venueName: "101 Townsend St",
-  //   address: "San Francisco, CA 94107",
-  //   lat: 37.7786,
-  //   lon: -122.4193,
-  //   description:
-  //     "Join us for an engaging afternoon bringing together thought leaders to discuss massive-scale model training, followed by a networking session with drinks and snacks.",
-  //   registerUrl: "https://www.ticketmaster.com/event/example",
-  // };
+  const sampleEvent: EventDetails = {
+    name: "Massive Scale Training & Inference Panel + Networking",
+    url: "https://www.ticketmaster.com/event/example",
+    imageLink: "https://picsum.photos/800/400",
+    organizer: "TensorWave",
+    salesStartDate: "", // UTC TIME
+    salesEndDate: "", // UTC TIME
+    segmentName: "Unknown",
+    eventStartDate: "2025-11-12T21:55:00Z", // UTC TIME
+    eventEndDate: "2025-11-12T23:55:00Z", // UTC TIME
+    timezone: "America/New_York",
+    eventInfo: "Join us for an engaging afternoon bringing together thought leaders to discuss massive-scale model training, followed by a networking session with drinks and snacks.",
+    eventNote: "",
+    venue: {
+      name: "Cloudflare Headquarter",
+      postalCode: "94402",
+      city: "San Francisco",
+      state: "CA",
+      country: "United States",
+      addressLine: "101 Townsend St",
+      longitude: -122.4193,
+      latitude: 37.7786,
+    },
+  }
   if (!event) {
     return (
       <View style={styles.container}></View>
