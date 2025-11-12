@@ -3,15 +3,15 @@ import CategoryChip from '@/component/filter/CategoryChip';
 import FilterDistanceSlider from '@/component/filter/FilterDistanceSlider';
 import SegmentedControlTab from '@/component/filter/SegmentedControlTab';
 import SourceButton from '@/component/filter/SourceButton';
-import { useFilters} from '@/context/FilterContext';
-import { ALL_CATEGORIES, Category, usePreferences, type EventSource, type Availability } from '@/context/PreferencesContext';
+import { useFilters } from '@/context/FilterContext';
+import { ALL_CATEGORIES, Category, usePreferences, type Availability, type EventSource } from '@/context/PreferencesContext';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import dayjs from 'dayjs';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import dayjs from 'dayjs';
 
 export default function ExploreFilterPage() {
   const router = useRouter();
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 60,
+    height: 80,
     flex: 1,
     borderTopWidth: 0.5,
     borderColor: 'grey',
@@ -308,6 +308,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 16,
     fontWeight: 600,
+    paddingBottom: 25,
   },
   buttonSeparator: {
     height: '100%',
