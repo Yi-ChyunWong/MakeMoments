@@ -1,7 +1,7 @@
 // Imports from React / RN
 import { useRouter } from "expo-router";
 import { useContext, useEffect, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Import components
@@ -122,7 +122,7 @@ export default function SettingIndexPage() {
 
         <View>
           <Text style={styles.label}>Current location</Text>
-          {/* you will add switch/input here */}
+          {/* user adds switch/input here */}
         </View>
 
         {/* Event preferences / chips section */}
@@ -147,7 +147,7 @@ export default function SettingIndexPage() {
           </View>
         </View>
 
-        <Text style={styles.title}>Account settings</Text>
+        <Text style={styles.title}>Calendars</Text>
 
         <View style={styles.calendarSection}>
           <Text style={styles.calendarLabel}>Calendar</Text>
@@ -218,10 +218,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "800",
     marginBottom: 10,
+    marginTop: 10,
   },
 
   subtitle: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: "300",
     marginTop: 8,
   },
