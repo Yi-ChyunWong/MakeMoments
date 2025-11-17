@@ -6,7 +6,7 @@ import { type Category } from "@/context/PreferencesContext";
 import Feather from "@expo/vector-icons/Feather";
 import { Link, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const ticketmasterKey = process.env.EXPO_PUBLIC_TICKETMASTER_API_KEY;
@@ -45,9 +45,8 @@ export default function index() {
         const newEvents: EventCardProps[] = [];
         for (const data of eventList) {
           if (!data.dates.start.dateTBA) {
-            const time = data.dates.start.timeTBA
-              ? "TBA"
-              : data.dates.start.localTime.substring(0, 5); // 19:00
+            const localTime = data?.dates?.start?.localTime;
+            const time = data?.dates?.start?.timeTBA ? "TBA" : (localTime ? localTime.substring(0, 5) : "TBA"); 
             const temp: Images[] = data.images;
             const image = temp.find((i) => i.ratio === "4_3");
 
