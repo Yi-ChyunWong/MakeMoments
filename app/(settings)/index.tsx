@@ -1,7 +1,7 @@
 // Imports from React / RN
 import { useRouter } from "expo-router";
 import { useContext, useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Import components
@@ -33,26 +33,35 @@ export default function SettingIndexPage() {
     setEditingLocation(differentLocation ?? "");
   }, [differentLocation]);
 
-
-
   return (
     <SafeAreaView style={styles.safe}>
+      <View style={styles.logoRowContainer}>
+        <View style={styles.logoRowLeft}>
+          <Image
+          source={require("@/assets/images/icon-inside.png")}
+          style={styles.logo}
+          />
+        </View>
+      </View>
+
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
 
-        <Text style={styles.title}>Profile</Text>
-        <ProfileCard onPress={() => router.push("/(settings)/profile")} />
+        <View style={styles.section}>
+          <Text style={styles.title}>Profile</Text>
+          <ProfileCard onPress={() => router.push("/(settings)/profile")} />
+        </View>
 
-        <Text style={styles.title}>Preferences</Text>
-        <ProfileSlider />
+        <View style={styles.section}>
+          <Text style={styles.title}>Preferences</Text>
+          <ProfileSlider />
+        </View>
 
-
-        <View style={styles.locationSection}>
+        <View style={[styles.locationSection, styles.section]}>
           <Text style={styles.locationTitle}>Location</Text>
 
-          {/* Current location row */}
           <View style={styles.locationRow}>
             <View style={styles.locationLeft}>
               <Text style={styles.locationLabel}>Current location</Text>
@@ -69,7 +78,6 @@ export default function SettingIndexPage() {
             />
           </View>
 
-          {/* If using current location, show small coords summary */}
           {useCurrentLocation ? (
             <Text style={styles.coords}>
               {currLat != null && currLon != null
@@ -77,7 +85,6 @@ export default function SettingIndexPage() {
                 : "Location not available"}
             </Text>
           ) : (
-            /* If NOT using current location, show an input to set different location */
             <View style={styles.differentRow}>
               <Text style={styles.differentLabel}>Different location</Text>
 
@@ -90,7 +97,6 @@ export default function SettingIndexPage() {
                   placeholderTextColor="#999"
                 />
 
-                {/* Save/check button */}
                 <Pressable
                   onPress={() => setDifferentLocation(editingLocation || null)}
                   style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
@@ -99,7 +105,6 @@ export default function SettingIndexPage() {
                   <Text style={styles.saveText}>✓</Text>
                 </Pressable>
 
-                {/* Clear button */}
                 <Pressable
                   onPress={() => {
                     setDifferentLocation(null);
@@ -111,7 +116,6 @@ export default function SettingIndexPage() {
                 </Pressable>
               </View>
 
-              {/* show saved value */}
               {differentLocation ? (
                 <Text style={styles.savedNote}>Saved: {differentLocation}</Text>
               ) : null}
@@ -119,18 +123,14 @@ export default function SettingIndexPage() {
           )}
         </View>
 
-
-        <View>
+        <View style={styles.section}>
           <Text style={styles.label}>Current location</Text>
-          {/* user adds switch/input here */}
         </View>
 
-        {/* Event preferences / chips section */}
-        <View style={styles.chipsSection}>
+        <View style={[styles.chipsSection, styles.section]}>
           <View style={styles.chipsHeader}>
             <Text style={styles.chipsTitle}>Event Preferences</Text>
 
-            {/* Small styled Pressable "Clear All" */}
             <Pressable onPress={() => setCategories([])} style={styles.clearButton}>
               <Text style={styles.clearButtonText}>Clear All</Text>
             </Pressable>
@@ -147,21 +147,21 @@ export default function SettingIndexPage() {
           </View>
         </View>
 
-        <Text style={styles.title}>Calendars</Text>
+        <View style={styles.section}>
+          <Text style={styles.title}>Calendars</Text>
 
-        <View style={styles.calendarSection}>
-          <Text style={styles.calendarLabel}>Calendar</Text>
-          <Text> Placeholder for phone calendars</Text>
-          
+          <View style={styles.calendarSection}>
+            <Text style={styles.calendarLabel}>Calendar</Text>
+            <Text style={styles.paragraph}>Placeholder for phone calendars</Text>
 
-          {/* Small Clear pressable */}
-          <Pressable onPress={() => setCalendarLink(null)} style={styles.clearButtonInline}>
-            <Text style={styles.clearButtonText}>Clear</Text>
-          </Pressable>
+            <Pressable onPress={() => setCalendarLink(null)} style={styles.clearButtonInline}>
+              <Text style={styles.clearButtonText}>Clear</Text>
+            </Pressable>
+          </View>
         </View>
 
-        <View style={styles.darkRow}>
-          <View>
+        <View style={[styles.darkRow, styles.section]}>
+          <View style={styles.darkLeft}>
             <Text style={styles.title}>Dark Mode</Text>
             <Text style={styles.subtitle}>{darkMode ? "On" : "Off"}</Text>
           </View>
@@ -174,9 +174,7 @@ export default function SettingIndexPage() {
           />
         </View>
 
-
-        {/* add some bottom padding so the last content isn't hidden by navbars */}
-        <View style={{ height: 40 }} />
+        <View style={{ height: 30 }} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -188,22 +186,26 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
   },
 
-  // ScrollView content container
   container: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 24,
+    paddingBottom: 12,
+  },
+
+  section: {
+    marginTop: 10,
+    marginBottom: 8,
   },
 
   logoRowContainer: {
     width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 8,
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
   logoRowLeft: {
     flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
   },
   logoRowRight: {
     flexDirection: "row",
@@ -215,16 +217,22 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: "800",
-    marginBottom: 10,
-    marginTop: 10,
+    marginBottom: 12,
+    marginTop: 2,
   },
 
   subtitle: {
+    fontSize: 16,
+    fontWeight: "400",
+    marginTop: 4,
+    color: "#444",
+  },
+
+  paragraph: {
     fontSize: 14,
-    fontWeight: "300",
-    marginTop: 8,
+    color: "#555",
   },
 
   card: {
@@ -235,8 +243,8 @@ const styles = StyleSheet.create({
 
   label: {
     fontSize: 16,
-    fontWeight: "800",
-    marginTop: 20,
+    fontWeight: "700",
+    marginTop: 0,
   },
 
   chipsSection: {
@@ -308,6 +316,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     color: "#111",
   },
+  darkLeft: {
+    justifyContent: "center",
+  },
 
   locationSection: {
     marginTop: 12,
@@ -342,7 +353,7 @@ const styles = StyleSheet.create({
   },
 
   coords: {
-    fontSize: 12,
+    fontSize: 14,
     color: "#555",
     marginBottom: 10,
   },
