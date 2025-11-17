@@ -1,10 +1,9 @@
-
-import { createContext, ReactNode, useContext, useState} from "react";
-import { getCalendars } from 'expo-localization';
-
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getCalendars } from "expo-localization";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 export interface CategoryMap {
-  All: string,
+  All: string;
   Academics: string;
   Arts: string;
   Social: string;
@@ -32,6 +31,8 @@ export const ALL_CATEGORIES: Category[] = [
 ];
 
 export type Category = keyof CategoryMap;
+export type EventSource = "Duke" | "Eventbrite" | "TicketMaster";
+export type Availability = "All events" | "Fit to my calendars";
 
 export interface Preferences {
   distance: number;
@@ -49,7 +50,6 @@ export interface Preferences {
   calendarLink?: string | null;
   setCalendarLink: (link?: string | null) => void;
 
-  // NEW fields for different location
   differentLocation?: string | null;
   setDifferentLocation: (loc?: string | null) => void;
 
@@ -63,82 +63,103 @@ export interface Preferences {
   setTimezone: (timezone: string) => void;
 }
 
-const Default_Distance = 50;
+const STORAGE_KEY = "makeMoments:preferences";
 
-export type EventSource = "Duke" | "Eventbrite" | "TicketMaster";
-
-export type Availability = "All events" | "Fit to my calendars"
+const DEFAULT_PREFERENCES = {
+  distance: 50,
+  categories: [] as Category[],
+  useCurrentLocation: true,
+  darkMode: false,
+  calendarLink: null,
+  differentLocation: null,
+  eventSource: ["Duke", "Eventbrite", "TicketMaster"] as EventSource[],
+  availability: "Fit to my calendars" as Availability,
+  timezone: getCalendars()[0].timeZone ?? "America/New_York",
+};
 
 const PreferencesContext = createContext<Preferences | undefined>(undefined);
 
 export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
-  const [distance, setDistance] = useState<number>(Default_Distance);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [useCurrentLocation, setUseCurrentLocation] = useState<boolean>(true);
-  const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [distance, setDistance] = useState<number>(DEFAULT_PREFERENCES.distance);
+  const [categories, setCategories] = useState<Category[]>(DEFAULT_PREFERENCES.categories);
+  const [useCurrentLocation, setUseCurrentLocation] = useState<boolean>(DEFAULT_PREFERENCES.useCurrentLocation);
+  const [darkMode, setDarkMode] = useState<boolean>(DEFAULT_PREFERENCES.darkMode);
+  const [calendarLinkState, setCalendarLinkState] = useState<string | null>(DEFAULT_PREFERENCES.calendarLink);
+  const [differentLocationState, setDifferentLocationState] = useState<string | null>(DEFAULT_PREFERENCES.differentLocation);
+  const [eventSource, setEventSource] = useState<EventSource[]>(DEFAULT_PREFERENCES.eventSource);
+  const [availability, setAvailability] = useState<Availability>(DEFAULT_PREFERENCES.availability);
+  const [timezone, setTimezone] = useState<string>(DEFAULT_PREFERENCES.timezone);
+  const [loading, setLoading] = useState(true);
 
-  const [calendarLinkState, setCalendarLinkState] = useState<string | null>(null);
-  const [differentLocationState, setDifferentLocationState] = useState<string | null>(null);
+  //Loads saved preferences
+  useEffect(() => {
+    (async () => {
+      try {
+        const saved = await AsyncStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const data = JSON.parse(saved);
+          setDistance(data.distance ?? DEFAULT_PREFERENCES.distance);
+          setCategories(data.categories ?? DEFAULT_PREFERENCES.categories);
+          setUseCurrentLocation(data.useCurrentLocation ?? DEFAULT_PREFERENCES.useCurrentLocation);
+          setDarkMode(data.darkMode ?? DEFAULT_PREFERENCES.darkMode);
+          setCalendarLinkState(data.calendarLink ?? DEFAULT_PREFERENCES.calendarLink);
+          setDifferentLocationState(data.differentLocation ?? DEFAULT_PREFERENCES.differentLocation);
+          setEventSource(data.eventSource ?? DEFAULT_PREFERENCES.eventSource);
+          setAvailability(data.availability ?? DEFAULT_PREFERENCES.availability);
+          setTimezone(data.timezone ?? DEFAULT_PREFERENCES.timezone);
+        }
+      } catch (e) {
+        console.warn("Failed to load preferences", e);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
 
-  // init eventSource with all
-  const [eventSource, setEventSource] = useState<EventSource[]>(["Duke", "Eventbrite", "TicketMaster"]);
+  // Saves on change
+  useEffect(() => {
+    if (!loading) {
+      const data = {
+        distance,
+        categories,
+        useCurrentLocation,
+        darkMode,
+        calendarLink: calendarLinkState,
+        differentLocation: differentLocationState,
+        eventSource,
+        availability,
+        timezone,
+      };
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch((e) => console.warn("Failed to save preferences", e));
+    }
+  }, [distance, categories, useCurrentLocation, darkMode, calendarLinkState, differentLocationState, eventSource, availability, timezone, loading]);
 
-  const [availability, setAvailability] = useState<Availability>("Fit to my calendars");
-
+  //Wrappers
   function setCalendarLink(link?: string | null) {
-    setCalendarLinkState(link ?? null);
+    setCalendarLinkState(link ?? DEFAULT_PREFERENCES.calendarLink);
   }
-
-  // wrapper for different location
   function setDifferentLocation(loc?: string | null) {
-    setDifferentLocationState(loc ?? null);
+    setDifferentLocationState(loc ?? DEFAULT_PREFERENCES.differentLocation);
   }
-
-  const userTimeZone = getCalendars()[0].timeZone ?? "America/New_York";
-  console.log('User timezone:', userTimeZone);
-  const [timezone, setTimezone] = useState<string>(userTimeZone);
-  
 
   const value: Preferences = {
-    distance,
-    setDistance,
-
-    categories,
-    setCategories,
-
-    useCurrentLocation,
-    setUseCurrentLocation,
-
-    darkMode,
-    setDarkMode,
-
-    calendarLink: calendarLinkState,
-    setCalendarLink,
-
-    differentLocation: differentLocationState,
-    setDifferentLocation,
-
-    eventSource,
-    setEventSource,
-
-    availability,
-    setAvailability,
-
-    timezone,
-    setTimezone,
+    distance, setDistance,
+    categories, setCategories,
+    useCurrentLocation, setUseCurrentLocation,
+    darkMode, setDarkMode,
+    calendarLink: calendarLinkState, setCalendarLink,
+    differentLocation: differentLocationState, setDifferentLocation,
+    eventSource, setEventSource,
+    availability, setAvailability,
+    timezone, setTimezone,
   };
 
-  return (
-    <PreferencesContext.Provider value={value}>
-      {children}
-    </PreferencesContext.Provider>
-  );
+  if (loading) return null; // we can add a spiner later
+  return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 };
 
 export const usePreferences = (): Preferences => {
   const ctx = useContext(PreferencesContext);
-  if (!ctx) {
-    throw new Error("usePreferences must be used within PreferencesProvider");
-  }
+  if (!ctx) throw new Error("usePreferences must be used within PreferencesProvider");
   return ctx;
 };

@@ -1,3 +1,4 @@
+import AppGate from "@/component/AppGate";
 import CalendarProvider from '@/context/CalendarContext';
 import FilterContextProvider from '@/context/FilterContext';
 import { LocationProvider } from '@/context/LocationContext';
@@ -17,6 +18,7 @@ export default function TabLayout() {
           <LocationProvider>
             <CalendarProvider>
               <FilterContextProvider>
+                <AppGate>
                 <Tabs screenOptions={{
                   tabBarActiveTintColor: 'blue',
                   headerShown: false,
@@ -52,6 +54,7 @@ export default function TabLayout() {
                     }}
                   />
                 </Tabs>
+                </AppGate>
               </FilterContextProvider>
             </CalendarProvider>
           </LocationProvider>
