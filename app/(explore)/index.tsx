@@ -110,7 +110,10 @@ export default function index() {
           tkFilter = tkFilter.concat(TicketmasterSegment[filter]);
         }
 
-        const geoHash = Geohash.encode(usedLat, usedLon);
+        const geoHash = Geohash.encode(
+          usedLat ?? 35.787743,
+          usedLon ?? -78.644257
+        );
         console.log(filterStartDate, filterEndDate);
         const s = "YYYY-MM-DDTHH:mm:ss[Z]";
         const range = `${dayjs(filterStartDate).utc().format(s)},${dayjs(
