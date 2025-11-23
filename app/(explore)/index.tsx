@@ -112,7 +112,8 @@ export default function index() {
 
         const geoHash = Geohash.encode(
           usedLat ?? 35.787743,
-          usedLon ?? -78.644257
+          usedLon ?? -78.644257,
+          9
         );
         console.log(filterStartDate, filterEndDate);
         const s = "YYYY-MM-DDTHH:mm:ss[Z]";
@@ -162,7 +163,11 @@ export default function index() {
       newEvents.sort((a, b) =>
         dayjs(a.eventStartDate).isBefore(dayjs(b.eventStartDate)) ? -1 : 1
       );
-      setLoadedEvents(newEvents);
+      let temp = newEvents.filter((event) =>
+        event.name.toLowerCase().includes(input.toLowerCase())
+      );
+      setLoadedEvents(temp);
+      console.log(temp.length);
       setIsLoading(false);
     };
     loadEvents();
@@ -172,6 +177,7 @@ export default function index() {
     filterEventSource,
     filterStartDate,
     filterEndDate,
+    input,
   ]);
 
   const toggleFilterTodayEvents = () => {
