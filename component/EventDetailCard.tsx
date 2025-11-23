@@ -1,5 +1,6 @@
-import { EventDetails } from "@/utils/ticketmaster";
+import { EventDetails } from "@/utils/event";
 import { Feather, FontAwesome5, Ionicons } from "@expo/vector-icons";
+import { formatInTimeZone } from "date-fns-tz";
 import {
   Image,
   Linking,
@@ -10,37 +11,20 @@ import {
   View,
   ViewStyle,
 } from "react-native";
-import { formatInTimeZone } from 'date-fns-tz'
 
 function formatEventTime(startDateUTC: string, endDateUTC: string): string {
-  const {timezone} = usePreferences();
-  // const tz = "America/New_York";
-  const dateFmt = 'EEE, MMM d'
-  const timeFmt = 'h:mm a'
+  const { timezone } = usePreferences();
+  const dateFmt = "EEE, MMM d";
+  const timeFmt = "h:mm a";
+  const dateStr = formatInTimeZone(startDateUTC, timezone, dateFmt);
+  const startTime = formatInTimeZone(startDateUTC, timezone, timeFmt);
+  const endTime = formatInTimeZone(endDateUTC, timezone, timeFmt);
 
-  const dateStr = formatInTimeZone(startDateUTC, timezone, dateFmt)
-  const startTime = formatInTimeZone(startDateUTC, timezone, timeFmt)
-  const endTime = formatInTimeZone(endDateUTC, timezone, timeFmt)
-
-  return `${dateStr} · ${startTime} - ${endTime}`
+  return `${dateStr} · ${startTime} - ${endTime}`;
 }
 
 import MapCompDetail from "@/component/MapCompDetail";
 import { usePreferences } from "@/context/PreferencesContext";
-
-// export interface EventProps {
-//   imageUrl?: string | null;
-//   title: string;
-//   organizer?: string | null;
-//   datetimeText?: string; // e.g. "Tue, Oct 21 · 6:00 PM - 9:00 PM"
-//   venueName?: string | null;
-//   address?: string | null;
-//   cityState?: string | null;
-//   lat?: number | null;
-//   lon?: number | null;
-//   description?: string | null;
-//   registerUrl?: string | null;
-// }
 
 interface Props {
   event: EventDetails;
@@ -63,14 +47,7 @@ export default function EventDetailCard({
     organizer,
     eventStartDate,
     eventEndDate,
-    venue: {
-      name: venueName,
-      addressLine,
-      longitude,
-      latitude,
-      city,
-      state,
-    },
+    venue: { name: venueName, addressLine, longitude, latitude, city, state },
     eventInfo,
     url,
   } = event;
@@ -79,7 +56,9 @@ export default function EventDetailCard({
 
   async function handleShare() {
     try {
-      const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${url ?? ""}`;
+      const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${
+        url ?? ""
+      }`;
       await Share.share({ message, url });
     } catch (err) {
       console.warn("Share failed", err);
@@ -89,10 +68,12 @@ export default function EventDetailCard({
   function openMap() {
     if (latitude != null && longitude != null) {
       const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
-      Linking.canOpenURL(url).then(ok => ok && Linking.openURL(url));
+      Linking.canOpenURL(url).then((ok) => ok && Linking.openURL(url));
     } else if (address) {
-      const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
-      Linking.canOpenURL(url).then(ok => ok && Linking.openURL(url));
+      const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        address
+      )}`;
+      Linking.canOpenURL(url).then((ok) => ok && Linking.openURL(url));
     }
   }
 
@@ -101,7 +82,11 @@ export default function EventDetailCard({
       {/* Poster */}
       <View style={styles.posterWrap}>
         {imageLink ? (
-          <Image source={{ uri: imageLink }} style={styles.poster} resizeMode="cover" />
+          <Image
+            source={{ uri: imageLink }}
+            style={styles.poster}
+            resizeMode="cover"
+          />
         ) : (
           <View style={[styles.poster, styles.posterPlaceholder]}>
             <Text style={styles.posterPlaceholderText}>No image</Text>
@@ -110,20 +95,21 @@ export default function EventDetailCard({
       </View>
 
       {/* Organizer */}
-      {organizer ? <Text style={styles.organizer}>Events by {organizer}</Text> : null}
+      {organizer ? (
+        <Text style={styles.organizer}>Events by {organizer}</Text>
+      ) : null}
 
       {/* name */}
       <Text style={styles.title}>{name}</Text>
 
       {/* Date/time */}
-      {datetimeText ? <Text style={styles.datetime}>{datetimeText}</Text> : null}
+      {datetimeText ? (
+        <Text style={styles.datetime}>{datetimeText}</Text>
+      ) : null}
 
       {/* CTA row */}
       <View style={styles.ctaRow}>
-        <Pressable
-          style={styles.ctaButton}
-          onPress={() => onRegister?.(url)}
-        >
+        <Pressable style={styles.ctaButton} onPress={() => onRegister?.(url)}>
           <FontAwesome5 name="ticket-alt" size={18} color="#111" />
           <Text style={styles.ctaText}>Register</Text>
         </Pressable>
@@ -134,7 +120,6 @@ export default function EventDetailCard({
         >
           <Feather name="calendar" size={20} color="#111" />
           <Text style={styles.ctaText}>Add to calendar</Text>
-
         </Pressable>
 
         <Pressable style={styles.ctaButton} onPress={() => onSave?.(event)}>
@@ -153,10 +138,18 @@ export default function EventDetailCard({
         <Text style={styles.locationLabel}>{venueName ?? "Location"}</Text>
         <Text style={styles.locationAddress}>{address}</Text>
 
-        <Pressable onPress={openMap} style={styles.mapThumbWrap} accessibilityRole="button">
+        <Pressable
+          onPress={openMap}
+          style={styles.mapThumbWrap}
+          accessibilityRole="button"
+        >
           {latitude && longitude ? (
             <View style={{ marginTop: 10, marginBottom: 20 }}>
-              <MapCompDetail latitude={latitude} longitude={longitude} title={venueName ?? "Event location"} />
+              <MapCompDetail
+                latitude={latitude}
+                longitude={longitude}
+                title={venueName ?? "Event location"}
+              />
             </View>
           ) : null}
         </Pressable>
@@ -165,7 +158,9 @@ export default function EventDetailCard({
       {/* About / description */}
       <View style={styles.aboutWrap}>
         <Text style={styles.sectionTitle}>About Event</Text>
-        <Text style={styles.description}>{eventInfo ?? "No description available."}</Text>
+        <Text style={styles.description}>
+          {eventInfo ?? "No description available."}
+        </Text>
       </View>
     </View>
   );
@@ -288,6 +283,3 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 });
-
-
-

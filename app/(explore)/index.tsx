@@ -1,75 +1,115 @@
-import EventCard, { EventCardProps } from "@/component/EventCard";
+import EventCard from "@/component/EventCard";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
 import { useFilters } from "@/context/FilterContext";
 import { type Category } from "@/context/PreferencesContext";
+import { DukeEventsSegment, createDukeEvent } from "@/utils/dukeevents";
+import { EventDetails } from "@/utils/event";
+import {
+  TicketmasterSegment,
+  createTicketmasterEvent,
+} from "@/utils/ticketmaster";
 import Feather from "@expo/vector-icons/Feather";
-import { Link, useRouter } from "expo-router";
+import dayjs from "dayjs";
+import { Link } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const ticketmasterKey = process.env.EXPO_PUBLIC_TICKETMASTER_API_KEY;
 const ticketmasterURL = process.env.EXPO_PUBLIC_TICKETMASTER_ROOT_URL;
 
-interface Images {
-  ratio: string;
-  url: string;
+async function request(url: string): Promise<Promise<any>> {
+  console.log(url);
+  const response = await fetch(url);
+  const json = await response.json();
+  if (json.error) {
+    return {};
+  }
+  return json;
+}
+
+function filterHelp(data: any, filter: string[]): boolean {
+  const hasDate = !data.dates.start.dateTBA;
+  const filtered =
+    filter.length === 0 ||
+    filter.includes(data?.classifications?.[0]?.segment?.name ?? "");
+  return hasDate && filtered;
 }
 
 export default function index() {
   const [isMapView, setIsMapView] = useState(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [loadedEvents, setLoadedEvents] = useState<EventCardProps[]>([]);
+  const [loadedEvents, setLoadedEvents] = useState<EventDetails[]>([]);
   const [input, setInput] = useState<string>("");
-  const { filterEndDate, setFilterEndDate, filterDistance, setFilterDistance, filterCategories, setFilterCategories } = useFilters();
-  const router = useRouter();
+  const {
+    filterEndDate,
+    setFilterEndDate,
+    filterDistance,
+    setFilterDistance,
+    filterCategories,
+    setFilterCategories,
+    filterEventSource,
+  } = useFilters();
   const numEvents = 30;
 
-  let lastDate: Date = new Date("2000-01-01");
+  let lastDate = "2025-11-12T21:55:00Z";
   let display = true;
 
+  // load events
   useEffect(() => {
     const loadEvents = async () => {
       setIsLoading(true);
-      try {
-        // should add startDate ("localStartDateTime") in API call
-        const response = await fetch(
-          `${ticketmasterURL}events.json?apikey=${ticketmasterKey}&size=${numEvents}&city=Durham&radius=1000`
-        );
-        const json = await response.json();
-        if (json.error) {
-          return;
-        }
-        const eventList = json._embedded.events;
-        const newEvents: EventCardProps[] = [];
-        for (const data of eventList) {
-          if (!data.dates.start.dateTBA) {
-            const time = data.dates.start.timeTBA
-              ? "TBA"
-              : data.dates.start.localTime.substring(0, 5); // 19:00
-            const temp: Images[] = data.images;
-            const image = temp.find((i) => i.ratio === "4_3");
+      const newEvents: EventDetails[] = [];
 
-            newEvents.push({
-              title: data.name,
-              id: data.id,
-              time: time,
-              date: new Date(data.dates.start.localDate),
-              location: data._embedded.venues[0].name,
-              ...(image?.url && { imageUri: image.url }),
-            });
+      // Ticketmaster -------------------------------------
+      if (filterEventSource.includes("TicketMaster")) {
+        // should add startDate ("localStartDateTime") in API call
+        let tkFilter: string[] = [];
+        for (const filter of filterCategories) {
+          tkFilter = tkFilter.concat(TicketmasterSegment[filter]);
+        }
+        const json = await request(
+          `${ticketmasterURL}events.json?size=${numEvents}&apikey=${ticketmasterKey}&city=Durham&radius=1000`
+        );
+        for (const data of json._embedded?.events ?? []) {
+          if (filterHelp(data, tkFilter)) {
+            newEvents.push(createTicketmasterEvent(data));
           }
         }
-        setLoadedEvents(newEvents);
-      } catch (e) {
-        console.error("Failed to fetch from API");
       }
 
+      // Duke Events ------------------------------------------
+      if (filterEventSource.includes("Duke")) {
+        let filterString: string = "";
+        for (const filter of filterCategories) {
+          for (const category of DukeEventsSegment[filter]) {
+            filterString += "&cfu[]=" + category;
+          }
+        }
+        const json = await request(
+          `https://calendar.duke.edu/events/index.json?${filterString}&future_days=20&feed_type=simple`
+        );
+        for (const data of json.events ?? []) {
+          newEvents.push(createDukeEvent(data));
+        }
+      }
+
+      newEvents.sort((a, b) =>
+        dayjs(a.eventStartDate).isBefore(dayjs(b.eventStartDate)) ? -1 : 1
+      );
+      setLoadedEvents(newEvents);
       setIsLoading(false);
     };
     loadEvents();
-  }, []);
+  }, [filterCategories, filterDistance, filterEventSource]);
 
   const toggleFilterTodayEvents = () => {
     if (isFilterTodayEventsSelected()) {
@@ -81,13 +121,13 @@ export default function index() {
       endOfDay.setHours(23, 59, 0, 0);
       setFilterEndDate(endOfDay);
     }
-  }
+  };
 
   const isFilterTodayEventsSelected = (): boolean => {
     const endOfDay = new Date();
     endOfDay.setHours(23, 59, 0, 0);
     return endOfDay.getTime() === filterEndDate.getTime();
-  }
+  };
 
   const toggleFilterNearMeEvents = () => {
     if (isFilterNearMeEventsSelected()) {
@@ -95,28 +135,30 @@ export default function index() {
     } else {
       setFilterDistance(15);
     }
-  }
+  };
 
   const isFilterNearMeEventsSelected = (): boolean => {
     return filterDistance === 15;
-  }
+  };
 
   const toggleFilterCategory = (category: Category) => {
     if (isFilterCategorySelected(category)) {
-      setFilterCategories(filterCategories.filter(item => item !== category));
+      setFilterCategories(filterCategories.filter((item) => item !== category));
     } else {
       if (filterCategories.includes("All")) {
-        const newFilterCategories = filterCategories.filter(item => item !== 'All');
-        setFilterCategories([...newFilterCategories, category])
+        const newFilterCategories = filterCategories.filter(
+          (item) => item !== "All"
+        );
+        setFilterCategories([...newFilterCategories, category]);
       } else {
         setFilterCategories([...filterCategories, category]);
       }
     }
-  }
+  };
 
   const isFilterCategorySelected = (category: Category): boolean => {
     return filterCategories.includes(category);
-  }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -140,16 +182,31 @@ export default function index() {
             </Pressable>
           </Link>
 
-          <FilterButton name="Today" onPress={toggleFilterTodayEvents} isSelected={isFilterTodayEventsSelected()} />
-          <FilterButton name="Near Me" onPress={toggleFilterNearMeEvents} isSelected={isFilterNearMeEventsSelected()} />
-          <FilterButton name="Sports" onPress={() => toggleFilterCategory("Sports")} isSelected={isFilterCategorySelected("Sports")} />
-          <FilterButton name="Food" onPress={() => toggleFilterCategory("Food")} isSelected={isFilterCategorySelected("Food")} />
+          <FilterButton
+            name="Today"
+            onPress={toggleFilterTodayEvents}
+            isSelected={isFilterTodayEventsSelected()}
+          />
+          <FilterButton
+            name="Near Me"
+            onPress={toggleFilterNearMeEvents}
+            isSelected={isFilterNearMeEventsSelected()}
+          />
+          <FilterButton
+            name="Sports"
+            onPress={() => toggleFilterCategory("Sports")}
+            isSelected={isFilterCategorySelected("Sports")}
+          />
+          <FilterButton
+            name="Food"
+            onPress={() => toggleFilterCategory("Food")}
+            isSelected={isFilterCategorySelected("Food")}
+          />
         </ScrollView>
       </View>
 
-
       {isLoading && (
-        <View style={{ flex: 1, justifyContent: 'center' }}>
+        <View style={{ flex: 1, justifyContent: "center" }}>
           <ActivityIndicator />
         </View>
       )}
@@ -158,58 +215,38 @@ export default function index() {
         <View style={styles.eventCardsContainer}>
           <ScrollView>
             <View style={styles.scroll}>
-              <Text>Oct 12 / Sunday</Text>
-              <EventCard
-                title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-                id="abcd"
-                time="12:00 PM"
-                location="somewhere on earth, definitely not on Mars"
-                date={new Date("2025-10-12")}
-              />
               {loadedEvents.map((event, index) => {
                 display = false;
-                if (lastDate.getTime() !== event.date.getTime()) {
+                if (
+                  !dayjs(lastDate).isSame(dayjs(event.eventStartDate), "day")
+                ) {
                   display = true;
-                  lastDate = event.date;
+                  lastDate = event.eventStartDate;
                 }
                 return (
                   <View key={index}>
                     {display && (
-                      <Text>
-                        {lastDate.toLocaleString("en-US", { month: "short" })}{" "}
-                        {lastDate.getDate()}
-                        {" / "}
-                        {lastDate.toLocaleString("en-US", { weekday: "long" })}
-                      </Text>
+                      <Text>{dayjs(lastDate).format("MMM DD / dddd")}</Text>
                     )}
-                    <EventCard
-                      title={event.title}
-                      id={event.id}
-                      time={event.time}
-                      location={event.location}
-                      date={event.date}
-                      imageUri={event.imageUri}
-                    />
+                    <EventCard {...event} />
                   </View>
                 );
               })}
             </View>
           </ScrollView>
         </View>
-
       )}
-
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
+    width: "100%",
     flex: 1,
-    justifyContent: 'flex-start',
+    justifyContent: "flex-start",
     paddingHorizontal: 12,
-    backgroundColor: 'white',
+    backgroundColor: "white",
   },
   logoRowLeft: {
     flexDirection: "row",
@@ -235,10 +272,10 @@ const styles = StyleSheet.create({
   },
   eventCardsContainer: {
     flex: 1,
-    width: '100%',
+    width: "100%",
   },
   scroll: {
-    height: '100%',
+    height: "100%",
     rowGap: 10,
     marginBottom: 10,
   },
