@@ -24,7 +24,7 @@ export default function ProfileCard({
   }
 
   const userName = userNameProp ?? ctxProfile?.name ?? "Unnamed";
-  const about = ctxProfile?.about ?? undefined;
+  const about = ctxProfile?.about ?? "About";
   const imageUri = imageUriProp ?? ctxProfile?.imageUri;
 
   const eventImage = imageUri ? { uri: imageUri } : require("@/assets/images/default-profile.png");
@@ -45,7 +45,7 @@ export default function ProfileCard({
           </View>
         </View>
 
-        {about ? <Text style={styles.aboutText} numberOfLines={2}>{about}</Text> : null}
+        <Text style={styles.aboutText} numberOfLines={2}>{about}</Text>
       </View>
     </Pressable>
   );
@@ -56,14 +56,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     backgroundColor: "#F5F1F1",
     borderRadius: 10,
-    paddingVertical: 12,
+    paddingVertical: 8,
     paddingHorizontal: 6,
     alignItems: "flex-start",
     columnGap: 12,
   },
   imagestyle: { width: 88, height: 88, borderRadius: 100, backgroundColor: "#e8e8e8" },
   cardContent: { flex: 1, flexDirection: "column", color: "#222" },
-  userName: { fontSize: 16, fontWeight: "800", color: "#111", marginBottom: 8, marginTop: 20 },
+  userName: { fontSize: 16, fontWeight: "800", color: "#111", marginBottom: 8, marginTop: 10 },
   aboutText: { fontSize: 13, color: "#333", marginTop: 6 },
   memberSinceRow: { flexDirection: "column", alignItems: "flex-start" },
   detailsTextDate: { marginLeft: 2, fontSize: 12, color: "#222" },
