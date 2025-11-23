@@ -101,15 +101,15 @@ export function createTicketmasterEvent(data: any): EventDetails {
     ); // UTC TIME
   const eventEndDate =
     data["dates"]?.end?.dateTime ?? createEndTime(eventStartDate, segmentName);
-
+  console.log(data.name);
   const venue: EventLocation = {
-    name: location["name"],
-    postalCode: location["postalCode"],
-    city: location["city"]["name"],
-    state: location["state"]["name"],
-    addressLine: location["address"]["line1"],
-    longitude: Number(location["location"]["longitude"]),
-    latitude: Number(location["location"]["latitude"]),
+    name: location?.name ?? "Unknown",
+    postalCode: location?.postalCode ?? "Unknown",
+    city: location?.city?.name ?? "Unknown",
+    state: location?.state?.name ?? "Unknown",
+    addressLine: location?.address?.line1 ?? "Unknown",
+    longitude: Number(location?.location?.longitude ?? 0),
+    latitude: Number(location?.location?.latitude ?? 0),
   };
   //   console.log("before push");
   //   console.log(data.name);
