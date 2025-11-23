@@ -2,7 +2,8 @@ import EventCard from "@/component/EventCard";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
 import { useFilters } from "@/context/FilterContext";
-import { type Category } from "@/context/PreferencesContext";
+import { LocationContext } from "@/context/LocationContext";
+import { usePreferences, type Category } from "@/context/PreferencesContext";
 import { DukeEventsSegment, createDukeEvent } from "@/utils/dukeevents";
 import { EventDetails } from "@/utils/event";
 import {
@@ -12,7 +13,8 @@ import {
 import Feather from "@expo/vector-icons/Feather";
 import dayjs from "dayjs";
 import { Link } from "expo-router";
-import { useEffect, useState } from "react";
+import Geohash from "latlon-geohash";
+import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -44,12 +46,41 @@ function filterHelp(data: any, filter: string[]): boolean {
   return hasDate && filtered;
 }
 
+function dukeInRange(
+  lat: number | null,
+  lon: number | null,
+  milesThreshold: number
+): boolean {
+  // Duke Chapel coordinates
+  const DUKE_LAT = 36.001434;
+  const DUKE_LON = -78.939812;
+
+  const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
+  const R = 3958.8; // Earth radius in miles
+
+  const dLat = toRadians(DUKE_LAT - (lat ?? 0));
+  const dLon = toRadians(DUKE_LON - (lon ?? 0));
+
+  const radLat1 = toRadians(lat ?? 0);
+  const radLat2 = toRadians(DUKE_LAT);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(radLat1) * Math.cos(radLat2) * Math.sin(dLon / 2) ** 2;
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const distance = R * c;
+
+  return distance <= milesThreshold;
+}
+
 export default function index() {
   const [isMapView, setIsMapView] = useState(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadedEvents, setLoadedEvents] = useState<EventDetails[]>([]);
   const [input, setInput] = useState<string>("");
   const {
+    filterStartDate,
     filterEndDate,
     setFilterEndDate,
     filterDistance,
@@ -58,8 +89,9 @@ export default function index() {
     setFilterCategories,
     filterEventSource,
   } = useFilters();
+  const { useCurrentLocation } = usePreferences();
+  const { currLat, currLon } = useContext(LocationContext);
   const numEvents = 30;
-
   let lastDate = "2025-11-12T21:55:00Z";
   let display = true;
 
@@ -68,7 +100,8 @@ export default function index() {
     const loadEvents = async () => {
       setIsLoading(true);
       const newEvents: EventDetails[] = [];
-
+      const usedLat = useCurrentLocation ? currLat : 35.787743;
+      const usedLon = useCurrentLocation ? currLon : -78.644257;
       // Ticketmaster -------------------------------------
       if (filterEventSource.includes("TicketMaster")) {
         // should add startDate ("localStartDateTime") in API call
@@ -76,8 +109,17 @@ export default function index() {
         for (const filter of filterCategories) {
           tkFilter = tkFilter.concat(TicketmasterSegment[filter]);
         }
+
+        const geoHash = Geohash.encode(usedLat, usedLon);
+        console.log(filterStartDate, filterEndDate);
+        const s = "YYYY-MM-DDTHH:mm:ss[Z]";
+        const range = `${dayjs(filterStartDate).utc().format(s)},${dayjs(
+          filterEndDate
+        )
+          .utc()
+          .format(s)}`;
         const json = await request(
-          `${ticketmasterURL}events.json?size=${numEvents}&apikey=${ticketmasterKey}&city=Durham&radius=1000`
+          `${ticketmasterURL}events.json?size=${numEvents}&apikey=${ticketmasterKey}&geoPoint=${geoHash}&radius=${filterDistance}&startEndDateTime=${range}`
         );
         for (const data of json._embedded?.events ?? []) {
           if (filterHelp(data, tkFilter)) {
@@ -87,18 +129,30 @@ export default function index() {
       }
 
       // Duke Events ------------------------------------------
-      if (filterEventSource.includes("Duke")) {
+      if (
+        filterEventSource.includes("Duke") &&
+        dukeInRange(usedLat, usedLon, filterDistance)
+      ) {
         let filterString: string = "";
         for (const filter of filterCategories) {
           for (const category of DukeEventsSegment[filter]) {
             filterString += "&cfu[]=" + category;
           }
         }
+        const now = new Date();
+        console.log("test");
+        console.log(filterEndDate, now);
+        console.log(dayjs(filterEndDate), dayjs(now));
+        const future = dayjs(filterEndDate).diff(dayjs(now), "day");
         const json = await request(
-          `https://calendar.duke.edu/events/index.json?${filterString}&future_days=20&feed_type=simple`
+          `https://calendar.duke.edu/events/index.json?${filterString}&future_days=${future}&feed_type=simple`
         );
         for (const data of json.events ?? []) {
-          newEvents.push(createDukeEvent(data));
+          const a = dayjs(data["start_timestamp"]);
+          const b = dayjs(data["end_timestamp"]);
+          if (a >= dayjs(filterStartDate) && b <= dayjs(filterEndDate)) {
+            newEvents.push(createDukeEvent(data));
+          }
         }
       }
 
@@ -109,7 +163,13 @@ export default function index() {
       setIsLoading(false);
     };
     loadEvents();
-  }, [filterCategories, filterDistance, filterEventSource]);
+  }, [
+    filterCategories,
+    filterDistance,
+    filterEventSource,
+    filterStartDate,
+    filterEndDate,
+  ]);
 
   const toggleFilterTodayEvents = () => {
     if (isFilterTodayEventsSelected()) {
