@@ -10,6 +10,8 @@ export interface EventCardProps {
   time: string;
   date: Date;
   location: string;
+  longitude: number;
+  latitude: number;
   imageUri?: string;
   hostUri?: string;
 }
