@@ -1,14 +1,47 @@
 import { createContext, useState, useEffect } from "react";
 import * as Calendar from 'expo-calendar';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+
+// Extend dayjs with plugins
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 interface CalendarContext {
   status: Calendar.PermissionResponse | null, 
   calendars: Calendar.Calendar[], 
   events: Calendar.Event[], 
   getCalendars: (permission: Calendar.PermissionResponse | null) => Promise<Calendar.Calendar[]>,
+
   getEventsFromCalendars: (startDate: Date, endDate: Date, calendarIds: string[]) => Promise<void>, 
-  createEvent: (calendarId: string, startDate: Date, endDate: Date, allDay: boolean, location: string, notes: string, title: string, timeZone?: string, status?: Calendar.EventStatus) => Promise<string>
+
+  createEvent: (calendarId: string, eventStartDate: string, eventEndDate: string, allDay: boolean, location: string, notes: string, title: string, timeZone?: string, status?: Calendar.EventStatus) => Promise<string>
 };
+
+// async function getDefaultCalendarSource() {
+//   const defaultCalendar = await Calendar.getDefaultCalendarAsync();
+//   return defaultCalendar.source;
+// }
+
+// async function createCalendar() {
+//   const defaultCalendarSource =
+//     Platform.OS === 'ios'
+//       ? await getDefaultCalendarSource()
+//       : { isLocalAccount: true, name: 'Expo Calendar' };
+//   const newCalendarID = await Calendar.createCalendarAsync({
+//     title: 'Expo Calendar',
+//     color: 'blue',
+//     entityType: Calendar.EntityTypes.EVENT,
+//     sourceId: defaultCalendarSource.id,
+//     source: defaultCalendarSource,
+//     name: 'internalCalendarName',
+//     ownerAccount: 'personal',
+//     accessLevel: Calendar.CalendarAccessLevel.OWNER,
+//   });
+//   console.log(`Your new calendar ID is: ${newCalendarID}`);
+//   return newCalendarID;
+// }
 
 export const CalendarContext = createContext<CalendarContext>({
   status: null,
@@ -50,7 +83,9 @@ const [status, requestPermission] = Calendar.useCalendarPermissions();
     }
   }
 
-  const createEvent = async (calendarId: string, startDate: Date, endDate: Date, allDay: boolean, location: string, notes: string, title: string, timeZone?: string, status?: Calendar.EventStatus) => {
+  const createEvent = async (calendarId: string, eventStartDate: string, eventEndDate: string, allDay: boolean, location: string, notes: string, title: string, timeZone?: string, status?: Calendar.EventStatus) => {
+    const startDate = dayjs.utc(eventStartDate).tz(timeZone).toDate();
+    const endDate = dayjs.utc(eventEndDate).tz(timeZone).toDate();
     const eventData: Omit<Partial<Calendar.Event>, 'id' | 'organizer'> = {
       calendarId,
       startDate,
@@ -68,7 +103,7 @@ const [status, requestPermission] = Calendar.useCalendarPermissions();
 
   return (
     <CalendarContext value={{
-      status, calendars, events, getCalendars, getEventsFromCalendars, createEvent
+      status, calendars, events, getCalendars, getEventsFromCalendars, createEvent,
     }}>
       {children}
     </CalendarContext>
