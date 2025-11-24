@@ -1,12 +1,18 @@
 import EventDetailCard from "@/component/EventDetailCard";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { CalendarContext } from "@/context/CalendarContext";
+import { EventDetails, getEventDetails } from '@/utils/ticketmaster';
 import { useLocalSearchParams } from "expo-router";
-import { getEventDetails, EventDetails } from '@/utils/ticketmaster';
-import { useState, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 export default function EventDetailPage() {
-  const {id} = useLocalSearchParams<{id: string}>();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const [event, setEvent] = useState<EventDetails | null>(null);
+  const { calendars, createEvent } = useContext(CalendarContext);
+  // console.log("calendars: ", calendars);
+  console.log("calendar[0]id: ", calendars[0]['id']);
+  const calendarId = calendars[0]['id'];
+
 
   useEffect(() => {
     const loadEventDetails = async () => {
@@ -50,13 +56,20 @@ export default function EventDetailPage() {
     )
   }
 
+  const onAddToCalendar = async (event: EventDetails) => {
+    console.log("adding to calendar");
+    const location: string = `${event.venue.addressLine}, ${event.venue.city}, ${event.venue.state}`;
+    const newEventId = await createEvent(calendarId, event.eventStartDate, event.eventEndDate, false, location, event.eventNote, event.name);
+    console.log("new event id:", newEventId);
+  }
+
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <EventDetailCard
           event={event}
           onSave={(ev) => console.log("Saved:", ev.name)}
-          onAddToCalendar={(ev) => console.log("Add to calendar:", ev.name)}
+          onAddToCalendar={onAddToCalendar}
           onRegister={(url) => console.log("Register link:", url)}
         />
       </ScrollView>
@@ -69,8 +82,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff"
   },
-  scrollContent: { 
-    paddingBottom: 60, 
-    paddingTop: 8 
+  scrollContent: {
+    paddingBottom: 60,
+    paddingTop: 8
   },
 });
