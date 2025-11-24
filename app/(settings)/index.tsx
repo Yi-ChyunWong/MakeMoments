@@ -8,19 +8,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import ProfileSlider from "@/component/DistanceSlider";
 import CategoryChip from "@/component/filter/CategoryChip";
 import ProfileCard from "@/component/settings/ProfileCard";
+import { InitialLocationData } from "@/context/PreferencesContext";
 import { LocationContext } from "../../context/LocationContext";
 import { ALL_CATEGORIES, usePreferences } from "../../context/PreferencesContext";
 
 
 
 export default function SettingIndexPage() {
-  interface CitySuggestion {
-    city: string;
-    state?: string;
-    country?: string;
-    lat: number;
-    lon: number;
-  }
+
 
   const GEOAPIFY_API_KEY = process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY;
   const router = useRouter();
@@ -38,7 +33,7 @@ export default function SettingIndexPage() {
   } = usePreferences();
 
   const [query, setQuery] = useState<string>("");
-  const [suggestions, setSuggestions] = useState<CitySuggestion[]>([]);
+  const [suggestions, setSuggestions] = useState<InitialLocationData[]>([]);
   const fetchSuggestions = async (input: string) => {
     setQuery(input);
 
@@ -75,11 +70,17 @@ export default function SettingIndexPage() {
     }
   };
 
+  const fallbackLocation: InitialLocationData = differentLocation ?? {
+    city: "Durham",
+    state: "North Carolina",
+    country: "USA",
+    lat: 35.994034,
+    lon: -78.898621,
+  };
   const { currLat, currLon } = useContext(LocationContext);
-  const [editingLocation, setEditingLocation] = useState<string>(differentLocation ?? "");
-
+  const [editingLocation, setEditingLocation] = useState<InitialLocationData>(fallbackLocation);
   useEffect(() => {
-    setEditingLocation(differentLocation ?? "");
+    setEditingLocation(differentLocation ?? fallbackLocation);
   }, [differentLocation]);
 
   return (
@@ -123,7 +124,7 @@ export default function SettingIndexPage() {
             <Switch
               value={!!useCurrentLocation}
               onValueChange={(v) => setUseCurrentLocation(v)}
-              trackColor={{ false: "#ccc", true: "#111" }}
+              trackColor={{ false: "#ccc", true: "#111"   }}
               thumbColor={useCurrentLocation ? "#fff" : "#fff"}
             />
           </View>
@@ -137,24 +138,13 @@ export default function SettingIndexPage() {
           ) : (
             <View style={styles.differentRow}>
               <Text style={styles.differentLabel}>Different location</Text>
-
-              {/* <View style={styles.differentInputRow}>
-                <TextInput
-                  style={styles.differentInput}
-                  value={editingLocation}
-                  onChangeText={(text) => {
-                    setEditingLocation(text);
-                  }}
-                  placeholder="Enter a city or address"
-                  placeholderTextColor="#999"
-                /> */}
                 <View style={styles.autocompleteWrapper}>
                   <View style={styles.differentInputRow}>
                     <TextInput
                       style={styles.differentInput}
-                      value={editingLocation}
+                      value={editingLocation.city}
                       onChangeText={(text) => {
-                        setEditingLocation(text);
+                        setEditingLocation({ ...editingLocation, city: text });
                         fetchSuggestions(text);
                       }}
                       placeholder="Enter a city or address"
@@ -165,6 +155,8 @@ export default function SettingIndexPage() {
                       onPress={() => {
                          setDifferentLocation(editingLocation || null); 
                          console.log("Saved location:", editingLocation); 
+                         console.log("Different location set to:", differentLocation);
+
                       }}
                       style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
                     >
@@ -174,7 +166,7 @@ export default function SettingIndexPage() {
                     <Pressable
                       onPress={() => {
                         setDifferentLocation(null);
-                        setEditingLocation("");
+                        setEditingLocation(fallbackLocation);
                         setSuggestions([]);
                       }}
                       style={styles.clearSmall}
@@ -191,8 +183,8 @@ export default function SettingIndexPage() {
                           key={idx}
                           style={styles.suggestionItem}
                           onPress={() => {
-                            setEditingLocation(item.city);
-                            setDifferentLocation(item.city);
+                            setEditingLocation(item);
+                            setDifferentLocation(item);
                             setSuggestions([]);
                           }}
                         >
@@ -207,7 +199,7 @@ export default function SettingIndexPage() {
                   )}
                 </View>
               {differentLocation ? (
-                <Text style={styles.savedNote}>Saved: {differentLocation}</Text>
+                <Text style={styles.savedNote}>Saved: {differentLocation.city }</Text>
               ) : null}
             </View>
           )}
