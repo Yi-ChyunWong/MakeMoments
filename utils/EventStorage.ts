@@ -1,7 +1,6 @@
-import { EventCardProps } from '@/component/EventCard';
+import { EventDetails } from "@/utils/event";
 export type Status = "saved" | "registered" | "past";
 
-export default interface EventStorage extends EventCardProps {
-    source: string,
-    status: Status,
-};
+export default interface EventStorage extends EventDetails {
+  status: Status;
+}

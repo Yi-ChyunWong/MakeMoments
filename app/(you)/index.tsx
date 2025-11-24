@@ -1,6 +1,7 @@
-import EventCard from "@/component/EventCard";
 import LogoRow from "@/component/LogoRow";
-import MapBottomSheet, { MapBottomSheetRef } from "@/component/map/MapBottomSheet";
+import MapBottomSheet, {
+  MapBottomSheetRef,
+} from "@/component/map/MapBottomSheet";
 import YouMap from "@/component/map/you-map";
 import YouTop from "@/component/you/YouTop";
 import { useEventStorage } from "@/context/EventStorageContext";
@@ -18,22 +19,21 @@ export default function Index() {
   const bottomSheetRef = useRef<MapBottomSheetRef>(null);
   const { SavedEvents, RegisteredEvents, PastEvents } = useEventStorage();
 
-
   const handleMarkerPress = (eventid: string) => {
     console.log("Marker pressed with eventid:", eventid);
     setSelectedEventId(eventid);
     bottomSheetRef.current?.snapToPosition(300);
-  }
+  };
 
   const handleSnapChange = (index: number) => {
     console.log("Bottom sheet snapped to index:", index);
     setBottomSheetIndex(index);
-  }
+  };
 
   const handleCloseDetails = () => {
     setSelectedEventId(null);
     bottomSheetRef.current?.snapToIndex(0);
-  }
+  };
 
   /* 
   Todo: 
@@ -58,56 +58,30 @@ export default function Index() {
           </YouMap>
           <MapBottomSheet onSnapChange={handleSnapChange} ref={bottomSheetRef}>
             {selectedEventId === null && (
-            <>
-              <Text style={{ marginBottom: 10 }}>Pull up for events!</Text>
-              <ScrollView scrollEnabled={bottomSheetIndex === 2} style={{ gap: 20, maxHeight: 450 }}>
-                <EventCard
-                    title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-                    time="12:00 PM"
-                    location="Dongping's house"
-                    date={new Date("2025-10-12")}
-                />
-                <EventCard
-                    title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-                    time="12:00 PM"
-                    location="Dongping's house"
-                    date={new Date("2025-10-12")}
-                />
-                <EventCard
-                    title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-                    time="12:00 PM"
-                    location="Dongping's house"
-                    date={new Date("2025-10-12")}
-                />
-                <EventCard
-                    title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-                    time="12:00 PM"
-                    location="Dongping's house"
-                    date={new Date("2025-10-12")}
-                />
-                <EventCard
-                    title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-                    time="12:00 PM"
-                    location="Dongping's house"
-                    date={new Date("2025-10-12")}
-                />
-              </ScrollView>
-            </>
+              <>
+                <Text style={{ marginBottom: 10 }}>Pull up for events!</Text>
+                <ScrollView
+                  scrollEnabled={bottomSheetIndex === 2}
+                  style={{ gap: 20, maxHeight: 450 }}
+                ></ScrollView>
+              </>
             )}
             {selectedEventId !== null && (
               <>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 10,
+                  }}
+                >
                   <Text>Details for event ID: {selectedEventId}</Text>
                   <Pressable onPress={handleCloseDetails}>
                     <Ionicons name="close-circle" size={24} color="black" />
                   </Pressable>
                 </View>
-                <EventCard
-                      title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-                      time="12:00 PM"
-                      location="Dongping's house"
-                      date={new Date("2025-10-12")}
-                />
+
                 <Text>Some details about this event.</Text>
                 <Text>Some more details about this event.</Text>
                 <Text>Even more details about this event.</Text>
@@ -125,26 +99,7 @@ export default function Index() {
             setInput={setInput}
           />
           <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
-          <ScrollView style={{ gap: 50, marginTop: 10 }}>
-            <EventCard
-              title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-              time="12:00 PM"
-              location="Dongping's house"
-              date={new Date("2025-10-12")}
-            />
-            <EventCard
-              title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-              time="12:00 PM"
-              location="Dongping's house"
-              date={new Date("2025-10-12")}
-            />
-            <EventCard
-              title="End-to-End Agentic Coding: Automating Code Gen + Code Reviews"
-              time="12:00 PM"
-              location="Dongping's house"
-              date={new Date("2025-10-12")}
-            />
-          </ScrollView>
+          <ScrollView style={{ gap: 50, marginTop: 10 }}></ScrollView>
         </SafeAreaView>
       )}
     </>

@@ -33,6 +33,7 @@
     "expo-splash-screen": "~31.0.10",
     "expo-status-bar": "~3.0.8",
     "expo-web-browser": "~15.0.9",
+    "latlon-geohash": "^2.0.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-native": "0.81.5",
@@ -46,6 +47,8 @@
     "react-native-worklets": "0.5.1"
   },
   "devDependencies": {
+    "@types/latlon-geohash": "^2.0.4",
+    "@types/luxon": "^3.7.1",
     "@types/react": "~19.1.0",
     "react-test-renderer": "19.1.0",
     "typescript": "~5.9.2"
