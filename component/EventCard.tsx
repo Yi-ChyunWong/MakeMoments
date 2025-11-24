@@ -1,62 +1,63 @@
+import { usePreferences } from "@/context/PreferencesContext";
+import { EventDetails } from "@/utils/event";
 import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
+import { formatInTimeZone } from "date-fns-tz";
 import { Link } from "expo-router";
-import { Image, Pressable, StyleSheet, Text, View, } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
-//Card properties
-export interface EventCardProps {
-  title: string;
-  id: string;
-  host?: string;
-  time: string;
-  date: Date;
-  location: string;
-  longitude: number;
-  latitude: number;
-  imageUri?: string;
-  hostUri?: string;
+function formatEventTime(startDateUTC: string, endDateUTC: string): string {
+  const { timezone } = usePreferences();
+  // const tz = "America/New_York";
+  // const dateFmt = "EEE, MMM d";
+  const timeFmt = "h:mm a";
+
+  // const dateStr = formatInTimeZone(startDateUTC, timezone, dateFmt);
+  const startTime = formatInTimeZone(startDateUTC, timezone, timeFmt);
+  const endTime = formatInTimeZone(endDateUTC, timezone, timeFmt);
+
+  return `${startTime} - ${endTime}`;
 }
 
-export default function EventCard({
-  title,
-  host,
-  time,
-  location,
-  imageUri,
-  hostUri,
-  id,
-}: EventCardProps) {
+export default function EventCard(event: EventDetails) {
+  const { name, eventStartDate, eventEndDate, venue, imageLink, id, api } =
+    event;
   //Set Default images
-  const eventImage = imageUri
-    ? { uri: imageUri }
+  const eventImage = imageLink
+    ? { uri: imageLink }
     : require("@/assets/images/default-event-image.png");
 
   return (
-    <Link 
-      href={{pathname: '/(explore)/event-detail', params: {id}}}
+    <Link
+      href={{
+        pathname: "/(explore)/event-detail",
+        params: { event: JSON.stringify(event) },
+      }}
       style={styles.container}
       asChild
     >
-      <Pressable
-        style={({ pressed }) => [ pressed && styles.pressed]}
-      >
-        <Image source={eventImage} style={styles.imagestyle} resizeMode="cover" />
+      <Pressable style={({ pressed }) => [pressed && styles.pressed]}>
+        <Image
+          source={eventImage}
+          style={styles.imagestyle}
+          resizeMode="cover"
+        />
 
         <View style={styles.cardContent}>
           {/* Title */}
           <Text style={styles.title} numberOfLines={2} ellipsizeMode="tail">
-            {title}
+            {name}
           </Text>
 
           {/* Time and location */}
           <View style={styles.detailsRow}>
-            {time ? (
-              <View style={styles.detailsIconTime}>
-                <MaterialIcons name="schedule" size={14} />
-                <Text style={styles.detailsTextTime}>{time}</Text>
-              </View>
-            ) : null}
+            <View style={styles.detailsIconTime}>
+              <MaterialIcons name="schedule" size={14} />
+              <Text style={styles.detailsTextTime}>
+                {formatEventTime(eventStartDate, eventEndDate)}
+              </Text>
+            </View>
 
-            {location ? (
+            {venue.name ? (
               <View style={styles.detailsIconLocation}>
                 <FontAwesome name="map-marker" size={14} />
                 <Text
@@ -64,7 +65,7 @@ export default function EventCard({
                   numberOfLines={1}
                   ellipsizeMode="tail"
                 >
-                  {location}
+                  {venue.name}
                 </Text>
               </View>
             ) : null}
@@ -72,7 +73,6 @@ export default function EventCard({
         </View>
       </Pressable>
     </Link>
-    
   );
 }
 
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   },
 
   detailsRow: {
-    width: '100%',
+    width: "100%",
     flexDirection: "column",
     alignItems: "flex-start",
   },
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
 
   detailsIconLocation: {
-    width: '100%',
+    width: "100%",
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 6,
