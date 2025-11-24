@@ -1,13 +1,15 @@
 import EventDetailCard from "@/component/EventDetailCard";
 import { CalendarContext } from "@/context/CalendarContext";
+import { useEventStorage } from "@/context/EventStorageContext";
+import { EventDetails } from "@/utils/event";
 import { useLocalSearchParams } from "expo-router";
 import { useContext, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { EventDetails } from "@/utils/event";
 
 export default function EventDetailPage() {
   const { event: json } = useLocalSearchParams();
   const [event, setEvent] = useState<EventDetails | null>(null);
+  const { addEventTo, removeEventFrom } = useEventStorage();
   const { calendars, createEvent } = useContext(CalendarContext);
   // console.log("calendars: ", calendars);
   console.log("calendar[0]id: ", calendars[0]['id']);
@@ -16,6 +18,16 @@ export default function EventDetailPage() {
   useEffect(() => {
     if (typeof json === "string") setEvent(JSON.parse(json));
   }, [json]);
+
+  const onSavePress = async (event: EventDetails, pressed: boolean) => {
+    if (pressed) {
+      await addEventTo(event, "saved");
+      console.log("Saved:", event.name);
+    } else {
+      await removeEventFrom(event.id, "saved");
+      console.log("Unsaved:", event.name);
+    }
+  };
 
   if (!event) {
     return <View style={styles.container}></View>;
@@ -36,7 +48,7 @@ export default function EventDetailPage() {
       >
         <EventDetailCard
           event={event}
-          onSave={(ev) => console.log("Saved:", ev.name)}
+          onSave={onSavePress}
           onAddToCalendar={onAddToCalendar}
           onRegister={(url) => console.log("Register link:", url)}
         />

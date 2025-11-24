@@ -1,4 +1,4 @@
-import EventCard from "@/component/EventCard";
+import EventCardList from "@/component/EventCardList";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
 import { useFilters } from "@/context/FilterContext";
@@ -15,14 +15,7 @@ import dayjs from "dayjs";
 import { Link } from "expo-router";
 import Geohash from "latlon-geohash";
 import { useContext, useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const ticketmasterKey = process.env.EXPO_PUBLIC_TICKETMASTER_API_KEY;
@@ -92,8 +85,6 @@ export default function index() {
   const { useCurrentLocation } = usePreferences();
   const { currLat, currLon } = useContext(LocationContext);
   const numEvents = 30;
-  let lastDate = "2025-11-12T21:55:00Z";
-  let display = true;
 
   // load events
   useEffect(() => {
@@ -273,38 +264,7 @@ export default function index() {
           />
         </ScrollView>
       </View>
-
-      {isLoading && (
-        <View style={{ flex: 1, justifyContent: "center" }}>
-          <ActivityIndicator />
-        </View>
-      )}
-
-      {!isLoading && (
-        <View style={styles.eventCardsContainer}>
-          <ScrollView>
-            <View style={styles.scroll}>
-              {loadedEvents.map((event, index) => {
-                display = false;
-                if (
-                  !dayjs(lastDate).isSame(dayjs(event.eventStartDate), "day")
-                ) {
-                  display = true;
-                  lastDate = event.eventStartDate;
-                }
-                return (
-                  <View key={index}>
-                    {display && (
-                      <Text>{dayjs(lastDate).format("MMM DD / dddd")}</Text>
-                    )}
-                    <EventCard {...event} />
-                  </View>
-                );
-              })}
-            </View>
-          </ScrollView>
-        </View>
-      )}
+      <EventCardList events={loadedEvents} isLoading={isLoading} />
     </SafeAreaView>
   );
 }
