@@ -1,3 +1,4 @@
+import EventCardList from "@/component/EventCardList";
 import LogoRow from "@/component/LogoRow";
 import MapBottomSheet, {
   MapBottomSheetRef,
@@ -17,7 +18,8 @@ export default function Index() {
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [bottomSheetIndex, setBottomSheetIndex] = useState(0);
   const bottomSheetRef = useRef<MapBottomSheetRef>(null);
-  const { SavedEvents, RegisteredEvents, PastEvents } = useEventStorage();
+  const { SavedEvents, RegisteredEvents, PastEvents, isLoading } =
+    useEventStorage();
 
   const handleMarkerPress = (eventid: string) => {
     console.log("Marker pressed with eventid:", eventid);
@@ -99,7 +101,7 @@ export default function Index() {
             setInput={setInput}
           />
           <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
-          <ScrollView style={{ gap: 50, marginTop: 10 }}></ScrollView>
+          <EventCardList events={SavedEvents} isLoading={isLoading} />
         </SafeAreaView>
       )}
     </>
@@ -136,6 +138,15 @@ const styles = StyleSheet.create({
     paddingLeft: 4,
     alignItems: "center",
     columnGap: 10,
+    marginBottom: 10,
+  },
+  eventCardsContainer: {
+    flex: 1,
+    width: "100%",
+  },
+  scroll: {
+    height: "100%",
+    rowGap: 10,
     marginBottom: 10,
   },
 });
