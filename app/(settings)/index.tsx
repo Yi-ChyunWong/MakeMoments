@@ -11,7 +11,18 @@ import ProfileCard from "@/component/settings/ProfileCard";
 import { LocationContext } from "../../context/LocationContext";
 import { ALL_CATEGORIES, usePreferences } from "../../context/PreferencesContext";
 
+
+
 export default function SettingIndexPage() {
+  interface CitySuggestion {
+    city: string;
+    state?: string;
+    country?: string;
+    lat: number;
+    lon: number;
+  }
+
+  const GEOAPIFY_API_KEY = process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY;
   const router = useRouter();
   const {
     useCurrentLocation,
@@ -26,6 +37,44 @@ export default function SettingIndexPage() {
     setDarkMode,
   } = usePreferences();
 
+  const [query, setQuery] = useState<string>("");
+  const [suggestions, setSuggestions] = useState<CitySuggestion[]>([]);
+  const fetchSuggestions = async (input: string) => {
+    setQuery(input);
+
+    if (!input || input.trim() === "") {
+      setSuggestions([]);
+      return;
+    }
+
+    try {
+      console.log("Fetching suggestions for input:", input);
+      const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
+        input
+      )}&limit=5&lang=en&type=city&apiKey=${GEOAPIFY_API_KEY}`;
+
+      const res = await fetch(url);
+      const data = await res.json();
+
+      console.log("Geoapify response data:", data);
+
+      const suggestions = 
+        data.features?.map((feature: any) => ({
+          city: feature.properties.city,
+          state: feature.properties.state || feature.properties.region,
+          country: feature.properties.country,
+          lat: feature.properties.lat,
+          lon: feature.properties.lon,
+        })) || [];
+
+      setSuggestions(suggestions);
+      console.log("Suggestions fetched:", suggestions);
+    } catch (error) {
+      console.error("Error fetching location suggestions:", error);
+      setSuggestions([]);
+    }
+  };
+
   const { currLat, currLon } = useContext(LocationContext);
   const [editingLocation, setEditingLocation] = useState<string>(differentLocation ?? "");
 
@@ -33,26 +82,36 @@ export default function SettingIndexPage() {
     setEditingLocation(differentLocation ?? "");
   }, [differentLocation]);
 
-
-
   return (
     <SafeAreaView style={styles.safe}>
+      <View style={styles.logoRowContainer}>
+        <View style={styles.logoRowLeft}>
+          <Image
+          source={require("@/assets/images/icon-inside.png")}
+          style={styles.logo}
+          />
+        </View>
+      </View>
+
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
+        // style={{ zIndex: 0 }} 
       >
 
-        <Text style={styles.title}>Profile</Text>
-        <ProfileCard onPress={() => router.push("/(settings)/profile")} />
+        <View style={styles.section}>
+          <Text style={styles.title}>Profile</Text>
+          <ProfileCard onPress={() => router.push("/(settings)/profile")} />
+        </View>
 
-        <Text style={styles.title}>Preferences</Text>
-        <ProfileSlider />
+        <View style={styles.section}>
+          <Text style={styles.title}>Preferences</Text>
+          <ProfileSlider />
+        </View>
 
-
-        <View style={styles.locationSection}>
+        <View style={[styles.locationSection, styles.section]}>
           <Text style={styles.locationTitle}>Location</Text>
 
-          {/* Current location row */}
           <View style={styles.locationRow}>
             <View style={styles.locationLeft}>
               <Text style={styles.locationLabel}>Current location</Text>
@@ -69,7 +128,6 @@ export default function SettingIndexPage() {
             />
           </View>
 
-          {/* If using current location, show small coords summary */}
           {useCurrentLocation ? (
             <Text style={styles.coords}>
               {currLat != null && currLon != null
@@ -77,60 +135,91 @@ export default function SettingIndexPage() {
                 : "Location not available"}
             </Text>
           ) : (
-            /* If NOT using current location, show an input to set different location */
             <View style={styles.differentRow}>
               <Text style={styles.differentLabel}>Different location</Text>
 
-              <View style={styles.differentInputRow}>
+              {/* <View style={styles.differentInputRow}>
                 <TextInput
                   style={styles.differentInput}
                   value={editingLocation}
-                  onChangeText={setEditingLocation}
+                  onChangeText={(text) => {
+                    setEditingLocation(text);
+                  }}
                   placeholder="Enter a city or address"
                   placeholderTextColor="#999"
-                />
+                /> */}
+                <View style={styles.autocompleteWrapper}>
+                  <View style={styles.differentInputRow}>
+                    <TextInput
+                      style={styles.differentInput}
+                      value={editingLocation}
+                      onChangeText={(text) => {
+                        setEditingLocation(text);
+                        fetchSuggestions(text);
+                      }}
+                      placeholder="Enter a city or address"
+                      placeholderTextColor="#999"
+                    />
 
-                {/* Save/check button */}
-                <Pressable
-                  onPress={() => setDifferentLocation(editingLocation || null)}
-                  style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.saveText}>✓</Text>
-                </Pressable>
+                    <Pressable
+                      onPress={() => {
+                         setDifferentLocation(editingLocation || null); 
+                         console.log("Saved location:", editingLocation); 
+                      }}
+                      style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
+                    >
+                      <Text style={styles.saveText}>✓</Text>
+                    </Pressable>
 
-                {/* Clear button */}
-                <Pressable
-                  onPress={() => {
-                    setDifferentLocation(null);
-                    setEditingLocation("");
-                  }}
-                  style={styles.clearSmall}
-                >
-                  <Text style={styles.clearText}>Clear</Text>
-                </Pressable>
-              </View>
+                    <Pressable
+                      onPress={() => {
+                        setDifferentLocation(null);
+                        setEditingLocation("");
+                        setSuggestions([]);
+                      }}
+                      style={styles.clearSmall}
+                    >
+                      <Text style={styles.clearText}>Clear</Text>
+                    </Pressable>
+                  </View>
 
-              {/* show saved value */}
+                  {/* DROPDOWN SUGGESTIONS */}
+                  {suggestions.length > 0 && (
+                    <View style={styles.suggestionContainer}>
+                      {suggestions.map((item, idx) => (
+                        <Pressable
+                          key={idx}
+                          style={styles.suggestionItem}
+                          onPress={() => {
+                            setEditingLocation(item.city);
+                            setDifferentLocation(item.city);
+                            setSuggestions([]);
+                          }}
+                        >
+                          <Text style={styles.suggestionText}>
+                            {item.city}
+                            {item.state ? `, ${item.state}` : ""}
+                            {item.country ? ` — ${item.country}` : ""}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
+                </View>
               {differentLocation ? (
                 <Text style={styles.savedNote}>Saved: {differentLocation}</Text>
               ) : null}
             </View>
           )}
         </View>
-
-
-        <View>
+        <View style={styles.section}>
           <Text style={styles.label}>Current location</Text>
-          {/* you will add switch/input here */}
         </View>
 
-        {/* Event preferences / chips section */}
-        <View style={styles.chipsSection}>
+        <View style={[styles.chipsSection, styles.section]}>
           <View style={styles.chipsHeader}>
             <Text style={styles.chipsTitle}>Event Preferences</Text>
 
-            {/* Small styled Pressable "Clear All" */}
             <Pressable onPress={() => setCategories([])} style={styles.clearButton}>
               <Text style={styles.clearButtonText}>Clear All</Text>
             </Pressable>
@@ -147,21 +236,21 @@ export default function SettingIndexPage() {
           </View>
         </View>
 
-        <Text style={styles.title}>Account settings</Text>
+        <View style={styles.section}>
+          <Text style={styles.title}>Calendars</Text>
 
-        <View style={styles.calendarSection}>
-          <Text style={styles.calendarLabel}>Calendar</Text>
-          <Text> Placeholder for phone calendars</Text>
-          
+          <View style={styles.calendarSection}>
+            <Text style={styles.calendarLabel}>Calendar</Text>
+            <Text style={styles.paragraph}>Placeholder for phone calendars</Text>
 
-          {/* Small Clear pressable */}
-          <Pressable onPress={() => setCalendarLink(null)} style={styles.clearButtonInline}>
-            <Text style={styles.clearButtonText}>Clear</Text>
-          </Pressable>
+            <Pressable onPress={() => setCalendarLink(null)} style={styles.clearButtonInline}>
+              <Text style={styles.clearButtonText}>Clear</Text>
+            </Pressable>
+          </View>
         </View>
 
-        <View style={styles.darkRow}>
-          <View>
+        <View style={[styles.darkRow, styles.section]}>
+          <View style={styles.darkLeft}>
             <Text style={styles.title}>Dark Mode</Text>
             <Text style={styles.subtitle}>{darkMode ? "On" : "Off"}</Text>
           </View>
@@ -174,9 +263,7 @@ export default function SettingIndexPage() {
           />
         </View>
 
-
-        {/* add some bottom padding so the last content isn't hidden by navbars */}
-        <View style={{ height: 40 }} />
+        <View style={{ height: 30 }} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -188,22 +275,26 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
   },
 
-  // ScrollView content container
   container: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 24,
+    paddingBottom: 12,
+  },
+
+  section: {
+    marginTop: 10,
+    marginBottom: 8,
   },
 
   logoRowContainer: {
     width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 8,
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
   logoRowLeft: {
     flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
   },
   logoRowRight: {
     flexDirection: "row",
@@ -215,15 +306,22 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: "800",
-    marginBottom: 10,
+    marginBottom: 12,
+    marginTop: 2,
   },
 
   subtitle: {
-    fontSize: 12,
-    fontWeight: "300",
-    marginTop: 8,
+    fontSize: 16,
+    fontWeight: "400",
+    marginTop: 4,
+    color: "#444",
+  },
+
+  paragraph: {
+    fontSize: 14,
+    color: "#555",
   },
 
   card: {
@@ -234,8 +332,8 @@ const styles = StyleSheet.create({
 
   label: {
     fontSize: 16,
-    fontWeight: "800",
-    marginTop: 20,
+    fontWeight: "700",
+    marginTop: 0,
   },
 
   chipsSection: {
@@ -307,6 +405,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     color: "#111",
   },
+  darkLeft: {
+    justifyContent: "center",
+  },
 
   locationSection: {
     marginTop: 12,
@@ -341,7 +442,7 @@ const styles = StyleSheet.create({
   },
 
   coords: {
-    fontSize: 12,
+    fontSize: 14,
     color: "#555",
     marginBottom: 10,
   },
@@ -410,4 +511,34 @@ const styles = StyleSheet.create({
     color: "#333",
   },
 
+  suggestionContainer: {
+  position: "absolute",
+  top: 48,
+  marginTop: 4,
+  borderRadius: 8,
+  borderWidth: 1,
+  borderColor: "#ddd",
+  backgroundColor: "#fff",
+  overflow: "hidden",
+  elevation: 4, // Android shadow
+  shadowColor: "#000",
+  shadowOpacity: 0.1,
+  shadowRadius: 3,
+},
+suggestionItem: {
+  paddingVertical: 10,
+  paddingHorizontal: 12,
+  borderBottomWidth: 1,
+  borderBottomColor: "#eee",
+},
+suggestionText: {
+  fontSize: 14,
+  color: "#111",
+},
+autocompleteWrapper: {
+  position: "relative",
+  width: "100%",
+  zIndex: 500,
+  elevation: 10,
+},
 });
