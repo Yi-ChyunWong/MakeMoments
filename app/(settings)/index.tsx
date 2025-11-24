@@ -11,7 +11,18 @@ import ProfileCard from "@/component/settings/ProfileCard";
 import { LocationContext } from "../../context/LocationContext";
 import { ALL_CATEGORIES, usePreferences } from "../../context/PreferencesContext";
 
+
+
 export default function SettingIndexPage() {
+  interface CitySuggestion {
+    city: string;
+    state?: string;
+    country?: string;
+    lat: number;
+    lon: number;
+  }
+
+  const GEOAPIFY_API_KEY = process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY;
   const router = useRouter();
   const {
     useCurrentLocation,
@@ -25,6 +36,44 @@ export default function SettingIndexPage() {
     darkMode,
     setDarkMode,
   } = usePreferences();
+
+  const [query, setQuery] = useState<string>("");
+  const [suggestions, setSuggestions] = useState<CitySuggestion[]>([]);
+  const fetchSuggestions = async (input: string) => {
+    setQuery(input);
+
+    if (!input || input.trim() === "") {
+      setSuggestions([]);
+      return;
+    }
+
+    try {
+      console.log("Fetching suggestions for input:", input);
+      const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
+        input
+      )}&limit=5&lang=en&type=city&apiKey=${GEOAPIFY_API_KEY}`;
+
+      const res = await fetch(url);
+      const data = await res.json();
+
+      console.log("Geoapify response data:", data);
+
+      const suggestions = 
+        data.features?.map((feature: any) => ({
+          city: feature.properties.city,
+          state: feature.properties.state || feature.properties.region,
+          country: feature.properties.country,
+          lat: feature.properties.lat,
+          lon: feature.properties.lon,
+        })) || [];
+
+      setSuggestions(suggestions);
+      console.log("Suggestions fetched:", suggestions);
+    } catch (error) {
+      console.error("Error fetching location suggestions:", error);
+      setSuggestions([]);
+    }
+  };
 
   const { currLat, currLon } = useContext(LocationContext);
   const [editingLocation, setEditingLocation] = useState<string>(differentLocation ?? "");
@@ -47,6 +96,7 @@ export default function SettingIndexPage() {
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
+        // style={{ zIndex: 0 }} 
       >
 
         <View style={styles.section}>
@@ -88,41 +138,80 @@ export default function SettingIndexPage() {
             <View style={styles.differentRow}>
               <Text style={styles.differentLabel}>Different location</Text>
 
-              <View style={styles.differentInputRow}>
+              {/* <View style={styles.differentInputRow}>
                 <TextInput
                   style={styles.differentInput}
                   value={editingLocation}
-                  onChangeText={setEditingLocation}
+                  onChangeText={(text) => {
+                    setEditingLocation(text);
+                  }}
                   placeholder="Enter a city or address"
                   placeholderTextColor="#999"
-                />
+                /> */}
+                <View style={styles.autocompleteWrapper}>
+                  <View style={styles.differentInputRow}>
+                    <TextInput
+                      style={styles.differentInput}
+                      value={editingLocation}
+                      onChangeText={(text) => {
+                        setEditingLocation(text);
+                        fetchSuggestions(text);
+                      }}
+                      placeholder="Enter a city or address"
+                      placeholderTextColor="#999"
+                    />
 
-                <Pressable
-                  onPress={() => setDifferentLocation(editingLocation || null)}
-                  style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.saveText}>✓</Text>
-                </Pressable>
+                    <Pressable
+                      onPress={() => {
+                         setDifferentLocation(editingLocation || null); 
+                         console.log("Saved location:", editingLocation); 
+                      }}
+                      style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
+                    >
+                      <Text style={styles.saveText}>✓</Text>
+                    </Pressable>
 
-                <Pressable
-                  onPress={() => {
-                    setDifferentLocation(null);
-                    setEditingLocation("");
-                  }}
-                  style={styles.clearSmall}
-                >
-                  <Text style={styles.clearText}>Clear</Text>
-                </Pressable>
-              </View>
+                    <Pressable
+                      onPress={() => {
+                        setDifferentLocation(null);
+                        setEditingLocation("");
+                        setSuggestions([]);
+                      }}
+                      style={styles.clearSmall}
+                    >
+                      <Text style={styles.clearText}>Clear</Text>
+                    </Pressable>
+                  </View>
 
+                  {/* DROPDOWN SUGGESTIONS */}
+                  {suggestions.length > 0 && (
+                    <View style={styles.suggestionContainer}>
+                      {suggestions.map((item, idx) => (
+                        <Pressable
+                          key={idx}
+                          style={styles.suggestionItem}
+                          onPress={() => {
+                            setEditingLocation(item.city);
+                            setDifferentLocation(item.city);
+                            setSuggestions([]);
+                          }}
+                        >
+                          <Text style={styles.suggestionText}>
+                            {item.city}
+                            {item.state ? `, ${item.state}` : ""}
+                            {item.country ? ` — ${item.country}` : ""}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
+                </View>
               {differentLocation ? (
                 <Text style={styles.savedNote}>Saved: {differentLocation}</Text>
               ) : null}
             </View>
           )}
         </View>
-
         <View style={styles.section}>
           <Text style={styles.label}>Current location</Text>
         </View>
@@ -422,4 +511,34 @@ const styles = StyleSheet.create({
     color: "#333",
   },
 
+  suggestionContainer: {
+  position: "absolute",
+  top: 48,
+  marginTop: 4,
+  borderRadius: 8,
+  borderWidth: 1,
+  borderColor: "#ddd",
+  backgroundColor: "#fff",
+  overflow: "hidden",
+  elevation: 4, // Android shadow
+  shadowColor: "#000",
+  shadowOpacity: 0.1,
+  shadowRadius: 3,
+},
+suggestionItem: {
+  paddingVertical: 10,
+  paddingHorizontal: 12,
+  borderBottomWidth: 1,
+  borderBottomColor: "#eee",
+},
+suggestionText: {
+  fontSize: 14,
+  color: "#111",
+},
+autocompleteWrapper: {
+  position: "relative",
+  width: "100%",
+  zIndex: 500,
+  elevation: 10,
+},
 });

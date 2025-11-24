@@ -4,6 +4,7 @@ import MapBottomSheet, {
 } from "@/component/map/MapBottomSheet";
 import YouMap from "@/component/map/you-map";
 import YouTop from "@/component/you/YouTop";
+import { useEventStorage } from "@/context/EventStorageContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -11,11 +12,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
   const [isMapView, setIsMapView] = useState(false);
-  const [isSelected, setIsSelected] = useState(2);
+  const [youStatus, setYouStatus] = useState(2);
   const [input, setInput] = useState<string>("");
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [bottomSheetIndex, setBottomSheetIndex] = useState(0);
   const bottomSheetRef = useRef<MapBottomSheetRef>(null);
+  const { SavedEvents, RegisteredEvents, PastEvents } = useEventStorage();
 
   const handleMarkerPress = (eventid: string) => {
     console.log("Marker pressed with eventid:", eventid);
@@ -33,6 +35,14 @@ export default function Index() {
     bottomSheetRef.current?.snapToIndex(0);
   };
 
+  /* 
+  Todo: 
+  Fetch events from storage
+  Handle Marker Press to render Event Card
+  Handle Bottom Sheet to render Event Details
+  Handle Map to Zoom to event location
+  */
+
   return (
     <>
       {isMapView && (
@@ -44,7 +54,7 @@ export default function Index() {
               input={input}
               setInput={setInput}
             />
-            <YouTop isSelected={isSelected} setIsSelected={setIsSelected} />
+            <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
           </YouMap>
           <MapBottomSheet onSnapChange={handleSnapChange} ref={bottomSheetRef}>
             {selectedEventId === null && (
@@ -88,7 +98,7 @@ export default function Index() {
             input={input}
             setInput={setInput}
           />
-          <YouTop isSelected={isSelected} setIsSelected={setIsSelected} />
+          <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
           <ScrollView style={{ gap: 50, marginTop: 10 }}></ScrollView>
         </SafeAreaView>
       )}

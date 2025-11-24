@@ -1,11 +1,11 @@
 import { Pressable, Text, View } from "react-native";
 
 interface Props {
-  isSelected: number;
-  setIsSelected: (item: number) => void;
+  youStatus: number;
+  setYouStatus: (item: number) => void;
 }
 
-export default function YouTop({ isSelected, setIsSelected }: Props) {
+export default function YouTop({ youStatus, setYouStatus }: Props) {
   return (
     <>
       <View
@@ -17,7 +17,7 @@ export default function YouTop({ isSelected, setIsSelected }: Props) {
         }}
       >
         <Pressable
-          onPress={() => setIsSelected(1)}
+          onPress={() => setYouStatus(1)}
           style={{ flex: 1, alignItems: "center" }}
         >
           <Text
@@ -26,7 +26,7 @@ export default function YouTop({ isSelected, setIsSelected }: Props) {
                 fontWeight: "bold",
                 fontSize: 16,
               },
-              isSelected === 1 && {
+              youStatus === 1 && {
                 borderBottomWidth: 3,
                 borderColor: "black",
               },
@@ -36,7 +36,7 @@ export default function YouTop({ isSelected, setIsSelected }: Props) {
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => setIsSelected(2)}
+          onPress={() => setYouStatus(2)}
           style={{ flex: 1, alignItems: "center" }}
         >
           <Text
@@ -45,7 +45,7 @@ export default function YouTop({ isSelected, setIsSelected }: Props) {
                 fontWeight: "bold",
                 fontSize: 16,
               },
-              isSelected === 2 && {
+              youStatus === 2 && {
                 borderBottomWidth: 3,
                 borderColor: "black",
               },
@@ -55,7 +55,7 @@ export default function YouTop({ isSelected, setIsSelected }: Props) {
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => setIsSelected(3)}
+          onPress={() => setYouStatus(3)}
           style={{ flex: 1, alignItems: "center" }}
         >
           <Text
@@ -64,7 +64,7 @@ export default function YouTop({ isSelected, setIsSelected }: Props) {
                 fontWeight: "bold",
                 fontSize: 16,
               },
-              isSelected === 3 && {
+              youStatus === 3 && {
                 borderBottomWidth: 3,
                 borderColor: "black",
               },
