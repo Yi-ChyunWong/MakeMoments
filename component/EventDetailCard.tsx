@@ -1,6 +1,13 @@
+import { useEventStorage } from "@/context/EventStorageContext";
 import { EventDetails } from "@/utils/event";
-import { Feather, FontAwesome5, Ionicons } from "@expo/vector-icons";
+import {
+  Feather,
+  FontAwesome,
+  FontAwesome5,
+  Ionicons,
+} from "@expo/vector-icons";
 import { formatInTimeZone } from "date-fns-tz";
+import { useEffect, useState } from "react";
 import {
   Image,
   Linking,
@@ -28,7 +35,7 @@ import { usePreferences } from "@/context/PreferencesContext";
 
 interface Props {
   event: EventDetails;
-  onSave?: (ev: EventDetails) => void;
+  onSave?: (ev: EventDetails, pressed: boolean) => void;
   onAddToCalendar?: (ev: EventDetails) => void;
   onRegister?: (url?: string | null) => void;
   style?: ViewStyle;
@@ -50,9 +57,16 @@ export default function EventDetailCard({
     venue: { name: venueName, addressLine, longitude, latitude, city, state },
     eventInfo,
     url,
+    id,
   } = event;
+  const { addEventTo, removeEventFrom, SavedEvents } = useEventStorage();
+  const [saved, setSaved] = useState(SavedEvents.some((e) => e.id === id));
   const address = `${addressLine}, ${city}, ${state}`;
   const datetimeText = formatEventTime(eventStartDate, eventEndDate);
+
+  useEffect(() => {
+    onSave?.(event, saved);
+  }, [saved]);
 
   async function handleShare() {
     try {
@@ -122,9 +136,19 @@ export default function EventDetailCard({
           <Text style={styles.ctaText}>Add to calendar</Text>
         </Pressable>
 
-        <Pressable style={styles.ctaButton} onPress={() => onSave?.(event)}>
-          <Feather name="bookmark" size={20} color="#111" />
-          <Text style={styles.ctaText}>Save</Text>
+        <Pressable
+          onPress={() => setSaved((s) => !s)}
+          style={({ pressed }) => [
+            styles.ctaButton,
+            pressed && { opacity: 0.6 },
+          ]}
+        >
+          <FontAwesome
+            name={saved ? "bookmark" : "bookmark-o"} // solid vs outline
+            size={20}
+            color={saved ? "#ff6600" : "#111"}
+          />
+          <Text style={styles.ctaText}>{saved ? "Saved" : "Save"}</Text>
         </Pressable>
 
         <Pressable style={styles.ctaButton} onPress={handleShare}>
