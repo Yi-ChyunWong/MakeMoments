@@ -16,7 +16,7 @@ interface CalendarContext {
 
   getEventsFromCalendars: (startDate: Date, endDate: Date, calendarIds: string[]) => Promise<void>, 
 
-  createEvent: (calendarId: string, eventStartDate: string, eventEndDate: string, allDay: boolean, location: string, notes: string, title: string, timeZone?: string, status?: Calendar.EventStatus) => Promise<string>
+  createEvent: (calendarId: string, eventStartDate: string, eventEndDate: string, location: string, title: string, notes?: string, timeZone?: string, status?: Calendar.EventStatus) => Promise<string>
 };
 
 // async function getDefaultCalendarSource() {
@@ -83,14 +83,13 @@ const [status, requestPermission] = Calendar.useCalendarPermissions();
     }
   }
 
-  const createEvent = async (calendarId: string, eventStartDate: string, eventEndDate: string, allDay: boolean, location: string, notes: string, title: string, timeZone?: string, status?: Calendar.EventStatus) => {
+  const createEvent = async (calendarId: string, eventStartDate: string, eventEndDate: string, location: string, title: string, notes?: string, timeZone?: string, status?: Calendar.EventStatus) => {
     const startDate = dayjs.utc(eventStartDate).tz(timeZone).toDate();
     const endDate = dayjs.utc(eventEndDate).tz(timeZone).toDate();
     const eventData: Omit<Partial<Calendar.Event>, 'id' | 'organizer'> = {
       calendarId,
       startDate,
       endDate,
-      allDay,
       location,
       notes,
       title,
