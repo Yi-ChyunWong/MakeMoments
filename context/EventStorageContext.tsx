@@ -1,38 +1,53 @@
 import {
-    addEvent,
-    getEvent,
-    getEventAll,
-    removeStorage
+  addEvent,
+  getEvent,
+  getEventAll,
+  removeStorage,
 } from "@/storage/YouEventAsyncStore";
-import EventStorage, { Status } from "@/utils/EventStorage";
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { Status } from "@/utils/EventStorage";
+import { EventDetails } from "@/utils/event";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 interface EventStorageContextType {
-  SavedEvents: EventStorage[];
-  RegisteredEvents: EventStorage[];
-  PastEvents: EventStorage[];
+  SavedEvents: EventDetails[];
+  RegisteredEvents: EventDetails[];
+  PastEvents: EventDetails[];
+  isLoading: boolean;
 
   reloadAll: () => Promise<void>;
 
-  addEventTo: (event: EventStorage, status: Status) => Promise<void>;
+  addEventTo: (event: EventDetails, status: Status) => Promise<void>;
   removeEventFrom: (eventId: string, status: Status) => Promise<void>;
 
-  getEvent: (eventId: string, status: Status) => Promise<EventStorage | null>;
+  getEvent: (eventId: string, status: Status) => Promise<EventDetails | null>;
 }
 
-const EventStorageContext = createContext<EventStorageContextType | undefined>(undefined);
+const EventStorageContext = createContext<EventStorageContextType | undefined>(
+  undefined
+);
 
-export const EventStorageProvider = ({ children }: { children: React.ReactNode }) => {
-
-  const [SavedEvents, setSavedEvents] = useState<EventStorage[]>([]);
-  const [RegisteredEvents, setRegisteredEvents] = useState<EventStorage[]>([]);
-  const [PastEvents, setPastEvents] = useState<EventStorage[]>([]);
+export const EventStorageProvider = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  const [SavedEvents, setSavedEvents] = useState<EventDetails[]>([]);
+  const [RegisteredEvents, setRegisteredEvents] = useState<EventDetails[]>([]);
+  const [PastEvents, setPastEvents] = useState<EventDetails[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     reloadAll();
   }, []);
 
   const reloadAll = useCallback(async () => {
+    setIsLoading(true);
     try {
       const saved = await getEventAll("saved");
       const registered = await getEventAll("registered");
@@ -44,38 +59,40 @@ export const EventStorageProvider = ({ children }: { children: React.ReactNode }
     } catch (e) {
       console.error("Error reloading events:", e);
     }
+    setIsLoading(false);
   }, []);
 
   const addEventTo = useCallback(
-    async (event: EventStorage, status: Status) => {
+    async (event: EventDetails, status: Status) => {
+      setIsLoading(true);
       try {
         await addEvent(event, status);
         await reloadAll();
       } catch (e) {
         console.error("Error adding event:", e);
       }
+      setIsLoading(false);
     },
     [reloadAll]
   );
 
   const removeEventFrom = useCallback(
     async (eventId: string, status: Status) => {
+      setIsLoading(true);
       try {
         await removeStorage(eventId, status);
         await reloadAll();
       } catch (e) {
         console.error("Error removing event:", e);
       }
+      setIsLoading(false);
     },
     [reloadAll]
   );
 
-  const getEventCb = useCallback(
-    async (eventId: string, status: Status) => {
-      return await getEvent(eventId, status);
-    },
-    []
-  );
+  const getEventCb = useCallback(async (eventId: string, status: Status) => {
+    return await getEvent(eventId, status);
+  }, []);
 
   return (
     <EventStorageContext.Provider
@@ -83,6 +100,7 @@ export const EventStorageProvider = ({ children }: { children: React.ReactNode }
         SavedEvents,
         RegisteredEvents,
         PastEvents,
+        isLoading,
         reloadAll,
         addEventTo,
         removeEventFrom,
