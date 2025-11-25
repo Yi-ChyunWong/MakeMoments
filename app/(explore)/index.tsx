@@ -278,17 +278,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     backgroundColor: "white",
   },
-  logoRowLeft: {
-    flexDirection: "row",
-  },
-  logoRowRight: {
-    flexDirection: "row",
-    columnGap: 20,
-  },
-  logo: {
-    width: 32,
-    height: 32,
-  },
   filterRowContainer: {
     width: "100%",
     height: 36,
@@ -299,10 +288,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     columnGap: 10,
     marginBottom: 10,
-  },
-  eventCardsContainer: {
-    flex: 1,
-    width: "100%",
   },
   scroll: {
     height: "100%",

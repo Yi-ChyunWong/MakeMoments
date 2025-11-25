@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useContext } from "react";
 import * as Calendar from 'expo-calendar';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -107,4 +107,10 @@ const [status, requestPermission] = Calendar.useCalendarPermissions();
       {children}
     </CalendarContext>
   )
+}
+
+export const useCalendars = () => {
+  const ctx = useContext(CalendarContext);
+  if (!ctx) throw new Error("useCalendars must be used within CalendarProvider");
+  return ctx;
 }

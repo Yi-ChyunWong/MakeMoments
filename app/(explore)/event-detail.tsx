@@ -11,7 +11,6 @@ export default function EventDetailPage() {
   const [event, setEvent] = useState<EventDetails | null>(null);
   const { addEventTo, removeEventFrom } = useEventStorage();
   const { calendars, createEvent } = useContext(CalendarContext);
-  // console.log("calendars: ", calendars);
   console.log("calendar[0]id: ", calendars[0]['id']);
   const calendarId = calendars[0]['id'];
 
