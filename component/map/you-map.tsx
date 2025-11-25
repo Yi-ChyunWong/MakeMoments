@@ -1,11 +1,11 @@
 import { LocationContext } from '@/context/LocationContext';
-import EventStorage from '@/utils/EventStorage';
+import { EventDetails } from '@/utils/event';
 import { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapComp from './MapComp';
 
 interface YouMapProps {
-  storedEvents?: EventStorage[];
+  storedEvents?: EventDetails[];
   onMarkerPress?: (eventid: string) => void;
   children?: React.ReactNode;
 }

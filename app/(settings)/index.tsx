@@ -81,6 +81,7 @@ export default function SettingIndexPage() {
   const [editingLocation, setEditingLocation] = useState<InitialLocationData>(fallbackLocation);
   useEffect(() => {
     setEditingLocation(differentLocation ?? fallbackLocation);
+    console.log("differentLocation changed:", differentLocation);
   }, [differentLocation]);
 
   return (
@@ -155,8 +156,6 @@ export default function SettingIndexPage() {
                       onPress={() => {
                          setDifferentLocation(editingLocation || null); 
                          console.log("Saved location:", editingLocation); 
-                         console.log("Different location set to:", differentLocation);
-
                       }}
                       style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
                     >
@@ -175,26 +174,30 @@ export default function SettingIndexPage() {
                     </Pressable>
                   </View>
 
-                  {/* DROPDOWN SUGGESTIONS */}
                   {suggestions.length > 0 && (
                     <View style={styles.suggestionContainer}>
-                      {suggestions.map((item, idx) => (
-                        <Pressable
-                          key={idx}
-                          style={styles.suggestionItem}
-                          onPress={() => {
-                            setEditingLocation(item);
-                            setDifferentLocation(item);
-                            setSuggestions([]);
-                          }}
-                        >
-                          <Text style={styles.suggestionText}>
-                            {item.city}
-                            {item.state ? `, ${item.state}` : ""}
-                            {item.country ? ` — ${item.country}` : ""}
-                          </Text>
-                        </Pressable>
-                      ))}
+                      <ScrollView 
+                        style={{ maxHeight: 450 }}     
+                        nestedScrollEnabled={true}
+                        showsVerticalScrollIndicator={true}
+                      >
+                        {suggestions.map((item, idx) => (
+                          <Pressable
+                            key={idx}
+                            style={styles.suggestionItem}
+                            onPress={() => {
+                              setEditingLocation(item);
+                              setSuggestions([]);
+                            }}
+                          >
+                            <Text style={styles.suggestionText}>
+                              {item.city}
+                              {item.state ? `, ${item.state}` : ""}
+                              {item.country ? ` — ${item.country}` : ""}
+                            </Text>
+                          </Pressable>
+                        ))}
+                      </ScrollView>
                     </View>
                   )}
                 </View>
