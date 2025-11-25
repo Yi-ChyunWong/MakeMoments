@@ -21,6 +21,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         (async () => {
             const { status } = await Location.requestForegroundPermissionsAsync();
+            console.log("location status:", status);
             if (status !== "granted") {
                 console.log("Location permission not granted.");
                 setIsReady(true);
@@ -35,6 +36,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
+        console.log("splash screen ready?", isReady);
         if (isReady) {
             SplashScreen.hideAsync();
         }
