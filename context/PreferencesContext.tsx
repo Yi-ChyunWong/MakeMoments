@@ -30,6 +30,14 @@ export const ALL_CATEGORIES: Category[] = [
   "Sports",
 ];
 
+export interface InitialLocationData {
+    city: string;
+    state?: string;
+    country?: string;
+    lat: number;
+    lon: number;
+}
+
 export type Category = keyof CategoryMap;
 export type EventSource = "Duke" | "Eventbrite" | "TicketMaster";
 export type Availability = "All events" | "Fit to my calendars";
@@ -50,8 +58,8 @@ export interface Preferences {
   calendarLink?: string | null;
   setCalendarLink: (link?: string | null) => void;
 
-  differentLocation?: string | null;
-  setDifferentLocation: (loc?: string | null) => void;
+  differentLocation?: InitialLocationData | null;
+  setDifferentLocation: (loc?: InitialLocationData | null) => void;
 
   eventSource: EventSource[];
   setEventSource: (eventSource: EventSource[]) => void;
@@ -71,7 +79,13 @@ const DEFAULT_PREFERENCES = {
   useCurrentLocation: true,
   darkMode: false,
   calendarLink: null,
-  differentLocation: null,
+  differentLocation: {
+    city: "Durham",
+    state: "North Carolina",
+    country: "USA",
+    lat: 35.994034,
+    lon: -78.898621,
+  },
   eventSource: ["Duke", "Eventbrite", "TicketMaster"] as EventSource[],
   availability: "Fit to my calendars" as Availability,
   timezone: getCalendars()[0].timeZone ?? "America/New_York",
@@ -85,7 +99,7 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
   const [useCurrentLocation, setUseCurrentLocation] = useState<boolean>(DEFAULT_PREFERENCES.useCurrentLocation);
   const [darkMode, setDarkMode] = useState<boolean>(DEFAULT_PREFERENCES.darkMode);
   const [calendarLinkState, setCalendarLinkState] = useState<string | null>(DEFAULT_PREFERENCES.calendarLink);
-  const [differentLocationState, setDifferentLocationState] = useState<string | null>(DEFAULT_PREFERENCES.differentLocation);
+  const [differentLocationState, setDifferentLocationState] = useState<InitialLocationData | null>(DEFAULT_PREFERENCES.differentLocation);
   const [eventSource, setEventSource] = useState<EventSource[]>(DEFAULT_PREFERENCES.eventSource);
   const [availability, setAvailability] = useState<Availability>(DEFAULT_PREFERENCES.availability);
   const [timezone, setTimezone] = useState<string>(DEFAULT_PREFERENCES.timezone);
@@ -138,7 +152,7 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
   function setCalendarLink(link?: string | null) {
     setCalendarLinkState(link ?? DEFAULT_PREFERENCES.calendarLink);
   }
-  function setDifferentLocation(loc?: string | null) {
+  function setDifferentLocation(loc?: InitialLocationData | null) {
     setDifferentLocationState(loc ?? DEFAULT_PREFERENCES.differentLocation);
   }
 
