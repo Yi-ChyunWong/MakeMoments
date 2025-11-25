@@ -169,6 +169,7 @@ export default function index() {
     filterStartDate,
     filterEndDate,
     input,
+    useCurrentLocation,
   ]);
 
   const toggleFilterTodayEvents = () => {
