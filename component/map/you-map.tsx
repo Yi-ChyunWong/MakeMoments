@@ -1,35 +1,32 @@
 import { LocationContext } from '@/context/LocationContext';
+import EventStorage from '@/utils/EventStorage';
 import { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapComp from './MapComp';
 
 interface YouMapProps {
+  storedEvents?: EventStorage[];
   onMarkerPress?: (eventid: string) => void;
   children?: React.ReactNode;
 }
 
-export default function YouMap( { onMarkerPress, children }: YouMapProps ) {
+export default function  YouMap( { storedEvents, onMarkerPress, children }: YouMapProps ) {
   const { currLat, currLon } = useContext(LocationContext);
 
   const safeLat = currLat ?? 35.994034;   
   const safeLon = currLon ?? -78.898621;
 
+  // const eventLocations = storedEvents?.map(event => ({
+  //   eventid: event.id,
+  //   latitude: event.latitude,
+  //   longitude: event.longitude,
+  // })) ?? [];
+
+  // Use placeholder data until storage is functional
   const eventLocations = [
-    {
-      eventid: '1',
-      latitude: safeLat + 0.001,      // ~100m north
-      longitude: safeLon,
-    },
-    {
-      eventid: '2',
-      latitude: safeLat - 0.001,      // ~100m south
-      longitude: safeLon + 0.001,     // ~100m east
-    },
-    {
-      eventid: '3',
-      latitude: safeLat,
-      longitude: safeLon - 0.001,     // ~100m west
-    },
+    { eventid: 'event1', latitude: safeLat + 0.002, longitude: safeLon + 0.002 },
+    { eventid: 'event2', latitude: safeLat - 0.002, longitude: safeLon - 0.002 },
+  { eventid: 'event3', latitude: safeLat + 0.003, longitude: safeLon - 0.003 },
   ];
 
   return (

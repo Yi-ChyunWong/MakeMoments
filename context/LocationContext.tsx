@@ -21,8 +21,11 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         (async () => {
             const { status } = await Location.requestForegroundPermissionsAsync();
+            console.log("location status:", status);
             if (status !== "granted") {
                 console.log("Location permission not granted.");
+                setCurrLat(35.994034);
+                setCurrLon(-78.898621);
                 setIsReady(true);
                 return;
             }
@@ -34,11 +37,11 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
         })();
     }, []);
 
-    useEffect(() => {
-        if (isReady) {
-            SplashScreen.hideAsync();
-        }
-    }, [isReady]);
+    if (isReady) {
+        SplashScreen.hideAsync();
+    } else {
+        return null;
+    }
 
     return (
         <LocationContext.Provider value={{ currLat, currLon }}>
