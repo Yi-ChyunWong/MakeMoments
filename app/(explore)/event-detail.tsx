@@ -10,9 +10,7 @@ export default function EventDetailPage() {
   const { event: json } = useLocalSearchParams();
   const [event, setEvent] = useState<EventDetails | null>(null);
   const { addEventTo, removeEventFrom } = useEventStorage();
-  const { calendars, createEvent } = useContext(CalendarContext);
-  console.log("calendar[0]id: ", calendars[0]['id']);
-  const calendarId = calendars[0]['id'];
+  const { createEvent } = useContext(CalendarContext);
 
   useEffect(() => {
     if (typeof json === "string") setEvent(JSON.parse(json));
@@ -35,8 +33,7 @@ export default function EventDetailPage() {
   const onAddToCalendar = async (event: EventDetails) => {
     console.log("adding to calendar");
     const location: string = `${event.venue.addressLine}, ${event.venue.city}, ${event.venue.state}`;
-    const newEventId = await createEvent(calendarId, event.eventStartDate, event.eventEndDate, location, event.name, event.eventNote);
-    console.log("new event id:", newEventId);
+    await createEvent(event.eventStartDate, event.eventEndDate, location, event.name, event.eventNote, event.url);
   }
 
   return (

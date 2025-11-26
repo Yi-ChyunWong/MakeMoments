@@ -1,7 +1,7 @@
 import EventCardList from "@/component/EventCardList";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
-import { TimeSlot, useCalendars } from "@/context/CalendarContext";
+import { TimeSlot, useCalendars, debugFreeSlots } from "@/context/CalendarContext";
 import { useFilters } from "@/context/FilterContext";
 import { LocationContext } from "@/context/LocationContext";
 import { usePreferences, type Category } from "@/context/PreferencesContext";
@@ -98,11 +98,15 @@ export default function index() {
           .map(cal => cal.id);
         const slots = await getFreeSlots(filterStartDate, filterEndDate, calendarIds);
         setFreeSlots(slots);
+      } else { // all events
+        const slots = [{ start: filterStartDate, end: filterEndDate }]
+        setFreeSlots(slots);
       }
     }
     updateFreeSlots();
   }, [filterAvailability, selectedCalendars, filterStartDate, filterEndDate]);
 
+  debugFreeSlots(freeSlots, filterStartDate, filterEndDate);
 
   // load events
   useEffect(() => {

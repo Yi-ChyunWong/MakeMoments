@@ -16,7 +16,7 @@ interface CalendarContext {
 
   getEventsFromCalendars: (startDate: Date, endDate: Date, calendarIds: string[]) => Promise<Calendar.Event[]>,
 
-  createEvent: (calendarId: string, eventStartDate: string, eventEndDate: string, location: string, title: string, notes?: string, timeZone?: string, status?: Calendar.EventStatus) => Promise<string>,
+  createEvent: (eventStartDate: string, eventEndDate: string, location: string, title: string, notes?: string, url?: string) => Promise<void>,
 
   getFreeSlots: (startDate: Date, endDate: Date, calendarIds: string[]) => Promise<TimeSlot[]>,
 };
@@ -28,29 +28,28 @@ export interface TimeSlot {
 
 const MIN_SLOT_DURATION_MS = 30 * 60 * 1000; // 30 minutes
 
-// async function getDefaultCalendarSource() {
-//   const defaultCalendar = await Calendar.getDefaultCalendarAsync();
-//   return defaultCalendar.source;
-// }
+export function debugFreeSlots(
+  freeSlots: TimeSlot[],
+  startDate: Date,
+  endDate: Date
+): void {
+  console.log('=== Free Slots Debug ===');
+  console.log(`Range: ${startDate.toISOString()} → ${endDate.toISOString()}`);
+  console.log(`Total free slots: ${freeSlots.length}\n`);
 
-// async function createCalendar() {
-//   const defaultCalendarSource =
-//     Platform.OS === 'ios'
-//       ? await getDefaultCalendarSource()
-//       : { isLocalAccount: true, name: 'Expo Calendar' };
-//   const newCalendarID = await Calendar.createCalendarAsync({
-//     title: 'Expo Calendar',
-//     color: 'blue',
-//     entityType: Calendar.EntityTypes.EVENT,
-//     sourceId: defaultCalendarSource.id,
-//     source: defaultCalendarSource,
-//     name: 'internalCalendarName',
-//     ownerAccount: 'personal',
-//     accessLevel: Calendar.CalendarAccessLevel.OWNER,
-//   });
-//   console.log(`Your new calendar ID is: ${newCalendarID}`);
-//   return newCalendarID;
-// }
+  freeSlots.forEach((slot, index) => {
+    const durationMs = slot.end.getTime() - slot.start.getTime();
+    const durationMins = Math.round(durationMs / 60000);
+    const hours = Math.floor(durationMins / 60);
+    const mins = durationMins % 60;
+
+    console.log(`Slot ${index + 1}:`);
+    console.log(`  Start: ${slot.start.toISOString()}`);
+    console.log(`  End:   ${slot.end.toISOString()}`);
+    console.log(`  Duration: ${hours}h ${mins}m`);
+    console.log('');
+  });
+}
 
 export const CalendarContext = createContext<CalendarContext>({
   status: null,
@@ -58,7 +57,7 @@ export const CalendarContext = createContext<CalendarContext>({
   events: [],
   getCalendars: async () => [],
   getEventsFromCalendars: async () => [],
-  createEvent: async () => "",
+  createEvent: async () => {},
   getFreeSlots: async () => [],
 });
 
@@ -86,8 +85,9 @@ export default function CalendarProvider({ children }: { children: React.ReactNo
     }
   }
 
-  const getEventsFromCalendars = async (startDate: Date, endDate: Date, calendarIds: string[]) => {
+  const getEventsFromCalendars = async (startDate: Date, endDate: Date) => {
     if (status?.granted) {
+      const calendarIds = calendars.map(cal => cal.id);
       const newEvents = await Calendar.getEventsAsync(calendarIds, startDate, endDate);
       setEvents(newEvents);
       return newEvents;
@@ -95,34 +95,32 @@ export default function CalendarProvider({ children }: { children: React.ReactNo
     return [];
   }
 
-  const createEvent = async (calendarId: string, eventStartDate: string, eventEndDate: string, location: string, title: string, notes?: string, timeZone?: string, status?: Calendar.EventStatus) => {
-    const startDate = dayjs.utc(eventStartDate).tz(timeZone).toDate();
-    const endDate = dayjs.utc(eventEndDate).tz(timeZone).toDate();
+  const createEvent = async (eventStartDate: string, eventEndDate: string, location: string, title: string, notes?: string, url?: string) => {
+    const startDate = dayjs.utc(eventStartDate).toDate();
+    const endDate = dayjs.utc(eventEndDate).toDate();
     const eventData: Omit<Partial<Calendar.Event>, 'id' | 'organizer'> = {
-      calendarId,
       startDate,
       endDate,
       location,
       notes,
       title,
-      timeZone,
-      status
+      url,
     }
-    const newEventId = await Calendar.createEventAsync(calendarId, eventData);
-    return newEventId;
+
+    await Calendar.createEventInCalendarAsync(eventData);
+    await getEventsFromCalendars(startDate, endDate);
   }
 
   const getFreeSlots = async (startDate: Date, endDate: Date, calendarIds: string[]) => {
-    const events = await getEventsFromCalendars(startDate, endDate, calendarIds);
-    const freeSlots = calculateFreeSlots(events, startDate, endDate, true);
-    // const freeSlots = calculateFreeSlots(events, startDate, endDate, false); // turn off debug
+    const events = await getEventsFromCalendars(startDate, endDate);
+    const filteredEvents = events.filter(event => calendarIds.includes(event.calendarId));
+    const freeSlots = calculateFreeSlots(filteredEvents, startDate, endDate);
     return freeSlots;
   }
   const calculateFreeSlots = (
     events: Calendar.Event[],
     startDate: Date,
     endDate: Date,
-    debug?: boolean,
   ): TimeSlot[] => {
 
     // Filter out all-day events, convert to TimeSlot, and clamp to range
@@ -166,24 +164,6 @@ export default function CalendarProvider({ children }: { children: React.ReactNo
       freeSlots.push({ start: cursor, end: endDate });
     }
 
-    if (debug === true) {
-      console.log('=== Free Slots Debug ===');
-      console.log(`Range: ${startDate.toISOString()} → ${endDate.toISOString()}`);
-      console.log(`Total free slots: ${freeSlots.length}\n`);
-
-      freeSlots.forEach((slot, index) => {
-        const durationMs = slot.end.getTime() - slot.start.getTime();
-        const durationMins = Math.round(durationMs / 60000);
-        const hours = Math.floor(durationMins / 60);
-        const mins = durationMins % 60;
-
-        console.log(`Slot ${index + 1}:`);
-        console.log(`  Start: ${slot.start.toISOString()}`);
-        console.log(`  End:   ${slot.end.toISOString()}`);
-        console.log(`  Duration: ${hours}h ${mins}m`);
-        console.log('');
-      });
-    }
     return freeSlots;
   }
 
