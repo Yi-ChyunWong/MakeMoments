@@ -2,34 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getCalendars } from "expo-localization";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { useCalendars } from "./CalendarContext";
-
-export interface CategoryMap {
-  All: string;
-  Academics: string;
-  Arts: string;
-  Social: string;
-  Music: string;
-  Sports: string;
-  Global: string;
-  Professional: string;
-  Science: string;
-  Outreach: string;
-  Food: string;
-}
-
-export const ALL_CATEGORIES: Category[] = [
-  "All",
-  "Academics",
-  "Arts",
-  "Food",
-  "Music",
-  "Global",
-  "Outreach",
-  "Professional",
-  "Social",
-  "Science",
-  "Sports",
-];
+import { Category, Availability, EventSource } from "@/utils/event";
 
 export interface InitialLocationData {
   city: string;
@@ -38,10 +11,6 @@ export interface InitialLocationData {
   lat: number;
   lon: number;
 }
-
-export type Category = keyof CategoryMap;
-export type EventSource = "Duke" | "Eventbrite" | "TicketMaster";
-export type Availability = "All events" | "Fit to my calendars";
 
 export interface Preferences {
   loading: boolean;
@@ -84,7 +53,7 @@ const DEFAULT_PREFERENCES = {
     lat: 35.994034,
     lon: -78.898621,
   },
-  eventSource: ["Duke", "Eventbrite", "TicketMaster"] as EventSource[],
+  eventSource: ["Duke", "TicketMaster"] as EventSource[],
   availability: "Fit to my calendars" as Availability,
   timezone: getCalendars()[0].timeZone ?? "America/New_York",
   selectedCalendars: [],

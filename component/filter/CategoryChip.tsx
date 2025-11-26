@@ -1,14 +1,14 @@
+import { ALL_CATEGORIES, Category } from "@/utils/event";
 import { Pressable, StyleSheet, Text } from "react-native";
-import { Category, ALL_CATEGORIES } from "@/context/PreferencesContext";
 
 interface CategoryChipProps {
   categoryName: Category,
-  categories: Category[], 
+  categories: Category[],
   setCategories: (categories: Category[]) => void,
 };
 
 export default function CategoryChip({ categoryName, categories, setCategories }: CategoryChipProps) {
-  
+
   const selected = categories.includes(categoryName);
 
   const toggleCategory = (category: Category) => {

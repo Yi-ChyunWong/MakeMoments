@@ -1,12 +1,12 @@
 import EventCardList from "@/component/EventCardList";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
-import { TimeSlot, useCalendars, debugFreeSlots } from "@/context/CalendarContext";
+import { TimeSlot, debugFreeSlots, useCalendars } from "@/context/CalendarContext";
 import { useFilters } from "@/context/FilterContext";
 import { LocationContext } from "@/context/LocationContext";
-import { usePreferences, type Category } from "@/context/PreferencesContext";
+import { usePreferences } from "@/context/PreferencesContext";
 import { DukeEventsSegment, createDukeEvent } from "@/utils/dukeevents";
-import { EventDetails } from "@/utils/event";
+import { Category, EventDetails } from "@/utils/event";
 import {
   TicketmasterSegment,
   createTicketmasterEvent,
@@ -102,7 +102,7 @@ export default function index() {
       setFreeSlots(slots);
     }
   }
-  
+
   // get free slots
   useEffect(() => {
     updateFreeSlots();

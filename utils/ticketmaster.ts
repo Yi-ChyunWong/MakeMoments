@@ -1,8 +1,7 @@
-import { Category } from "@/context/PreferencesContext";
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
-import { EventDetails, EventLocation, SegmentName } from "./event";
+import { EventDetails, EventLocation, SegmentName, Category } from "./event";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);

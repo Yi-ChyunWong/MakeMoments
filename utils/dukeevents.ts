@@ -1,5 +1,4 @@
-import { Category } from "@/context/PreferencesContext";
-import { EventDetails } from "./event";
+import { Category, EventDetails } from "./event";
 
 export const DukeEventsSegment: Record<Category, string[]> = {
   All: [],

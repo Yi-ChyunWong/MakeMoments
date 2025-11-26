@@ -9,6 +9,7 @@ import {
 import { formatInTimeZone } from "date-fns-tz";
 import { useEffect, useState } from "react";
 import {
+  Alert,
   Image,
   Linking,
   Pressable,
@@ -17,7 +18,6 @@ import {
   Text,
   View,
   ViewStyle,
-  Alert,
 } from "react-native";
 
 function formatEventTime(startDateUTC: string, endDateUTC: string): string {

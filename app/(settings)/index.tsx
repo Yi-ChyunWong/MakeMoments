@@ -11,9 +11,9 @@ import CalendarSelector from "@/component/settings/CalendarSelector";
 import ProfileCard from "@/component/settings/ProfileCard";
 import { useCalendars } from "@/context/CalendarContext";
 import { InitialLocationData } from "@/context/PreferencesContext";
+import { ALL_CATEGORIES } from "@/utils/event";
 import { LocationContext } from "../../context/LocationContext";
-import { ALL_CATEGORIES, usePreferences } from "../../context/PreferencesContext";
-
+import { usePreferences } from "../../context/PreferencesContext";
 
 export default function SettingIndexPage() {
 
