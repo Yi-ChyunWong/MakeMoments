@@ -4,6 +4,7 @@ import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from "reac
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useProfile } from "@/context/ProfileContext";
+import { useRouter } from "expo-router";
 
 export default function ProfileScreen() {
   const { name, about, imageUri, setName, setAbout, setImageUri, clearProfile } = useProfile();
@@ -11,6 +12,8 @@ export default function ProfileScreen() {
   const [localName, setLocalName] = useState(name);
   const [localAbout, setLocalAbout] = useState(about ?? "");
   const [localImage, setLocalImage] = useState<string | null>(imageUri ?? null);
+
+  const router = useRouter();
 
   useEffect(() => {
     setLocalName(name);
@@ -64,6 +67,7 @@ export default function ProfileScreen() {
     setAbout(localAbout || null);
     setImageUri(localImage ?? null);
     Alert.alert("Saved", "Your profile was updated.");
+    router.replace("/(settings)");
   }
 
   function onClear() {
@@ -96,7 +100,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-    
+
         <View style={styles.field}>
           <Text style={styles.label}>Name</Text>
           <TextInput value={localName} onChangeText={setLocalName} style={styles.input} />

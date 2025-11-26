@@ -9,6 +9,7 @@ import {
 import { formatInTimeZone } from "date-fns-tz";
 import { useEffect, useState } from "react";
 import {
+  Alert,
   Image,
   Linking,
   Pressable,
@@ -70,6 +71,10 @@ export default function EventDetailCard({
   }, [saved]);
 
   async function handleShare() {
+    if (!url) {
+      Alert.alert("This event does not have a URL.");
+      return;
+    }
     try {
       await Share.share({ message, url });
     } catch (err) {
@@ -121,7 +126,7 @@ export default function EventDetailCard({
 
       {/* CTA row */}
       <View style={styles.ctaRow}>
-        <Pressable style={styles.ctaButton} onPress={() => onRegister?.(url)}>
+        <Pressable style={[styles.ctaButton, !url && styles.ctaButton_disabled]} onPress={() => onRegister?.(url)}>
           <FontAwesome5 name="ticket-alt" size={18} color="#111" />
           <Text style={styles.ctaText}>Register</Text>
         </Pressable>
@@ -149,7 +154,7 @@ export default function EventDetailCard({
           <Text style={styles.ctaText}>{saved ? "Saved" : "Save"}</Text>
         </Pressable>
 
-        <Pressable style={styles.ctaButton} onPress={handleShare}>
+        <Pressable style={[styles.ctaButton, !url && styles.ctaButton_disabled]} onPress={handleShare}>
           <Ionicons name="share-outline" size={20} color="#111" />
           <Text style={styles.ctaText}>Share</Text>
         </Pressable>
@@ -252,6 +257,10 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     gap: 6,
     minHeight: 80,
+  },
+
+  ctaButton_disabled: {
+    opacity: 0.6,
   },
 
   ctaText: {

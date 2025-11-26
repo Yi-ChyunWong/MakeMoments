@@ -3,17 +3,17 @@ import { StyleSheet } from 'react-native'
 
 export default function _layout() {
   return (
-    <Stack screenOptions = {{ headerShown: false }} >
+    <Stack screenOptions={{ headerShown: false }} >
       <Stack.Screen
         name="index"
         options={{ title: "Settings", headerShown: false }}
       />
       <Stack.Screen
         name="profile"
-        options={{ 
+        options={{
           headerBackTitle: "",
           headerShown: true,
-         }}
+        }}
       />
     </Stack>
   )

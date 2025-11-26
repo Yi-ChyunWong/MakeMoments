@@ -4,7 +4,8 @@ import FilterDistanceSlider from '@/component/filter/FilterDistanceSlider';
 import SegmentedControlTab from '@/component/filter/SegmentedControlTab';
 import SourceButton from '@/component/filter/SourceButton';
 import { useFilters } from '@/context/FilterContext';
-import { ALL_CATEGORIES, Category, usePreferences, type Availability, type EventSource } from '@/context/PreferencesContext';
+import { usePreferences } from '@/context/PreferencesContext';
+import { ALL_CATEGORIES, Availability, Category, EventSource } from '@/utils/event';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import dayjs from 'dayjs';
@@ -34,7 +35,7 @@ export default function ExploreFilterPage() {
     filterAvailability,
     setFilterAvailability,
   } = useFilters();
-  const {categories: preferenceCategories, distance: preferenceDistance,} = usePreferences();
+  const { categories: preferenceCategories, distance: preferenceDistance, } = usePreferences();
   const [tempStartDate, setTempStartDate] = useState<Date>(filterStartDate);
   const [tempEndDate, setTempEndDate] = useState<Date>(filterEndDate);
   const [tempDistance, setTempDistance] = useState<number>(filterDistance);
@@ -126,7 +127,6 @@ export default function ExploreFilterPage() {
           {/* List of event source */}
           <View style={styles.sourceContainer}>
             <SourceButton name="Duke" eventSource={tempEventSource} setEventSource={setTempEventSource} />
-            <SourceButton name="Eventbrite" eventSource={tempEventSource} setEventSource={setTempEventSource} />
             <SourceButton name="TicketMaster" eventSource={tempEventSource} setEventSource={setTempEventSource} />
           </View>
 
@@ -151,7 +151,7 @@ export default function ExploreFilterPage() {
               />
             ))}
           </View>
-          
+
           {/* calendar options */}
           <View style={styles.titleRow}>
             <MaterialIcons name="event-available" size={20} color="black" />
@@ -161,8 +161,8 @@ export default function ExploreFilterPage() {
             options={["All events", "Fit to my calendars"]}
             selectedOption={tempFilterAvailability}
             onTabPress={setTempFilterAvailability}
-            viewStyle={{marginTop: 10,}}
-            textStyle={{fontWeight: 500}}
+            viewStyle={{ marginTop: 10, }}
+            textStyle={{ fontWeight: 500 }}
           />
 
           {/* Reset Button (reset filters to preferences) */}
@@ -177,7 +177,7 @@ export default function ExploreFilterPage() {
               </View>
             )
           }
-          
+
         </ScrollView>
 
         <View style={[styles.buttonRow]}>
