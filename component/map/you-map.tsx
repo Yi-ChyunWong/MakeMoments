@@ -16,18 +16,18 @@ export default function  YouMap( { storedEvents, onMarkerPress, children }: YouM
   const safeLat = currLat ?? 35.994034;   
   const safeLon = currLon ?? -78.898621;
 
-  // const eventLocations = storedEvents?.map(event => ({
-  //   eventid: event.id,
-  //   latitude: event.latitude,
-  //   longitude: event.longitude,
-  // })) ?? [];
+  const eventLocations = storedEvents?.map(event => ({
+    eventid: event.id,
+    latitude: event.venue.latitude,
+    longitude: event.venue.longitude,
+  })) ?? [];
 
   // Use placeholder data until storage is functional
-  const eventLocations = [
-    { eventid: 'event1', latitude: safeLat + 0.002, longitude: safeLon + 0.002 },
-    { eventid: 'event2', latitude: safeLat - 0.002, longitude: safeLon - 0.002 },
-  { eventid: 'event3', latitude: safeLat + 0.003, longitude: safeLon - 0.003 },
-  ];
+  // const eventLocations = [
+  //   { eventid: 'event1', latitude: safeLat + 0.002, longitude: safeLon + 0.002 },
+  //   { eventid: 'event2', latitude: safeLat - 0.002, longitude: safeLon - 0.002 },
+  // { eventid: 'event3', latitude: safeLat + 0.003, longitude: safeLon - 0.003 },
+  // ];
 
   return (
     <View style={styles.container}>
