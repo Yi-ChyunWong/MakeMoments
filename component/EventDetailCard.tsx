@@ -63,16 +63,14 @@ export default function EventDetailCard({
   const [saved, setSaved] = useState(SavedEvents.some((e) => e.id === id));
   const address = `${addressLine}, ${city}, ${state}`;
   const datetimeText = formatEventTime(eventStartDate, eventEndDate);
-
+  const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${url ?? ""
+    }`;
   useEffect(() => {
     onSave?.(event, saved);
   }, [saved]);
 
   async function handleShare() {
     try {
-      const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${
-        url ?? ""
-      }`;
       await Share.share({ message, url });
     } catch (err) {
       console.warn("Share failed", err);

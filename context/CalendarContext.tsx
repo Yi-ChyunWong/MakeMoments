@@ -11,7 +11,7 @@ dayjs.extend(timezone);
 interface CalendarContext {
   status: Calendar.PermissionResponse | null,
   calendars: Calendar.Calendar[],
-  events: Calendar.Event[],
+  
   getCalendars: (permission: Calendar.PermissionResponse | null) => Promise<Calendar.Calendar[]>,
 
   getEventsFromCalendars: (startDate: Date, endDate: Date, calendarIds: string[]) => Promise<Calendar.Event[]>,
@@ -54,7 +54,6 @@ export function debugFreeSlots(
 export const CalendarContext = createContext<CalendarContext>({
   status: null,
   calendars: [],
-  events: [],
   getCalendars: async () => [],
   getEventsFromCalendars: async () => [],
   createEvent: async () => {},
@@ -64,7 +63,6 @@ export const CalendarContext = createContext<CalendarContext>({
 export default function CalendarProvider({ children }: { children: React.ReactNode }) {
   const [status, requestPermission] = Calendar.useCalendarPermissions();
   const [calendars, setCalendars] = useState<Calendar.Calendar[]>([]);
-  const [events, setEvents] = useState<Calendar.Event[]>([]);
 
   useEffect(() => {
     requestPermission()
@@ -89,7 +87,6 @@ export default function CalendarProvider({ children }: { children: React.ReactNo
     if (status?.granted) {
       const calendarIds = calendars.map(cal => cal.id);
       const newEvents = await Calendar.getEventsAsync(calendarIds, startDate, endDate);
-      setEvents(newEvents);
       return newEvents;
     }
     return [];
@@ -106,9 +103,7 @@ export default function CalendarProvider({ children }: { children: React.ReactNo
       title,
       url,
     }
-
     await Calendar.createEventInCalendarAsync(eventData);
-    await getEventsFromCalendars(startDate, endDate);
   }
 
   const getFreeSlots = async (startDate: Date, endDate: Date, calendarIds: string[]) => {
@@ -117,6 +112,7 @@ export default function CalendarProvider({ children }: { children: React.ReactNo
     const freeSlots = calculateFreeSlots(filteredEvents, startDate, endDate);
     return freeSlots;
   }
+
   const calculateFreeSlots = (
     events: Calendar.Event[],
     startDate: Date,
@@ -169,7 +165,7 @@ export default function CalendarProvider({ children }: { children: React.ReactNo
 
   return (
     <CalendarContext value={{
-      status, calendars, events, getCalendars, getEventsFromCalendars, createEvent,
+      status, calendars, getCalendars, getEventsFromCalendars, createEvent,
       getFreeSlots,
     }}>
       {children}
