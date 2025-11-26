@@ -29,7 +29,7 @@ export default function SettingIndexPage() {
     selectedCalendars,
     setSelectedCalendars,
   } = usePreferences();
-  const { calendars} = useCalendars();
+  const { calendars } = useCalendars();
 
   const [query, setQuery] = useState<string>("");
   const [suggestions, setSuggestions] = useState<InitialLocationData[]>([]);

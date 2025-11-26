@@ -21,7 +21,7 @@ export default function CalendarSelector({ calendars, selectedCalendars, setSele
                 <Ionicons name="checkmark-circle" size={26} color={item.color} />
               )
               : (
-                <Ionicons name="checkmark-circle-outline" size={26} color={item.color} />
+                <Ionicons name="radio-button-off-outline" size={26} color={item.color} />
               )
           }
 
@@ -32,7 +32,7 @@ export default function CalendarSelector({ calendars, selectedCalendars, setSele
   }
 
   const separatorElement = () => (
-    <View style={{ width: '100%', borderWidth: 0.3, borderColor: 'grey' }}>
+    <View style={{ borderBottomWidth: 0.3, borderColor: 'grey' }}>
     </View>
   )
 
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     columnGap: 20,
     height: 46,
     alignItems: 'center',
-    paddingLeft: 30,
+    paddingLeft: 26,
   },
   text: {
     fontSize: 18,
