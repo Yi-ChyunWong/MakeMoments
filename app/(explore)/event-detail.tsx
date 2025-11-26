@@ -4,7 +4,8 @@ import { useEventStorage } from "@/context/EventStorageContext";
 import { EventDetails } from "@/utils/event";
 import { useLocalSearchParams } from "expo-router";
 import { useContext, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View, Linking } from "react-native";
+import * as WebBrowser from 'expo-web-browser';
 
 export default function EventDetailPage() {
   const { event: json } = useLocalSearchParams();
@@ -36,6 +37,28 @@ export default function EventDetailPage() {
     await createEvent(event.eventStartDate, event.eventEndDate, location, event.name, event.eventNote, event.url);
   }
 
+  const onRegister = async (url: string | undefined | null) => {
+      if (!url) {
+        return;
+      }
+      try {
+        // For iOS, this will show a browser picker (Safari, Chrome, etc.)
+        // For Android, this will use the default browser or show app chooser
+        await WebBrowser.openBrowserAsync(url, {
+          // Optional: show title
+          showTitle: true,
+        });
+      } catch (error) {
+        console.log('Error opening browser:', error);
+        // Fallback to Linking if WebBrowser fails
+        try {
+          await Linking.openURL(url);
+        } catch (fallbackError) {
+          console.log('Error', 'Could not open the URL in a browser');
+        }
+      }
+    };
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -46,7 +69,7 @@ export default function EventDetailPage() {
           event={event}
           onSave={onSavePress}
           onAddToCalendar={onAddToCalendar}
-          onRegister={(url) => console.log("Register link:", url)}
+          onRegister={onRegister}
         />
       </ScrollView>
     </View>

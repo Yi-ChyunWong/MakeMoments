@@ -86,26 +86,28 @@ export default function index() {
     filterAvailability
   } = useFilters();
   const { useCurrentLocation, selectedCalendars } = usePreferences();
-  const { calendars, getFreeSlots, events } = useCalendars();
+  const { calendars, getFreeSlots } = useCalendars();
   const { currLat, currLon } = useContext(LocationContext);
   const numEvents = 30;
 
-  useEffect(() => {
-    const updateFreeSlots = async () => {
-      if (filterAvailability === "Fit to my calendars") {
-        const calendarIds = calendars
-          .filter(cal => selectedCalendars.includes(cal.title))
-          .map(cal => cal.id);
-        const slots = await getFreeSlots(filterStartDate, filterEndDate, calendarIds);
-        setFreeSlots(slots);
-      } else { // all events
-        const slots = [{ start: filterStartDate, end: filterEndDate }]
-        setFreeSlots(slots);
-      }
+  const updateFreeSlots = async () => {
+    if (filterAvailability === "Fit to my calendars") {
+      const calendarIds = calendars
+        .filter(cal => selectedCalendars.includes(cal.title))
+        .map(cal => cal.id);
+      const slots = await getFreeSlots(filterStartDate, filterEndDate, calendarIds);
+      setFreeSlots(slots);
+    } else { // all events
+      const slots = [{ start: filterStartDate, end: filterEndDate }];
+      setFreeSlots(slots);
     }
+  }
+  
+  // get free slots
+  useEffect(() => {
     updateFreeSlots();
   }, [filterAvailability, selectedCalendars, filterStartDate, filterEndDate]);
-
+  // print out free slots
   debugFreeSlots(freeSlots, filterStartDate, filterEndDate);
 
   // load events
