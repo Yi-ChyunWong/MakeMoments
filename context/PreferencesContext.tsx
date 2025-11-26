@@ -44,6 +44,8 @@ export type EventSource = "Duke" | "Eventbrite" | "TicketMaster";
 export type Availability = "All events" | "Fit to my calendars";
 
 export interface Preferences {
+  loading: boolean;
+
   distance: number;
   setDistance: (d: number) => void;
 
@@ -118,7 +120,7 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
           setEventSource(data.eventSource ?? DEFAULT_PREFERENCES.eventSource);
           setAvailability(data.availability ?? DEFAULT_PREFERENCES.availability);
           setTimezone(data.timezone ?? DEFAULT_PREFERENCES.timezone);
-          
+
           const savedSelectedCalendars = (calendars.length === 0) ? (data.selectedCalendars ?? DEFAULT_PREFERENCES.selectedCalendars) : calendars
             .filter(cal => data.selectedCalendars.includes(cal.title))
             .map(cal => cal.title);
@@ -158,6 +160,7 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const value: Preferences = {
+    loading,
     distance, setDistance,
     categories, setCategories,
     useCurrentLocation, setUseCurrentLocation,

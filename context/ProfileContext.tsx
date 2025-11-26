@@ -4,7 +4,7 @@ import { createContext, ReactNode, useContext, useEffect, useState } from "react
 const STORAGE_KEY = "makeMoments:profile";
 
 const DEFAULT_PROFILE = {
-  name: "Unnamed",
+  name: "User",
   about: null,
   imageUri: null,
 };
@@ -13,6 +13,7 @@ export interface Profile {
   name: string;
   about?: string | null;
   imageUri?: string | null;
+  loading: boolean;
   setName: (name: string) => void;
   setAbout: (about?: string | null) => void;
   setImageUri: (uri?: string | null) => void;
@@ -70,10 +71,10 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
     setNameState(DEFAULT_PROFILE.name);
     setAboutState(DEFAULT_PROFILE.about);
     setImageUriState(DEFAULT_PROFILE.imageUri);
-    AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
+    AsyncStorage.removeItem(STORAGE_KEY).catch(() => { });
   }
 
-  const value: Profile = { name, about, imageUri, setName, setAbout, setImageUri, clearProfile };
+  const value: Profile = { name, about, imageUri, setName, setAbout, setImageUri, clearProfile, loading };
 
   if (loading) return null; // optional splash
 

@@ -3,9 +3,9 @@ import { CalendarContext } from "@/context/CalendarContext";
 import { useEventStorage } from "@/context/EventStorageContext";
 import { EventDetails } from "@/utils/event";
 import { useLocalSearchParams } from "expo-router";
-import { useContext, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View, Linking } from "react-native";
 import * as WebBrowser from 'expo-web-browser';
+import { useContext, useEffect, useState } from "react";
+import { Alert, Linking, ScrollView, StyleSheet, View } from "react-native";
 
 export default function EventDetailPage() {
   const { event: json } = useLocalSearchParams();
@@ -38,26 +38,24 @@ export default function EventDetailPage() {
   }
 
   const onRegister = async (url: string | undefined | null) => {
-      if (!url) {
-        return;
-      }
+    if (!url) {
+      Alert.alert("This event does not have a URL.");
+      return;
+    }
+    try {
+      await WebBrowser.openBrowserAsync(url, {
+        showTitle: true,
+      });
+    } catch (error) {
+      console.log('Error opening browser:', error);
+      // Fallback to Linking if WebBrowser fails
       try {
-        // For iOS, this will show a browser picker (Safari, Chrome, etc.)
-        // For Android, this will use the default browser or show app chooser
-        await WebBrowser.openBrowserAsync(url, {
-          // Optional: show title
-          showTitle: true,
-        });
-      } catch (error) {
-        console.log('Error opening browser:', error);
-        // Fallback to Linking if WebBrowser fails
-        try {
-          await Linking.openURL(url);
-        } catch (fallbackError) {
-          console.log('Error', 'Could not open the URL in a browser');
-        }
+        await Linking.openURL(url);
+      } catch (fallbackError) {
+        console.log('Error', 'Could not open the URL in a browser');
       }
-    };
+    }
+  };
 
   return (
     <View style={styles.container}>
