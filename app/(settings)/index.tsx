@@ -227,7 +227,7 @@ export default function SettingIndexPage() {
 
           <View style={styles.calendarSection}>
             <View style={styles.chipsHeader}>
-              <Text style={styles.chipsTitle}>Fit to your calendars</Text>
+              <Text style={styles.chipsTitle}>Fit to your calendar schedules</Text>
 
               <Pressable onPress={onSelectCalendars} style={styles.clearButton}>
                 <Text style={styles.clearButtonText}>
