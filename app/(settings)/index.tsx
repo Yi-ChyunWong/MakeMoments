@@ -92,15 +92,13 @@ export default function SettingIndexPage() {
 
   return (
     <SafeAreaView style={styles.safe}>
-
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
-      // style={{ zIndex: 0 }} 
       >
 
         <View style={styles.section}>
-          <Text style={styles.title}>Profile</Text>
+          {/* <Text style={styles.title}>Profile</Text> */}
           <ProfileCard onPress={() => router.push("/(settings)/profile")} />
         </View>
 
@@ -110,11 +108,11 @@ export default function SettingIndexPage() {
         </View>
 
         <View style={[styles.locationSection, styles.section]}>
-          <Text style={styles.locationTitle}>Location</Text>
+          {/* <Text style={styles.subtitle}>Location</Text> */}
 
           <View style={styles.locationRow}>
             <View style={styles.locationLeft}>
-              <Text style={styles.locationLabel}>Current location</Text>
+              <Text style={styles.subtitle}>Location</Text>
               <Text style={styles.locationHint}>
                 {useCurrentLocation ? "Using GPS" : "Not using GPS"}
               </Text>
@@ -136,7 +134,7 @@ export default function SettingIndexPage() {
             </Text>
           ) : (
             <View style={styles.differentRow}>
-              <Text style={styles.differentLabel}>Different location</Text>
+              {/* <Text style={styles.differentLabel}>Different location</Text> */}
               <View style={styles.autocompleteWrapper}>
                 <View style={styles.differentInputRow}>
                   <TextInput
@@ -203,13 +201,10 @@ export default function SettingIndexPage() {
             </View>
           )}
         </View>
-        <View style={styles.section}>
-          <Text style={styles.label}>Current location</Text>
-        </View>
 
         <View style={[styles.chipsSection, styles.section]}>
           <View style={styles.chipsHeader}>
-            <Text style={styles.chipsTitle}>Event Preferences</Text>
+            <Text style={styles.subtitle}>Event Preferences</Text>
 
             <Pressable onPress={() => setCategories([])} style={styles.clearButton}>
               <Text style={styles.clearButtonText}>Clear All</Text>
@@ -228,11 +223,11 @@ export default function SettingIndexPage() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.title}>Calendars</Text>
+          <Text style={styles.subtitle}>Calendars</Text>
 
           <View style={styles.calendarSection}>
             <View style={styles.chipsHeader}>
-              <Text style={styles.chipsTitle}>Calendars</Text>
+              <Text style={styles.chipsTitle}>Fit to your calendars</Text>
 
               <Pressable onPress={onSelectCalendars} style={styles.clearButton}>
                 <Text style={styles.clearButtonText}>
@@ -265,8 +260,6 @@ const styles = StyleSheet.create({
 
   container: {
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 12,
   },
 
   section: {
@@ -282,10 +275,8 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    fontSize: 16,
-    fontWeight: "400",
-    marginTop: 4,
-    color: "#444",
+    fontSize: 18,
+    fontWeight: "600",
   },
 
   paragraph: {
@@ -313,12 +304,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    marginBottom: 2,
   },
 
   chipsTitle: {
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: "400",
+    color: "#555"
   },
 
   chipsRow: {
@@ -350,7 +342,7 @@ const styles = StyleSheet.create({
   },
 
   calendarSection: {
-    marginTop: 12,
+    marginTop: 4,
   },
 
   locationSection: {
@@ -374,14 +366,9 @@ const styles = StyleSheet.create({
     flexDirection: "column",
   },
 
-  locationLabel: {
-    fontSize: 14,
-    fontWeight: "600",
-  },
-
   locationHint: {
-    fontSize: 12,
-    color: "#777",
+    fontSize: 14,
+    color: "#555",
     marginTop: 2,
   },
 
@@ -393,6 +380,7 @@ const styles = StyleSheet.create({
 
   differentRow: {
     marginTop: 6,
+    marginBottom: 10,
   },
 
   differentLabel: {
