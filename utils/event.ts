@@ -5,6 +5,41 @@ import utc from "dayjs/plugin/utc";
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
+<<<<<<< HEAD
+=======
+export interface CategoryMap {
+  All: string;
+  Academics: string;
+  Arts: string;
+  Social: string;
+  Music: string;
+  Sports: string;
+  Global: string;
+  Professional: string;
+  Science: string;
+  Outreach: string;
+  Food: string;
+}
+
+export const ALL_CATEGORIES: Category[] = [
+  "All",
+  "Academics",
+  "Arts",
+  "Food",
+  "Music",
+  "Global",
+  "Outreach",
+  "Professional",
+  "Social",
+  "Science",
+  "Sports",
+];
+
+export type Category = keyof CategoryMap;
+export type EventSource = "Duke" | "TicketMaster";
+export type Availability = "All events" | "Fit to my calendars";
+
+>>>>>>> 714e449f2916a5505ee2e2570b30bef5b2223344
 export type SegmentName =
   | "Sports"
   | "Music"

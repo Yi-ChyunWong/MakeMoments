@@ -30,9 +30,17 @@ export default function ProfileSlider() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: 16, paddingVertical: 12 },
-  header: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
-  label: { fontSize: 14, fontWeight: "600" },
-  valueLabel: { fontSize: 12, color: "#666" },
+  wrap: {
+    paddingVertical: 4,
+    width: '100%',
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8
+  },
+  label: { fontSize: 18, fontWeight: "600" },
+  valueLabel: { fontSize: 16, color: "#666" },
   slider: { height: 40 },
 });
