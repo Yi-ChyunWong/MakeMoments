@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     borderRadius: 16,
-    backgroundColor: '#f2f2f6',
+    backgroundColor: '#f7f8f8f1',
   },
   rowLayout: {
     flexDirection: 'row',
