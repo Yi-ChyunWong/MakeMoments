@@ -6,21 +6,21 @@ import MapComp from './MapComp';
 
 interface YouMapProps {
   storedEvents?: EventDetails[];
-  onMarkerPress?: (eventid: string) => void;
+  onMarkerPress?: (event: EventDetails) => void;
   children?: React.ReactNode;
 }
 
-export default function  YouMap( { storedEvents, onMarkerPress, children }: YouMapProps ) {
+export default function YouMap( { storedEvents, onMarkerPress, children }: YouMapProps ) {
   const { currLat, currLon } = useContext(LocationContext);
 
   const safeLat = currLat ?? 35.994034;   
   const safeLon = currLon ?? -78.898621;
 
-  const eventLocations = storedEvents?.map(event => ({
-    eventid: event.id,
-    latitude: event.venue.latitude,
-    longitude: event.venue.longitude,
-  })) ?? [];
+  // const eventLocations = storedEvents?.map(event => ({
+  //   eventid: event.id,
+  //   latitude: event.venue.latitude,
+  //   longitude: event.venue.longitude,
+  // })) ?? [];
 
   // Use placeholder data until storage is functional
   // const eventLocations = [
@@ -31,7 +31,7 @@ export default function  YouMap( { storedEvents, onMarkerPress, children }: YouM
 
   return (
     <View style={styles.container}>
-      <MapComp latitude={safeLat} longitude={safeLon} onMarkerPress={onMarkerPress} eventLocations={eventLocations} children={children}>
+      <MapComp latitude={safeLat} longitude={safeLon} onMarkerPress={onMarkerPress} events={storedEvents} children={children}>
       </MapComp>
     </View>
   )

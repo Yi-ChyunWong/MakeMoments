@@ -1,4 +1,5 @@
 import EventCardList from "@/component/EventCardList";
+import EventCardListPressable from "@/component/EventCardListPressable";
 import LogoRow from "@/component/LogoRow";
 import MapBottomSheet, {
   MapBottomSheetRef,
@@ -6,8 +7,9 @@ import MapBottomSheet, {
 import YouMap from "@/component/map/you-map";
 import YouTop from "@/component/you/YouTop";
 import { useEventStorage } from "@/context/EventStorageContext";
+import { EventDetails } from "@/utils/event";
 import { Ionicons } from "@expo/vector-icons";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -15,15 +17,45 @@ export default function Index() {
   const [isMapView, setIsMapView] = useState(false);
   const [youStatus, setYouStatus] = useState(2);
   const [input, setInput] = useState<string>("");
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+
+  const [selectedEvent, setSelectedEvent] = useState<EventDetails | null>(null);
   const [bottomSheetIndex, setBottomSheetIndex] = useState(0);
   const bottomSheetRef = useRef<MapBottomSheetRef>(null);
-  const { SavedEvents, RegisteredEvents, PastEvents, isLoading } =
-    useEventStorage();
 
-  const handleMarkerPress = (eventid: string) => {
-    console.log("Marker pressed with eventid:", eventid);
-    setSelectedEventId(eventid);
+  const { SavedEvents, RegisteredEvents, PastEvents, isLoading } = useEventStorage();
+  const [displayedEvents, setDisplayedEvents] = useState<EventDetails[]>(SavedEvents);
+
+  const [bottomSheetTitle, setBottomSheetTitle] = useState<string>("Your Saved Events");
+  const [isEmpty, setIsEmpty] = useState<boolean>(displayedEvents.length === 0);
+
+  useEffect(() => {
+    setIsEmpty(displayedEvents.length === 0);
+  }, [displayedEvents]);
+
+  useEffect (() => {
+    if (youStatus === 1) {
+      setBottomSheetTitle("Your Upcoming Events");
+    } else if (youStatus === 2) {
+      setBottomSheetTitle("Your Saved Events");
+    } else if (youStatus === 3) {
+      setBottomSheetTitle("Your Past Events");
+    }
+    bottomSheetRef.current?.snapToIndex(0);
+  }, [youStatus]);
+
+  useEffect(() => {
+    if (youStatus === 1) {
+      setDisplayedEvents(RegisteredEvents);
+    } else if (youStatus === 2) {
+      setDisplayedEvents(SavedEvents);
+    } else if (youStatus === 3) {
+      setDisplayedEvents(PastEvents);
+    }
+  }, [youStatus, RegisteredEvents, SavedEvents, PastEvents]);
+
+  const handleMarkerPress = (event: EventDetails) => {
+    console.log("Marker pressed with eventid:", event.id);
+    setSelectedEvent(event);
     bottomSheetRef.current?.snapToPosition(300);
   };
 
@@ -33,7 +65,7 @@ export default function Index() {
   };
 
   const handleCloseDetails = () => {
-    setSelectedEventId(null);
+    setSelectedEvent(null);
     bottomSheetRef.current?.snapToIndex(0);
   };
 
@@ -48,8 +80,9 @@ export default function Index() {
   return (
     <>
       {isMapView && (
-        <>
-          <YouMap onMarkerPress={handleMarkerPress}>
+        <> 
+        {/*under isMapView*/}
+          <YouMap storedEvents={displayedEvents} onMarkerPress={handleMarkerPress}>
             <LogoRow
               isMapView={isMapView}
               setIsMapView={setIsMapView}
@@ -58,17 +91,32 @@ export default function Index() {
             />
             <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
           </YouMap>
-          <MapBottomSheet onSnapChange={handleSnapChange} ref={bottomSheetRef}>
-            {selectedEventId === null && (
+          <MapBottomSheet onSnapChange={handleSnapChange} ref={bottomSheetRef} isEmpty={isEmpty}>
+            {selectedEvent === null && (
               <>
-                <Text style={{ marginBottom: 10 }}>Pull up for events!</Text>
-                <ScrollView
-                  scrollEnabled={bottomSheetIndex === 2}
-                  style={{ gap: 20, maxHeight: 450 }}
-                ></ScrollView>
+                {console.log("Number of displayed events:", displayedEvents.length)}
+                <Text style={styles.bottomSheetTitle}>{bottomSheetTitle}</Text>
+                {displayedEvents.length === 0 && (
+                  <Text style={{fontSize: 16, marginBottom: 20}}>You currently have no events in {bottomSheetTitle.toLowerCase()}.</Text>
+                )}
+                {displayedEvents.length > 0 && (
+                  <ScrollView
+                    scrollEnabled={bottomSheetIndex === 2}
+                    style={{ gap: 20, maxHeight: 450 }}
+                  >
+                    <EventCardListPressable
+                      events={displayedEvents}
+                      isLoading={isLoading}
+                      onPress={(event) => {
+                        console.log("Event card pressed with eventid:", event.id);
+                        setSelectedEvent(event);
+                      }}
+                    />
+                  </ScrollView>
+                )}
               </>
             )}
-            {selectedEventId !== null && (
+            {selectedEvent !== null && (
               <>
                 <View
                   style={{
@@ -78,7 +126,7 @@ export default function Index() {
                     marginBottom: 10,
                   }}
                 >
-                  <Text>Details for event ID: {selectedEventId}</Text>
+                  <Text>Details for event ID: {selectedEvent?.id}</Text>
                   <Pressable onPress={handleCloseDetails}>
                     <Ionicons name="close-circle" size={24} color="black" />
                   </Pressable>
@@ -90,8 +138,9 @@ export default function Index() {
               </>
             )}
           </MapBottomSheet>
-        </>
-      )}
+          {/* under isMapView */}
+        </> 
+      )} 
       {!isMapView && (
         <SafeAreaView style={styles.container}>
           <LogoRow
@@ -147,6 +196,11 @@ const styles = StyleSheet.create({
   scroll: {
     height: "100%",
     rowGap: 10,
+    marginBottom: 10,
+  },
+  bottomSheetTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
     marginBottom: 10,
   },
 });
