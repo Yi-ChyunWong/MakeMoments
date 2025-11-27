@@ -1,7 +1,6 @@
 import dukeIcon from "@/assets/filter_icons/duke_icon.png";
-import eventBriteIcon from "@/assets/filter_icons/eventbrite-icon.png";
 import ticketMasterIcon from "@/assets/filter_icons/ticketmaster-icon.png";
-import { type EventSource } from "@/context/FilterContext";
+import { EventSource } from "@/utils/event";
 import {
   Image,
   ImageSourcePropType,
@@ -19,7 +18,6 @@ interface SourceButtonProps {
 
 const sourceMap: Record<EventSource, ImageSourcePropType> = {
   Duke: dukeIcon,
-  Eventbrite: eventBriteIcon,
   TicketMaster: ticketMasterIcon,
 };
 

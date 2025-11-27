@@ -1,11 +1,12 @@
 import EventCardList from "@/component/EventCardList";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
+import { TimeSlot, debugFreeSlots, useCalendars } from "@/context/CalendarContext";
 import { useFilters } from "@/context/FilterContext";
 import { LocationContext } from "@/context/LocationContext";
-import { usePreferences, type Category } from "@/context/PreferencesContext";
+import { usePreferences } from "@/context/PreferencesContext";
 import { DukeEventsSegment, createDukeEvent } from "@/utils/dukeevents";
-import { EventDetails } from "@/utils/event";
+import { Category, EventDetails } from "@/utils/event";
 import {
   TicketmasterSegment,
   createTicketmasterEvent,
@@ -22,7 +23,7 @@ const ticketmasterKey = process.env.EXPO_PUBLIC_TICKETMASTER_API_KEY;
 const ticketmasterURL = process.env.EXPO_PUBLIC_TICKETMASTER_ROOT_URL;
 
 async function request(url: string): Promise<Promise<any>> {
-  console.log(url);
+  // console.log(url);
   const response = await fetch(url);
   const json = await response.json();
   if (json.error) {
@@ -72,6 +73,7 @@ export default function index() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadedEvents, setLoadedEvents] = useState<EventDetails[]>([]);
   const [input, setInput] = useState<string>("");
+  const [freeSlots, setFreeSlots] = useState<TimeSlot[]>([]);
   const {
     filterStartDate,
     filterEndDate,
@@ -81,10 +83,32 @@ export default function index() {
     filterCategories,
     setFilterCategories,
     filterEventSource,
+    filterAvailability
   } = useFilters();
-  const { useCurrentLocation } = usePreferences();
+  const { useCurrentLocation, selectedCalendars } = usePreferences();
+  const { calendars, getFreeSlots } = useCalendars();
   const { currLat, currLon } = useContext(LocationContext);
   const numEvents = 30;
+
+  const updateFreeSlots = async () => {
+    if (filterAvailability === "Fit to my calendars") {
+      const calendarIds = calendars
+        .filter(cal => selectedCalendars.includes(cal.title))
+        .map(cal => cal.id);
+      const slots = await getFreeSlots(filterStartDate, filterEndDate, calendarIds);
+      setFreeSlots(slots);
+    } else { // all events
+      const slots = [{ start: filterStartDate, end: filterEndDate }];
+      setFreeSlots(slots);
+    }
+  }
+
+  // get free slots
+  useEffect(() => {
+    updateFreeSlots();
+  }, [filterAvailability, selectedCalendars, filterStartDate, filterEndDate]);
+  // print out free slots
+  debugFreeSlots(freeSlots, filterStartDate, filterEndDate);
 
   // load events
   useEffect(() => {
@@ -106,7 +130,7 @@ export default function index() {
           usedLon ?? -78.644257,
           9
         );
-        console.log(filterStartDate, filterEndDate);
+        // console.log(filterStartDate, filterEndDate);
         const s = "YYYY-MM-DDTHH:mm:ss[Z]";
         const range = `${dayjs(filterStartDate).utc().format(s)},${dayjs(
           filterEndDate
@@ -135,9 +159,9 @@ export default function index() {
           }
         }
         const now = new Date();
-        console.log("test");
-        console.log(filterEndDate, now);
-        console.log(dayjs(filterEndDate), dayjs(now));
+        // console.log("test");
+        // console.log(filterEndDate, now);
+        // console.log(dayjs(filterEndDate), dayjs(now));
         const future = dayjs(filterEndDate).diff(dayjs(now), "day");
         const json = await request(
           `https://calendar.duke.edu/events/index.json?${filterString}&future_days=${future}&feed_type=simple`
@@ -158,7 +182,7 @@ export default function index() {
         event.name.toLowerCase().includes(input.toLowerCase())
       );
       setLoadedEvents(temp);
-      console.log(temp.length);
+      // console.log(temp.length);
       setIsLoading(false);
     };
     loadEvents();
@@ -169,6 +193,7 @@ export default function index() {
     filterStartDate,
     filterEndDate,
     input,
+    useCurrentLocation,
   ]);
 
   const toggleFilterTodayEvents = () => {
@@ -277,17 +302,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     backgroundColor: "white",
   },
-  logoRowLeft: {
-    flexDirection: "row",
-  },
-  logoRowRight: {
-    flexDirection: "row",
-    columnGap: 20,
-  },
-  logo: {
-    width: 32,
-    height: 32,
-  },
   filterRowContainer: {
     width: "100%",
     height: 36,
@@ -298,10 +312,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     columnGap: 10,
     marginBottom: 10,
-  },
-  eventCardsContainer: {
-    flex: 1,
-    width: "100%",
   },
   scroll: {
     height: "100%",
