@@ -1,7 +1,6 @@
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
 import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useProfile } from "@/context/ProfileContext";
 import { useRouter } from "expo-router";
@@ -75,9 +74,9 @@ export default function ProfileScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={styles.safe}>
       <View style={styles.container}>
-        <Text style={styles.header}>Profile</Text>
+        {/* <Text style={styles.header}>Profile</Text> */}
 
         <View style={styles.center}>
           <Pressable onPress={pickImage} style={styles.avatarWrap}>
@@ -91,12 +90,18 @@ export default function ProfileScreen() {
           </Pressable>
 
           <View style={styles.actionRow}>
-            <Pressable style={styles.smallButton} onPress={pickImage}>
-              <Text style={styles.smallText}>Choose</Text>
-            </Pressable>
-            <Pressable style={styles.smallButton} onPress={takePhoto}>
-              <Text style={styles.smallText}>Take Photo</Text>
-            </Pressable>
+            <View style={{alignItems: "flex-end", flex: 1}}>
+              <Pressable style={styles.smallButton} onPress={pickImage}>
+                <Text style={styles.smallText}>Choose</Text>
+              </Pressable>
+            </View>
+            
+            <View style={{alignItems: "flex-start", flex: 1}}>
+              <Pressable style={styles.smallButton} onPress={takePhoto}>
+                <Text style={styles.smallText}>Take Photo</Text>
+              </Pressable>
+            </View>
+            
           </View>
         </View>
 
@@ -111,7 +116,7 @@ export default function ProfileScreen() {
           <TextInput
             value={localAbout}
             onChangeText={setLocalAbout}
-            style={[styles.input, { height: 100 }]}
+            style={[styles.input, { height: 140 }]}
             multiline
           />
         </View>
@@ -125,7 +130,7 @@ export default function ProfileScreen() {
           </Pressable>
         </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -133,12 +138,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "white" },
   container: { padding: 16, flex: 1 },
   header: { fontSize: 18, fontWeight: "700", textAlign: "center", marginBottom: 20 },
-  center: { alignItems: "center", marginBottom: 20 },
+  center: { alignItems: "center", marginBottom: 30 },
   avatarWrap: {},
-  avatar: { width: 160, height: 160, borderRadius: 160, backgroundColor: "#eee" },
+  avatar: { width: 200, height: 200, borderRadius: 200, backgroundColor: "#eee" },
   avatarPlaceholder: { alignItems: "center", justifyContent: "center" },
   avatarPlaceholderText: { color: "#999" },
-  actionRow: { flexDirection: "row", marginTop: 8, gap: 8 },
+  actionRow: { flexDirection: "row", marginTop: 16, gap: 16 },
   smallButton: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: "#ddd" },
   smallText: { fontSize: 14 },
 

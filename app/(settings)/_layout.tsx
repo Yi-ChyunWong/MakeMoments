@@ -8,13 +8,14 @@ export default function _layout() {
       <Stack screenOptions={{ headerShown: false }} >
         <Stack.Screen
           name="index"
-          options={{ title: "Settings", headerShown: false }}
+          options={{title: "Settings", headerShown: false }}
         />
         <Stack.Screen
           name="profile"
           options={{
             headerBackTitle: "",
             headerShown: true,
+            title: "Profile",
           }}
         />
       </Stack>

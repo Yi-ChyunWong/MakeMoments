@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import dayjs from 'dayjs';
 
 const STORAGE_KEY = "makeMoments:profile";
 
@@ -7,16 +8,19 @@ const DEFAULT_PROFILE = {
   name: "User",
   about: null,
   imageUri: null,
+  memberSince: null,
 };
 
 export interface Profile {
   name: string;
   about?: string | null;
   imageUri?: string | null;
+  memberSince?: string | null;
   loading: boolean;
   setName: (name: string) => void;
   setAbout: (about?: string | null) => void;
   setImageUri: (uri?: string | null) => void;
+  setMemberSince: (memberSince: string | null) => void;
   clearProfile: () => void;
 }
 
@@ -26,6 +30,7 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
   const [name, setNameState] = useState<string>(DEFAULT_PROFILE.name);
   const [about, setAboutState] = useState<string | null>(DEFAULT_PROFILE.about);
   const [imageUri, setImageUriState] = useState<string | null>(DEFAULT_PROFILE.imageUri);
+  const [memberSince, setMemberSince] = useState<string | null>(DEFAULT_PROFILE.memberSince);
   const [loading, setLoading] = useState(true);
 
   // Loads saved profile on mount
@@ -38,6 +43,7 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
           setNameState(data.name ?? DEFAULT_PROFILE.name);
           setAboutState(data.about ?? DEFAULT_PROFILE.about);
           setImageUriState(data.imageUri ?? DEFAULT_PROFILE.imageUri);
+          setMemberSince(data.memberSince ?? DEFAULT_PROFILE.memberSince ?? dayjs().format('MMM DD, YYYY'));
         }
       } catch (e) {
         console.warn("Failed to load profile", e);
@@ -47,13 +53,13 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
     })();
   }, []);
 
-  //Saves profile on any change (after loading)
+  // Saves profile on any change (after loading)
   useEffect(() => {
     if (!loading) {
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ name, about, imageUri }))
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ name, about, imageUri, memberSince }))
         .catch((e) => console.warn("Failed to save profile", e));
     }
-  }, [name, about, imageUri, loading]);
+  }, [name, about, imageUri, loading, memberSince]);
 
   function setName(name: string) {
     setNameState(name);
@@ -74,7 +80,7 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
     AsyncStorage.removeItem(STORAGE_KEY).catch(() => { });
   }
 
-  const value: Profile = { name, about, imageUri, setName, setAbout, setImageUri, clearProfile, loading };
+  const value: Profile = { name, about, imageUri, setName, setAbout, setImageUri, clearProfile, loading, memberSince, setMemberSince };
 
   if (loading) return null; // optional splash
 
