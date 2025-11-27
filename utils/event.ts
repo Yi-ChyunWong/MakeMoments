@@ -5,8 +5,6 @@ import utc from "dayjs/plugin/utc";
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
-<<<<<<< HEAD
-=======
 export interface CategoryMap {
   All: string;
   Academics: string;
@@ -39,7 +37,6 @@ export type Category = keyof CategoryMap;
 export type EventSource = "Duke" | "TicketMaster";
 export type Availability = "All events" | "Fit to my calendars";
 
->>>>>>> 714e449f2916a5505ee2e2570b30bef5b2223344
 export type SegmentName =
   | "Sports"
   | "Music"
