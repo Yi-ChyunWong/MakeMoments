@@ -3,15 +3,17 @@ import { usePreferences } from '@/context/PreferencesContext';
 import { EventDetails } from '@/utils/event';
 import { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
+import MapView from 'react-native-maps';
 import MapComp from './MapComp';
 
 interface YouMapProps {
   storedEvents?: EventDetails[];
   onMarkerPress?: (event: EventDetails) => void;
+  mapRef?: React.RefObject<MapView>;
   children?: React.ReactNode;
 }
 
-export default function YouMap( { storedEvents, onMarkerPress, children }: YouMapProps ) {
+export default function YouMap( { storedEvents, onMarkerPress, children, mapRef }: YouMapProps ) {
   const { currLat, currLon } = useContext(LocationContext);
   const { differentLocation, useCurrentLocation } = usePreferences();
 
@@ -22,7 +24,7 @@ export default function YouMap( { storedEvents, onMarkerPress, children }: YouMa
 
   return (
     <View style={styles.container}>
-      <MapComp latitude={safeLat} longitude={safeLon} onMarkerPress={onMarkerPress} events={storedEvents} children={children}>
+      <MapComp latitude={safeLat} longitude={safeLon} onMarkerPress={onMarkerPress} events={storedEvents} mapRef={mapRef} children={children}>
       </MapComp>
     </View>
   )
