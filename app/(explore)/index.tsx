@@ -1,6 +1,9 @@
 import EventCardList from "@/component/EventCardList";
+import EventCardListPressable from "@/component/EventCardListPressable";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
+import MapBottomSheet, { MapBottomSheetRef } from "@/component/map/MapBottomSheet";
+import YouMap from "@/component/map/you-map";
 import { TimeSlot, debugFreeSlots, useCalendars } from "@/context/CalendarContext";
 import { useFilters } from "@/context/FilterContext";
 import { LocationContext } from "@/context/LocationContext";
@@ -11,12 +14,14 @@ import {
   TicketmasterSegment,
   createTicketmasterEvent,
 } from "@/utils/ticketmaster";
+import { Ionicons } from "@expo/vector-icons";
 import Feather from "@expo/vector-icons/Feather";
 import dayjs from "dayjs";
 import { Link } from "expo-router";
 import Geohash from "latlon-geohash";
-import { useContext, useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import MapView from "react-native-maps";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const ticketmasterKey = process.env.EXPO_PUBLIC_TICKETMASTER_API_KEY;
@@ -89,6 +94,41 @@ export default function index() {
   const { calendars, getFreeSlots } = useCalendars();
   const { currLat, currLon } = useContext(LocationContext);
   const numEvents = 30;
+
+  const [selectedEvent, setSelectedEvent] = useState<EventDetails | null>(null);
+  const [bottomSheetIndex, setBottomSheetIndex] = useState(0);
+  const bottomSheetRef = useRef<MapBottomSheetRef>(null);
+
+  const [isEmpty, setIsEmpty] = useState<boolean>(loadedEvents.length === 0);
+
+  const mapRef = useRef<MapView>(null!);
+
+  useEffect(() => {
+    setIsEmpty(loadedEvents.length === 0);
+  }, [loadedEvents]);
+
+  const handleMarkerPress = (event: EventDetails) => {
+    console.log("Marker pressed with eventid:", event.id);
+    setSelectedEvent(event);
+    mapRef.current?.animateToRegion({
+      latitude: event.venue.latitude,
+      longitude: event.venue.longitude,
+      latitudeDelta: 0.02,
+      longitudeDelta: 0.02,
+    }, 500);
+
+    bottomSheetRef.current?.snapToPosition(300);
+  };
+
+  const handleSnapChange = (index: number) => {
+    console.log("Bottom sheet snapped to index:", index);
+    setBottomSheetIndex(index);
+  };
+
+  const handleCloseDetails = () => {
+    setSelectedEvent(null);
+    bottomSheetRef.current?.snapToIndex(0);
+  };
 
   const updateFreeSlots = async () => {
     if (filterAvailability === "Fit to my calendars") {
@@ -218,11 +258,22 @@ export default function index() {
 
   const toggleFilterNearMeEvents = () => {
     if (isFilterNearMeEventsSelected()) {
+      console.log("Setting filter distance to 30 miles");
       setFilterDistance(30);
+      
     } else {
+      if (isMapView) {
+        mapRef.current?.animateToRegion({
+          latitude: useCurrentLocation ? currLat : differentLocation.lat,
+          longitude: useCurrentLocation ? currLon : differentLocation.lon,
+          latitudeDelta: 0.02,
+          longitudeDelta: 0.02,
+        }, 500);
+      }
       setFilterDistance(15);
     }
   };
+
 
   const isFilterNearMeEventsSelected = (): boolean => {
     return filterDistance === 15;
@@ -248,51 +299,148 @@ export default function index() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <LogoRow
-        isMapView={isMapView}
-        setIsMapView={setIsMapView}
-        input={input}
-        setInput={setInput}
-      />
+    <>
+      {!isMapView && (
+        <SafeAreaView style={styles.container}>
+          <LogoRow
+            isMapView={isMapView}
+            setIsMapView={setIsMapView}
+            input={input}
+            setInput={setInput}
+          />
 
-      {/* Filter Row */}
-      <View style={styles.filterRowContainer}>
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterRow}
-        >
-          <Link href="/explore-filter" asChild>
-            <Pressable>
-              <Feather name="filter" size={24} color="black" />
-            </Pressable>
-          </Link>
+          {/* Filter Row */}
+          <View style={styles.filterRowContainer}>
+            <ScrollView
+              horizontal={true}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.filterRow}
+            >
+              <Link href="/explore-filter" asChild>
+                <Pressable>
+                  <Feather name="filter" size={24} color="black" />
+                </Pressable>
+              </Link>
 
-          <FilterButton
-            name="Today"
-            onPress={toggleFilterTodayEvents}
-            isSelected={isFilterTodayEventsSelected()}
-          />
-          <FilterButton
-            name="Near Me"
-            onPress={toggleFilterNearMeEvents}
-            isSelected={isFilterNearMeEventsSelected()}
-          />
-          <FilterButton
-            name="Sports"
-            onPress={() => toggleFilterCategory("Sports")}
-            isSelected={isFilterCategorySelected("Sports")}
-          />
-          <FilterButton
-            name="Food"
-            onPress={() => toggleFilterCategory("Food")}
-            isSelected={isFilterCategorySelected("Food")}
-          />
-        </ScrollView>
-      </View>
-      <EventCardList events={loadedEvents} isLoading={isLoading} />
-    </SafeAreaView>
+              <FilterButton
+                name="Today"
+                onPress={toggleFilterTodayEvents}
+                isSelected={isFilterTodayEventsSelected()}
+              />
+              <FilterButton
+                name="Near Me"
+                onPress={toggleFilterNearMeEvents}
+                isSelected={isFilterNearMeEventsSelected()}
+              />
+              <FilterButton
+                name="Sports"
+                onPress={() => toggleFilterCategory("Sports")}
+                isSelected={isFilterCategorySelected("Sports")}
+              />
+              <FilterButton
+                name="Food"
+                onPress={() => toggleFilterCategory("Food")}
+                isSelected={isFilterCategorySelected("Food")}
+              />
+            </ScrollView>
+          </View>
+          <EventCardList events={loadedEvents} isLoading={isLoading} />
+        </SafeAreaView>
+      )}
+      {isMapView && (
+        <>
+          <YouMap storedEvents={loadedEvents} onMarkerPress={handleMarkerPress} mapRef={mapRef}>
+            <LogoRow
+              isMapView={isMapView}
+              setIsMapView={setIsMapView}
+              input={input}
+              setInput={setInput}
+            />
+            <View style={styles.filterRowContainer}>
+              <ScrollView
+                horizontal={true}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.filterRow}
+              >
+                <Link href="/explore-filter" asChild>
+                  <Pressable>
+                    <Feather name="filter" size={24} color="black" />
+                  </Pressable>
+                </Link>
+
+                <FilterButton
+                  name="Today"
+                  onPress={toggleFilterTodayEvents}
+                  isSelected={isFilterTodayEventsSelected()}
+                />
+                <FilterButton
+                  name="Near Me"
+                  onPress={toggleFilterNearMeEvents}
+                  isSelected={isFilterNearMeEventsSelected()}
+                />
+                <FilterButton
+                  name="Sports"
+                  onPress={() => toggleFilterCategory("Sports")}
+                  isSelected={isFilterCategorySelected("Sports")}
+                />
+                <FilterButton
+                  name="Food"
+                  onPress={() => toggleFilterCategory("Food")}
+                  isSelected={isFilterCategorySelected("Food")}
+                />
+              </ScrollView>
+            </View>
+          </YouMap>
+          <MapBottomSheet onSnapChange={handleSnapChange} ref={bottomSheetRef} isEmpty={isEmpty}>
+            {selectedEvent === null && (
+              <>
+                {console.log("Number of displayed events:", loadedEvents.length)}
+                <Text style={styles.bottomSheetTitle}>Explore Events Near You</Text>
+                {loadedEvents.length === 0 && (
+                  <Text style={{fontSize: 16, marginBottom: 20}}>There are currently no events in your area.</Text>
+                )}
+                {loadedEvents.length > 0 && (
+                  <ScrollView
+                    scrollEnabled={bottomSheetIndex === 2}
+                    style={{ gap: 20, maxHeight: 450 }}
+                  >
+                    <EventCardListPressable
+                      events={loadedEvents}
+                      isLoading={isLoading}
+                      onPress={(event) => {
+                        console.log("Event card pressed with eventid:", event.id);
+                        handleMarkerPress(event);
+                      }}
+                    />
+                  </ScrollView>
+                )}
+              </>
+            )}
+            {selectedEvent !== null && (
+              <>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 10,
+                  }}
+                >
+                  <Text>Details for event ID: {selectedEvent?.id}</Text>
+                  <Pressable onPress={handleCloseDetails}>
+                    <Ionicons name="close-circle" size={24} color="black" />
+                  </Pressable>
+                </View>
+
+                <Text>Some details about this event.</Text>
+                <Text>Some more details about this event.</Text>
+                <Text>Even more details about this event.</Text>
+              </>
+            )}
+          </MapBottomSheet>
+        </>
+      )}
+    </>
   );
 }
 
@@ -318,6 +466,11 @@ const styles = StyleSheet.create({
   scroll: {
     height: "100%",
     rowGap: 10,
+    marginBottom: 10,
+  },
+  bottomSheetTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
     marginBottom: 10,
   },
 });
