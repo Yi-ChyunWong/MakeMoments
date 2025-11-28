@@ -343,7 +343,7 @@ export default function index() {
               />
             </ScrollView>
           </View>
-          <EventCardList events={loadedEvents} isLoading={isLoading} tabName='explore' />
+          <EventCardList events={loadedEvents} isLoading={isLoading} directToNewPage={true} tabName='explore' />
         </SafeAreaView>
       )}
       {isMapView && (
@@ -407,6 +407,7 @@ export default function index() {
                       events={loadedEvents}
                       isLoading={isLoading}
                       tabName="explore"
+                      directToNewPage={false}
                       handlePress={(event) => {
                         console.log("Event card pressed with eventid:", event.id);
                         handleMarkerPress(event);
