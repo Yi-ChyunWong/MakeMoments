@@ -291,7 +291,7 @@ export default function index() {
           />
         </ScrollView>
       </View>
-      <EventCardList events={loadedEvents} isLoading={isLoading} />
+      <EventCardList events={loadedEvents} isLoading={isLoading} tabName='explore' />
     </SafeAreaView>
   );
 }
