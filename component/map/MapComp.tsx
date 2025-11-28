@@ -9,15 +9,17 @@ interface MapCompProps {
   longitude: number;
   onMarkerPress?: (event: EventDetails) => void;
   events?:EventDetails[];
+  mapRef?: React.RefObject<MapView>;
   children?: React.ReactNode;
 }
 
-export default function MapComp({ latitude, longitude, onMarkerPress, events, children }: MapCompProps) {
+export default function MapComp({ latitude, longitude, onMarkerPress, events, children, mapRef }: MapCompProps) {
   console.log("MapComp rendering with latitude:", latitude, "longitude:", longitude);
   return (
     <View style={styles.container}>
       <MapView
         provider={PROVIDER_GOOGLE}
+        ref={mapRef}
         style={styles.map}
         region={{
           latitude,
