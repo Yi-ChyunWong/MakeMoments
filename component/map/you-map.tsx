@@ -1,4 +1,5 @@
 import { LocationContext } from '@/context/LocationContext';
+import { usePreferences } from '@/context/PreferencesContext';
 import { EventDetails } from '@/utils/event';
 import { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -12,22 +13,12 @@ interface YouMapProps {
 
 export default function YouMap( { storedEvents, onMarkerPress, children }: YouMapProps ) {
   const { currLat, currLon } = useContext(LocationContext);
+  const { differentLocation, useCurrentLocation } = usePreferences();
 
-  const safeLat = currLat ?? 35.994034;   
-  const safeLon = currLon ?? -78.898621;
-
-  // const eventLocations = storedEvents?.map(event => ({
-  //   eventid: event.id,
-  //   latitude: event.venue.latitude,
-  //   longitude: event.venue.longitude,
-  // })) ?? [];
-
-  // Use placeholder data until storage is functional
-  // const eventLocations = [
-  //   { eventid: 'event1', latitude: safeLat + 0.002, longitude: safeLon + 0.002 },
-  //   { eventid: 'event2', latitude: safeLat - 0.002, longitude: safeLon - 0.002 },
-  // { eventid: 'event3', latitude: safeLat + 0.003, longitude: safeLon - 0.003 },
-  // ];
+  const safeLat = useCurrentLocation ? currLat : differentLocation.lat;   
+  const safeLon = useCurrentLocation ? currLon : differentLocation.lon;
+  console.log("Loading events at lat:", safeLat, "lon:", safeLon);
+  console.log("Using current or different location:", useCurrentLocation ? "current" : "different");
 
   return (
     <View style={styles.container}>

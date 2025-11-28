@@ -85,7 +85,7 @@ export default function index() {
     filterEventSource,
     filterAvailability
   } = useFilters();
-  const { useCurrentLocation, selectedCalendars } = usePreferences();
+  const { useCurrentLocation, selectedCalendars, differentLocation } = usePreferences();
   const { calendars, getFreeSlots } = useCalendars();
   const { currLat, currLon } = useContext(LocationContext);
   const numEvents = 30;
@@ -115,8 +115,10 @@ export default function index() {
     const loadEvents = async () => {
       setIsLoading(true);
       const newEvents: EventDetails[] = [];
-      const usedLat = useCurrentLocation ? currLat : 35.787743;
-      const usedLon = useCurrentLocation ? currLon : -78.644257;
+      const usedLat = useCurrentLocation ? currLat : differentLocation.lat;
+      const usedLon = useCurrentLocation ? currLon : differentLocation.lon;
+      console.log("Loading events at lat:", usedLat, "lon:", usedLon);
+      console.log("Using current or different location:", useCurrentLocation ? "current" : "different");
       // Ticketmaster -------------------------------------
       if (filterEventSource.includes("TicketMaster")) {
         // should add startDate ("localStartDateTime") in API call
