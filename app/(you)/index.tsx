@@ -11,6 +11,7 @@ import { EventDetails } from "@/utils/event";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import MapView from "react-native-maps";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
@@ -27,6 +28,8 @@ export default function Index() {
 
   const [bottomSheetTitle, setBottomSheetTitle] = useState<string>("Your Saved Events");
   const [isEmpty, setIsEmpty] = useState<boolean>(displayedEvents.length === 0);
+
+  const mapRef = useRef<MapView>(null!);
 
   useEffect(() => {
     setIsEmpty(displayedEvents.length === 0);
@@ -56,6 +59,14 @@ export default function Index() {
   const handleMarkerPress = (event: EventDetails) => {
     console.log("Marker pressed with eventid:", event.id);
     setSelectedEvent(event);
+
+    mapRef.current?.animateToRegion({
+      latitude: event.venue.latitude,
+      longitude: event.venue.longitude,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.01,
+    }, 500);
+
     bottomSheetRef.current?.snapToPosition(300);
   };
 
@@ -82,7 +93,7 @@ export default function Index() {
       {isMapView && (
         <> 
         {/*under isMapView*/}
-          <YouMap storedEvents={displayedEvents} onMarkerPress={handleMarkerPress}>
+          <YouMap storedEvents={displayedEvents} onMarkerPress={handleMarkerPress} mapRef={mapRef}>
             <LogoRow
               isMapView={isMapView}
               setIsMapView={setIsMapView}
