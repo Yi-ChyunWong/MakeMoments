@@ -1,22 +1,23 @@
+import { usePreferences } from "@/context/PreferencesContext";
 import * as Location from "expo-location";
 import * as SplashScreen from "expo-splash-screen";
 import React, { createContext, useEffect, useState } from "react";
 
-
 interface LocationContextType {
-    currLat: number | null;
-    currLon: number | null;
+    currLat: number;
+    currLon: number;
 }
 
 export const LocationContext = createContext<LocationContextType>({
-    currLat: null,
-    currLon: null,
+    currLat: 0,
+    currLon: 0,
 });
 
 export function LocationProvider({ children }: { children: React.ReactNode }) {
+    const { differentLocation } = usePreferences();
     const [isReady, setIsReady] = useState(false);
-    const [currLat, setCurrLat] = useState<number | null>(null);
-    const [currLon, setCurrLon] = useState<number | null>(null);
+    const [currLat, setCurrLat] = useState<number>(differentLocation.lat);
+    const [currLon, setCurrLon] = useState<number>(differentLocation.lon);
 
     useEffect(() => {
         (async () => {

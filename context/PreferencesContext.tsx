@@ -24,8 +24,8 @@ export interface Preferences {
   useCurrentLocation: boolean;
   setUseCurrentLocation: (v: boolean) => void;
 
-  differentLocation?: InitialLocationData | null;
-  setDifferentLocation: (loc?: InitialLocationData | null) => void;
+  differentLocation: InitialLocationData;
+  setDifferentLocation: (loc?: InitialLocationData) => void;
 
   eventSource: EventSource[];
   setEventSource: (eventSource: EventSource[]) => void;
@@ -65,7 +65,7 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
   const [distance, setDistance] = useState<number>(DEFAULT_PREFERENCES.distance);
   const [categories, setCategories] = useState<Category[]>(DEFAULT_PREFERENCES.categories);
   const [useCurrentLocation, setUseCurrentLocation] = useState<boolean>(DEFAULT_PREFERENCES.useCurrentLocation);
-  const [differentLocationState, setDifferentLocationState] = useState<InitialLocationData | null>(DEFAULT_PREFERENCES.differentLocation);
+  const [differentLocationState, setDifferentLocationState] = useState<InitialLocationData>(DEFAULT_PREFERENCES.differentLocation);
   const [eventSource, setEventSource] = useState<EventSource[]>(DEFAULT_PREFERENCES.eventSource);
   const [availability, setAvailability] = useState<Availability>(DEFAULT_PREFERENCES.availability);
   const [timezone, setTimezone] = useState<string>(DEFAULT_PREFERENCES.timezone);
@@ -124,7 +124,7 @@ export const PreferencesProvider = ({ children }: { children: ReactNode }) => {
   }, [distance, categories, useCurrentLocation, differentLocationState, eventSource, availability, timezone, selectedCalendars]);
 
   //Wrappers
-  function setDifferentLocation(loc?: InitialLocationData | null) {
+  function setDifferentLocation(loc?: InitialLocationData) {
     setDifferentLocationState(loc ?? DEFAULT_PREFERENCES.differentLocation);
   }
 
