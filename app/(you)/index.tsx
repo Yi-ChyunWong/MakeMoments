@@ -37,22 +37,15 @@ export default function Index() {
   useEffect(() => {
     if (youStatus === 1) {
       setBottomSheetTitle("Your Upcoming Events");
-    } else if (youStatus === 2) {
-      setBottomSheetTitle("Your Saved Events");
-    } else if (youStatus === 3) {
-      setBottomSheetTitle("Your Past Events");
-    }
-    bottomSheetRef.current?.snapToIndex(0);
-  }, [youStatus]);
-
-  useEffect(() => {
-    if (youStatus === 1) {
       setDisplayedEvents(RegisteredEvents);
     } else if (youStatus === 2) {
+      setBottomSheetTitle("Your Saved Events");
       setDisplayedEvents(SavedEvents);
     } else if (youStatus === 3) {
+      setBottomSheetTitle("Your Past Events");
       setDisplayedEvents(PastEvents);
     }
+    bottomSheetRef.current?.snapToIndex(0);
   }, [youStatus, RegisteredEvents, SavedEvents, PastEvents]);
 
   const handleMarkerPress = (event: EventDetails) => {
@@ -62,8 +55,8 @@ export default function Index() {
     mapRef.current?.animateToRegion({
       latitude: event.venue.latitude,
       longitude: event.venue.longitude,
-      latitudeDelta: 0.01,
-      longitudeDelta: 0.01,
+      latitudeDelta: 0.02,
+      longitudeDelta: 0.02,
     }, 500);
 
     bottomSheetRef.current?.snapToPosition(300);
@@ -81,7 +74,6 @@ export default function Index() {
 
   /* 
   Todo: 
-  Fetch events from storage
   Handle Marker Press to render Event Card
   Handle Bottom Sheet to render Event Details
   Handle Map to Zoom to event location
@@ -120,7 +112,7 @@ export default function Index() {
                       tabName='you'
                       handlePress={(event) => {
                         console.log("Event card pressed with eventid:", event.id);
-                        setSelectedEvent(event);
+                        handleMarkerPress(event);
                       }}
                     />
                   </ScrollView>
