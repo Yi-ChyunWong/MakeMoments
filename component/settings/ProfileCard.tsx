@@ -17,10 +17,10 @@ export default function ProfileCard({
     ctxProfile = undefined;
   }
 
-  const userName = ctxProfile?.name ?? "Unnamed";
+  const userName = ctxProfile?.name ?? "User";
   const about = ctxProfile?.about ?? "About";
   const imageUri = ctxProfile?.imageUri;
-  const memberSince = ctxProfile?.memberSince || "Date unknown";
+  const memberSince = ctxProfile?.memberSince || "";
   const eventImage = imageUri ? { uri: imageUri } : require("@/assets/images/default-profile.png");
 
   return (
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   userName: { fontSize: 16, fontWeight: "800", color: "#111", marginBottom: 8, marginTop: 10 },
   memberSinceRow: { alignItems: "flex-start" },
   aboutText: { fontSize: 13, color: "#333", marginTop: 1 },
-  detailsTextDate: { fontSize: 12, color: "#222" },
+  detailsTextDate: { marginLeft: 2, fontSize: 12, color: "#222" },
   detailsIcon: { flexDirection: "row", alignItems: "center", marginBottom: 6 },
   pressed: { opacity: 0.9 },
 });

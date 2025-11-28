@@ -1,19 +1,88 @@
+import { usePreferences } from "@/context/PreferencesContext";
 import { EventDetails } from "@/utils/event";
-import { Link } from "expo-router";
-import { StyleSheet } from "react-native";
-import EventCardUI from "./EventCardUI";
+import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
+import { formatInTimeZone } from "date-fns-tz";
+import { useRouter } from "expo-router";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
-export default function EventCard(event: EventDetails) {
+function formatEventTime(startDateUTC: string, endDateUTC: string): string {
+  const { timezone } = usePreferences();
+  // const tz = "America/New_York";
+  // const dateFmt = "EEE, MMM d";
+  const timeFmt = "h:mm a";
+
+  // const dateStr = formatInTimeZone(startDateUTC, timezone, dateFmt);
+  const startTime = formatInTimeZone(startDateUTC, timezone, timeFmt);
+  const endTime = formatInTimeZone(endDateUTC, timezone, timeFmt);
+
+  return `${startTime} - ${endTime}`;
+}
+
+interface EventCardProps {
+  event: EventDetails;
+  tabName: "explore" | "you";
+  handlePress?: (event: EventDetails) => void;
+}
+
+export default function EventCard({ event, tabName, handlePress }: EventCardProps) {
+  const { name, eventStartDate, eventEndDate, venue, imageLink, id, api } =
+    event;
+  //Set Default images
+  const eventImage = imageLink
+    ? { uri: imageLink }
+    : require("@/assets/images/default-event-image.png");
+  const router = useRouter();
+
   return (
-    <Link
-      href={{
-        pathname: "/(explore)/event-detail",
-        params: { event: JSON.stringify(event) },
+    <Pressable
+      style={({ pressed }) => [
+        styles.container,
+        pressed && styles.pressed,
+      ]}
+      onPress={() => {
+        handlePress && handlePress(event);
+        router.push({
+          pathname: `/(${tabName})/event-detail`,
+          params: { event: JSON.stringify(event) }
+        })
       }}
-      asChild
     >
-      <EventCardUI {...event} />
-    </Link>
+      <Image
+        source={eventImage}
+        style={styles.imagestyle}
+        resizeMode="cover"
+      />
+
+      <View style={styles.cardContent}>
+        {/* Title */}
+        <Text style={styles.title} numberOfLines={2} ellipsizeMode="tail">
+          {name}
+        </Text>
+
+        {/* Time and location */}
+        <View style={styles.detailsRow}>
+          <View style={styles.detailsIconTime}>
+            <MaterialIcons name="schedule" size={14} />
+            <Text style={styles.detailsTextTime}>
+              {formatEventTime(eventStartDate, eventEndDate)}
+            </Text>
+          </View>
+
+          {venue.name ? (
+            <View style={styles.detailsIconLocation}>
+              <FontAwesome name="map-marker" size={14} />
+              <Text
+                style={styles.detailsTextLocation}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {venue.name}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      </View>
+    </Pressable>
   );
 }
 

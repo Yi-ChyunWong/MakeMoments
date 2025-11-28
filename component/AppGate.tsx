@@ -5,20 +5,23 @@ import { useEffect } from "react";
 //It redirects to profile -> preferences if missing, in that order.
 export default function AppGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const { name, loading: profileLoaded } = useProfile();
+  const { name, loading: profileLoading } = useProfile();
   const hasProfile = !!(name && name !== "User");
 
   useEffect(() => {
-    if (!profileLoaded) {
+    if (profileLoading) {
       return; // wait for data to load
     }
 
     if (hasProfile) {
       router.replace('/');
       return;
+    } else { // if having default username, redirect to profile page
+      router.replace("/(settings)/profile");
+      return;
     }
 
-  }, [name, profileLoaded]);
+  }, [name, profileLoading]);
 
   return <>{children}</>;
 }

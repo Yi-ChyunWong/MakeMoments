@@ -1,5 +1,4 @@
 import EventCardList from "@/component/EventCardList";
-import EventCardListPressable from "@/component/EventCardListPressable";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
 import MapBottomSheet, { MapBottomSheetRef } from "@/component/map/MapBottomSheet";
@@ -260,7 +259,7 @@ export default function index() {
     if (isFilterNearMeEventsSelected()) {
       console.log("Setting filter distance to 30 miles");
       setFilterDistance(30);
-      
+
     } else {
       if (isMapView) {
         mapRef.current?.animateToRegion({
@@ -344,7 +343,7 @@ export default function index() {
               />
             </ScrollView>
           </View>
-          <EventCardList events={loadedEvents} isLoading={isLoading} />
+          <EventCardList events={loadedEvents} isLoading={isLoading} tabName='explore' />
         </SafeAreaView>
       )}
       {isMapView && (
@@ -397,17 +396,18 @@ export default function index() {
                 {console.log("Number of displayed events:", loadedEvents.length)}
                 <Text style={styles.bottomSheetTitle}>Explore Events Near You</Text>
                 {loadedEvents.length === 0 && (
-                  <Text style={{fontSize: 16, marginBottom: 20}}>There are currently no events in your area.</Text>
+                  <Text style={{ fontSize: 16, marginBottom: 20 }}>There are currently no events in your area.</Text>
                 )}
                 {loadedEvents.length > 0 && (
                   <ScrollView
                     scrollEnabled={bottomSheetIndex === 2}
                     style={{ gap: 20, maxHeight: 450 }}
                   >
-                    <EventCardListPressable
+                    <EventCardList
                       events={loadedEvents}
                       isLoading={isLoading}
-                      onPress={(event) => {
+                      tabName="explore"
+                      handlePress={(event) => {
                         console.log("Event card pressed with eventid:", event.id);
                         handleMarkerPress(event);
                       }}

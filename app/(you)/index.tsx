@@ -1,5 +1,4 @@
 import EventCardList from "@/component/EventCardList";
-import EventCardListPressable from "@/component/EventCardListPressable";
 import LogoRow from "@/component/LogoRow";
 import MapBottomSheet, {
   MapBottomSheetRef,
@@ -35,7 +34,7 @@ export default function Index() {
     setIsEmpty(displayedEvents.length === 0);
   }, [displayedEvents]);
 
-  useEffect (() => {
+  useEffect(() => {
     if (youStatus === 1) {
       setBottomSheetTitle("Your Upcoming Events");
       setDisplayedEvents(RegisteredEvents);
@@ -83,8 +82,8 @@ export default function Index() {
   return (
     <>
       {isMapView && (
-        <> 
-        {/*under isMapView*/}
+        <>
+          {/*under isMapView*/}
           <YouMap storedEvents={displayedEvents} onMarkerPress={handleMarkerPress} mapRef={mapRef}>
             <LogoRow
               isMapView={isMapView}
@@ -100,17 +99,18 @@ export default function Index() {
                 {console.log("Number of displayed events:", displayedEvents.length)}
                 <Text style={styles.bottomSheetTitle}>{bottomSheetTitle}</Text>
                 {displayedEvents.length === 0 && (
-                  <Text style={{fontSize: 16, marginBottom: 20}}>You currently have no events in {bottomSheetTitle.toLowerCase()}.</Text>
+                  <Text style={{ fontSize: 16, marginBottom: 20 }}>You currently have no events in {bottomSheetTitle.toLowerCase()}.</Text>
                 )}
                 {displayedEvents.length > 0 && (
                   <ScrollView
                     scrollEnabled={bottomSheetIndex === 2}
                     style={{ gap: 20, maxHeight: 450 }}
                   >
-                    <EventCardListPressable
+                    <EventCardList
                       events={displayedEvents}
                       isLoading={isLoading}
-                      onPress={(event) => {
+                      tabName='you'
+                      handlePress={(event) => {
                         console.log("Event card pressed with eventid:", event.id);
                         handleMarkerPress(event);
                       }}
@@ -142,8 +142,8 @@ export default function Index() {
             )}
           </MapBottomSheet>
           {/* under isMapView */}
-        </> 
-      )} 
+        </>
+      )}
       {!isMapView && (
         <SafeAreaView style={styles.container}>
           <LogoRow
@@ -153,7 +153,7 @@ export default function Index() {
             setInput={setInput}
           />
           <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
-          <EventCardList events={SavedEvents} isLoading={isLoading} />
+          <EventCardList events={SavedEvents} isLoading={isLoading} tabName='you' />
         </SafeAreaView>
       )}
     </>
