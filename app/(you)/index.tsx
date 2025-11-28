@@ -1,3 +1,4 @@
+import EventCard from "@/component/EventCard";
 import EventCardList from "@/component/EventCardList";
 import LogoRow from "@/component/LogoRow";
 import MapBottomSheet, {
@@ -110,6 +111,7 @@ export default function Index() {
                       events={displayedEvents}
                       isLoading={isLoading}
                       tabName='you'
+                      directToNewPage={false}
                       handlePress={(event) => {
                         console.log("Event card pressed with eventid:", event.id);
                         handleMarkerPress(event);
@@ -123,21 +125,20 @@ export default function Index() {
               <>
                 <View
                   style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: 10,
+                    paddingTop: 10,
+                    paddingBottom: 10,
                   }}
                 >
-                  <Text>Details for event ID: {selectedEvent?.id}</Text>
-                  <Pressable onPress={handleCloseDetails}>
-                    <Ionicons name="close-circle" size={24} color="black" />
-                  </Pressable>
-                </View>
+                  <View style={{ alignItems: "flex-end" }}>
+                    <Pressable onPress={handleCloseDetails}>
+                      <Ionicons name="close-circle" size={24} color="black" />
+                    </Pressable>
+                  </View>
 
-                <Text>Some details about this event.</Text>
-                <Text>Some more details about this event.</Text>
-                <Text>Even more details about this event.</Text>
+                  <EventCard event={selectedEvent} tabName="you" directToNewPage={false} />
+                  {/* <Text>Details for event ID: {selectedEvent?.id}</Text> */}
+
+                </View>
               </>
             )}
           </MapBottomSheet>
@@ -153,7 +154,7 @@ export default function Index() {
             setInput={setInput}
           />
           <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
-          <EventCardList events={SavedEvents} isLoading={isLoading} tabName='you' />
+          <EventCardList events={SavedEvents} isLoading={isLoading} directToNewPage={true} tabName='you' />
         </SafeAreaView>
       )}
     </>

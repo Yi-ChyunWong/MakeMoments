@@ -13,10 +13,7 @@ export default function AppGate({ children }: { children: React.ReactNode }) {
       return; // wait for data to load
     }
 
-    if (hasProfile) {
-      router.replace('/');
-      return;
-    } else { // if having default username, redirect to profile page
+    if (!hasProfile) { // if having default username, redirect to profile page 
       router.replace("/(settings)/profile");
       return;
     }

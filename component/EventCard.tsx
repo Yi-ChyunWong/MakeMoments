@@ -4,6 +4,8 @@ import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import { formatInTimeZone } from "date-fns-tz";
 import { useRouter } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import EventDetailElement from "./EventDetailElement";
 
 function formatEventTime(startDateUTC: string, endDateUTC: string): string {
   const { timezone } = usePreferences();
@@ -21,17 +23,30 @@ function formatEventTime(startDateUTC: string, endDateUTC: string): string {
 interface EventCardProps {
   event: EventDetails;
   tabName: "explore" | "you";
+  directToNewPage: boolean;
   handlePress?: (event: EventDetails) => void;
 }
 
-export default function EventCard({ event, tabName, handlePress }: EventCardProps) {
+export default function EventCard({ event, tabName, directToNewPage, handlePress }: EventCardProps) {
   const { name, eventStartDate, eventEndDate, venue, imageLink, id, api } =
     event;
+  const [showDetails, setShowDetails] = useState<boolean>(false);
   //Set Default images
   const eventImage = imageLink
     ? { uri: imageLink }
     : require("@/assets/images/default-event-image.png");
   const router = useRouter();
+
+  useEffect(() => {
+    setShowDetails(false);
+  }, [event]);
+
+  if (showDetails && !directToNewPage) {
+    console.log("show details is true");
+    return (
+      <EventDetailElement event={event} />
+    )
+  }
 
   return (
     <Pressable
@@ -41,10 +56,14 @@ export default function EventCard({ event, tabName, handlePress }: EventCardProp
       ]}
       onPress={() => {
         handlePress && handlePress(event);
-        router.push({
-          pathname: `/(${tabName})/event-detail`,
-          params: { event: JSON.stringify(event) }
-        })
+        if (directToNewPage) {
+          router.push({
+            pathname: `/(${tabName})/event-detail`,
+            params: { event: JSON.stringify(event) }
+          })
+        } else {
+          setShowDetails(true);
+        }
       }}
     >
       <Image
