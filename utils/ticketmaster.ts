@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
-import { EventDetails, EventLocation, SegmentName, Category } from "./event";
+import { Category, EventDetails, EventLocation, SegmentName } from "./event";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);

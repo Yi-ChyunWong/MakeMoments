@@ -105,7 +105,6 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-
         <View style={styles.field}>
           <Text style={styles.label}>Name</Text>
           <TextInput value={localName} onChangeText={setLocalName} style={styles.input} />

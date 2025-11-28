@@ -1,8 +1,8 @@
+import { Availability, Category, EventSource } from "@/utils/event";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getCalendars } from "expo-localization";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { useCalendars } from "./CalendarContext";
-import { Category, Availability, EventSource } from "@/utils/event";
 
 export interface InitialLocationData {
   city: string;

@@ -1,5 +1,4 @@
 import dukeIcon from "@/assets/filter_icons/duke_icon.png";
-import eventBriteIcon from "@/assets/filter_icons/eventbrite-icon.png";
 import ticketMasterIcon from "@/assets/filter_icons/ticketmaster-icon.png";
 import { EventSource } from "@/utils/event";
 import {

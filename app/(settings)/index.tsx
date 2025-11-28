@@ -15,7 +15,16 @@ import { ALL_CATEGORIES } from "@/utils/event";
 import { LocationContext } from "../../context/LocationContext";
 import { usePreferences } from "../../context/PreferencesContext";
 
+
+
 export default function SettingIndexPage() {
+  interface CitySuggestion {
+    city: string;
+    state?: string;
+    country?: string;
+    lat: number;
+    lon: number;
+  }
 
   const GEOAPIFY_API_KEY = process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY;
   const router = useRouter();
@@ -32,7 +41,7 @@ export default function SettingIndexPage() {
   const { calendars } = useCalendars();
 
   const [query, setQuery] = useState<string>("");
-  const [suggestions, setSuggestions] = useState<InitialLocationData[]>([]);
+  const [suggestions, setSuggestions] = useState<CitySuggestion[]>([]);
   const fetchSuggestions = async (input: string) => {
     setQuery(input);
 
@@ -95,6 +104,7 @@ export default function SettingIndexPage() {
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
+        // style={{ zIndex: 0 }} 
       >
 
         <View style={styles.section}>
@@ -343,6 +353,9 @@ const styles = StyleSheet.create({
 
   calendarSection: {
     marginTop: 4,
+  },
+  darkLeft: {
+    justifyContent: "center",
   },
 
   locationSection: {
