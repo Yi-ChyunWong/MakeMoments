@@ -1,37 +1,28 @@
 import { LocationContext } from '@/context/LocationContext';
-import EventStorage from '@/utils/EventStorage';
+import { usePreferences } from '@/context/PreferencesContext';
+import { EventDetails } from '@/utils/event';
 import { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapComp from './MapComp';
 
 interface YouMapProps {
-  storedEvents?: EventStorage[];
-  onMarkerPress?: (eventid: string) => void;
+  storedEvents?: EventDetails[];
+  onMarkerPress?: (event: EventDetails) => void;
   children?: React.ReactNode;
 }
 
-export default function  YouMap( { storedEvents, onMarkerPress, children }: YouMapProps ) {
+export default function YouMap( { storedEvents, onMarkerPress, children }: YouMapProps ) {
   const { currLat, currLon } = useContext(LocationContext);
+  const { differentLocation, useCurrentLocation } = usePreferences();
 
-  const safeLat = currLat ?? 35.994034;   
-  const safeLon = currLon ?? -78.898621;
-
-  // const eventLocations = storedEvents?.map(event => ({
-  //   eventid: event.id,
-  //   latitude: event.latitude,
-  //   longitude: event.longitude,
-  // })) ?? [];
-
-  // Use placeholder data until storage is functional
-  const eventLocations = [
-    { eventid: 'event1', latitude: safeLat + 0.002, longitude: safeLon + 0.002 },
-    { eventid: 'event2', latitude: safeLat - 0.002, longitude: safeLon - 0.002 },
-  { eventid: 'event3', latitude: safeLat + 0.003, longitude: safeLon - 0.003 },
-  ];
+  const safeLat = useCurrentLocation ? currLat : differentLocation.lat;   
+  const safeLon = useCurrentLocation ? currLon : differentLocation.lon;
+  console.log("Loading events at lat:", safeLat, "lon:", safeLon);
+  console.log("Using current or different location:", useCurrentLocation ? "current" : "different");
 
   return (
     <View style={styles.container}>
-      <MapComp latitude={safeLat} longitude={safeLon} onMarkerPress={onMarkerPress} eventLocations={eventLocations} children={children}>
+      <MapComp latitude={safeLat} longitude={safeLon} onMarkerPress={onMarkerPress} events={storedEvents} children={children}>
       </MapComp>
     </View>
   )

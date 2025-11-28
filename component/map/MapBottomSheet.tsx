@@ -6,17 +6,22 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface MapBottomSheetProps {
   children?: React.ReactNode;
   onSnapChange?: (index: number) => void;
+  isEmpty?: boolean;
 }
 
 export interface MapBottomSheetRef {
   snapToIndex: (index: number) => void;
   snapToPosition: (position: number) => void;
+  isEmpty?: boolean;
 }
 
 const MapBottomSheet = forwardRef<MapBottomSheetRef, MapBottomSheetProps>(
-  ({ children, onSnapChange }, ref) => {
+  ({ children, onSnapChange, isEmpty = false }, ref) => {
     const bottomSheetRef = useRef<BottomSheet>(null);
-    const snapPoints = useMemo(() => [50, 170], []);
+    const snapPoints = useMemo(
+      () => (isEmpty ? [50] : [50, 195]), 
+      [isEmpty]
+    );
 
     const handleSheetChange = useCallback(
       (index: number) => onSnapChange?.(index),
@@ -60,5 +65,6 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     backgroundColor: 'white',
+    paddingHorizontal: 12,
   },
 });

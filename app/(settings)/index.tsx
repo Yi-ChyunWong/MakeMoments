@@ -18,13 +18,7 @@ import { usePreferences } from "../../context/PreferencesContext";
 
 
 export default function SettingIndexPage() {
-  interface CitySuggestion {
-    city: string;
-    state?: string;
-    country?: string;
-    lat: number;
-    lon: number;
-  }
+
 
   const GEOAPIFY_API_KEY = process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY;
   const router = useRouter();
@@ -41,7 +35,7 @@ export default function SettingIndexPage() {
   const { calendars } = useCalendars();
 
   const [query, setQuery] = useState<string>("");
-  const [suggestions, setSuggestions] = useState<CitySuggestion[]>([]);
+  const [suggestions, setSuggestions] = useState<InitialLocationData[]>([]);
   const fetchSuggestions = async (input: string) => {
     setQuery(input);
 
@@ -131,7 +125,7 @@ export default function SettingIndexPage() {
             <Switch
               value={!!useCurrentLocation}
               onValueChange={(v) => setUseCurrentLocation(v)}
-              trackColor={{ false: "#ccc", true: "#111" }}
+              trackColor={{ false: "#ccc", true: "#111"   }}
               thumbColor={useCurrentLocation ? "#fff" : "#fff"}
             />
           </View>
