@@ -101,6 +101,7 @@ export default function index() {
   const {
     filterStartDate,
     filterEndDate,
+    setFilterStartDate,
     setFilterEndDate,
     filterDistance,
     setFilterDistance,
@@ -110,6 +111,8 @@ export default function index() {
     filterAvailability,
   } = useFilters();
   const [oldFilterDistance, setOldFilterDistance] = useState(filterDistance);
+  const [oldFilterStart, setOldFilterStart] = useState(new Date());
+  const [oldFilterEnd, setOldFilterEnd] = useState(new Date());
   const { useCurrentLocation, selectedCalendars, differentLocation } =
     usePreferences();
   const { calendars, getFreeSlots } = useCalendars();
@@ -290,10 +293,13 @@ export default function index() {
 
   const toggleFilterTodayEvents = () => {
     if (isFilterTodayEventsSelected()) {
-      const endOfWeek = new Date();
-      endOfWeek.setDate(endOfWeek.getDate() + 7);
-      setFilterEndDate(endOfWeek);
+      setFilterStartDate(oldFilterStart);
+      setFilterEndDate(oldFilterEnd);
     } else {
+      setOldFilterStart(filterStartDate);
+      setOldFilterEnd(filterEndDate);
+      const now = new Date();
+      setFilterStartDate(now);
       const endOfDay = new Date();
       endOfDay.setHours(23, 59, 0, 0);
       setFilterEndDate(endOfDay);
