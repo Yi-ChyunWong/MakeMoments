@@ -97,6 +97,7 @@ export default function index() {
   const [freeSlots, setFreeSlots] = useState<TimeSlot[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshFlag, setRefreshFlag] = useState(0);
+
   const {
     filterStartDate,
     filterEndDate,
@@ -108,6 +109,7 @@ export default function index() {
     filterEventSource,
     filterAvailability,
   } = useFilters();
+  const [oldFilterDistance, setOldFilterDistance] = useState(filterDistance);
   const { useCurrentLocation, selectedCalendars, differentLocation } =
     usePreferences();
   const { calendars, getFreeSlots } = useCalendars();
@@ -307,11 +309,12 @@ export default function index() {
   const toggleFilterNearMeEvents = () => {
     if (isFilterNearMeEventsSelected()) {
       console.log("Setting filter distance to 30 miles");
-      setFilterDistance(30);
+      setFilterDistance(oldFilterDistance);
     } else {
       if (isMapView) {
         handleRecenterMap();
       }
+      setOldFilterDistance(filterDistance);
       setFilterDistance(15);
     }
   };

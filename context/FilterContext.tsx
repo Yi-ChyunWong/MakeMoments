@@ -1,6 +1,6 @@
-import { Availability, Category, EventSource } from '@/utils/event';
-import { createContext, useContext, useEffect, useState } from 'react';
-import { usePreferences } from './PreferencesContext';
+import { Availability, Category, EventSource } from "@/utils/event";
+import { createContext, useContext, useEffect, useState } from "react";
+import { usePreferences } from "./PreferencesContext";
 
 export interface Filters {
   filterStartDate: Date;
@@ -9,7 +9,7 @@ export interface Filters {
   filterEndDate: Date;
   setFilterEndDate: (date: Date) => void;
 
-  filterDistance: number,
+  filterDistance: number;
   setFilterDistance: (distance: number) => void;
 
   filterEventSource: EventSource[];
@@ -18,13 +18,17 @@ export interface Filters {
   filterCategories: Category[];
   setFilterCategories: (categories: Category[]) => void;
 
-  filterAvailability: Availability,
+  filterAvailability: Availability;
   setFilterAvailability: (availability: Availability) => void;
-};
+}
 
 export const FilterContext = createContext<Filters | undefined>(undefined);
 
-export default function FilterContextProvider({ children }: { children: React.ReactNode }) {
+export default function FilterContextProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const now = new Date();
   const [filterStartDate, setFilterStartDate] = useState<Date>(now);
 
@@ -32,23 +36,26 @@ export default function FilterContextProvider({ children }: { children: React.Re
   end.setDate(end.getDate() + 7);
   const [filterEndDate, setFilterEndDate] = useState<Date>(end);
 
-  const [filterDistance, setFilterDistance] = useState<number>(30);
-
   // init eventSource with all
-  const [filterEventSource, setFilterEventSource] = useState<EventSource[]>(["Duke", "TicketMaster"]);
-
+  const [filterEventSource, setFilterEventSource] = useState<EventSource[]>([
+    "Duke",
+    "TicketMaster",
+  ]);
 
   // init categories with preference settings
-  const { categories: pref_categories } = usePreferences();
-  const [filterCategories, setFilterCategories] = useState<Category[]>(pref_categories);
+  const { categories: pref_categories, distance } = usePreferences();
+  const [filterCategories, setFilterCategories] =
+    useState<Category[]>(pref_categories);
   // set filterCategories to follow changes in preference categories
   useEffect(() => {
     setFilterCategories(pref_categories);
   }, [pref_categories]);
 
-  const [filterAvailability, setFilterAvailability] = useState<Availability>("Fit to my calendars");
+  const [filterAvailability, setFilterAvailability] = useState<Availability>(
+    "Fit to my calendars"
+  );
 
-
+  const [filterDistance, setFilterDistance] = useState<number>(distance);
   const filters = {
     filterStartDate,
     setFilterStartDate,
@@ -67,13 +74,9 @@ export default function FilterContextProvider({ children }: { children: React.Re
 
     filterAvailability,
     setFilterAvailability,
-  }
+  };
 
-  return (
-    <FilterContext value={filters}>
-      {children}
-    </FilterContext>
-  )
+  return <FilterContext value={filters}>{children}</FilterContext>;
 }
 
 export function useFilters() {
