@@ -9,10 +9,10 @@ export default function EventDetailPage() {
   useEffect(() => {
     if (typeof json === "string") setEvent(JSON.parse(json));
   }, [json]);
-  
+
   if (!event) {
     return null;
   } else {
-    return (<EventDetailElement event={event} />);
+    return <EventDetailElement event={event} />;
   }
 }

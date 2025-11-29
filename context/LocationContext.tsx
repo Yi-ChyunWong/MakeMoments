@@ -4,49 +4,49 @@ import * as SplashScreen from "expo-splash-screen";
 import React, { createContext, useEffect, useState } from "react";
 
 interface LocationContextType {
-    currLat: number;
-    currLon: number;
+  currLat: number;
+  currLon: number;
 }
 
 export const LocationContext = createContext<LocationContextType>({
-    currLat: 0,
-    currLon: 0,
+  currLat: 0,
+  currLon: 0,
 });
 
 export function LocationProvider({ children }: { children: React.ReactNode }) {
-    const { differentLocation } = usePreferences();
-    const [isReady, setIsReady] = useState(false);
-    const [currLat, setCurrLat] = useState<number>(differentLocation.lat);
-    const [currLon, setCurrLon] = useState<number>(differentLocation.lon);
+  const { differentLocation } = usePreferences();
+  const [isReady, setIsReady] = useState(false);
+  const [currLat, setCurrLat] = useState<number>(differentLocation.lat);
+  const [currLon, setCurrLon] = useState<number>(differentLocation.lon);
 
-    useEffect(() => {
-        (async () => {
-            const { status } = await Location.requestForegroundPermissionsAsync();
-            console.log("location status:", status);
-            if (status !== "granted") {
-                console.log("Location permission not granted.");
-                setCurrLat(35.994034);
-                setCurrLon(-78.898621);
-                setIsReady(true);
-                return;
-            }
+  useEffect(() => {
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      console.log("location status:", status);
+      if (status !== "granted") {
+        console.log("Location permission not granted.");
+        setCurrLat(35.994034);
+        setCurrLon(-78.898621);
+        setIsReady(true);
+        return;
+      }
 
-            const loc = await Location.getCurrentPositionAsync({});
-            setCurrLat(loc.coords.latitude);
-            setCurrLon(loc.coords.longitude);
-            setIsReady(true);
-        })();
-    }, []);
+      const loc = await Location.getCurrentPositionAsync({});
+      setCurrLat(loc.coords.latitude);
+      setCurrLon(loc.coords.longitude);
+      setIsReady(true);
+    })();
+  }, []);
 
-    if (isReady) {
-        SplashScreen.hideAsync();
-    } else {
-        return null;
-    }
+  if (isReady) {
+    SplashScreen.hideAsync();
+  } else {
+    return null;
+  }
 
-    return (
-        <LocationContext.Provider value={{ currLat, currLon }}>
-            {children}
-        </LocationContext.Provider>
-    );
+  return (
+    <LocationContext.Provider value={{ currLat, currLon }}>
+      {children}
+    </LocationContext.Provider>
+  );
 }

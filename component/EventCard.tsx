@@ -3,8 +3,8 @@ import { EventDetails } from "@/utils/event";
 import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import { formatInTimeZone } from "date-fns-tz";
 import { useRouter } from "expo-router";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useEffect, useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import EventDetailElement from "./EventDetailElement";
 
 function formatEventTime(startDateUTC: string, endDateUTC: string): string {
@@ -27,7 +27,12 @@ interface EventCardProps {
   handlePress?: (event: EventDetails) => void;
 }
 
-export default function EventCard({ event, tabName, directToNewPage, handlePress }: EventCardProps) {
+export default function EventCard({
+  event,
+  tabName,
+  directToNewPage,
+  handlePress,
+}: EventCardProps) {
   const { name, eventStartDate, eventEndDate, venue, imageLink, id, api } =
     event;
   const [showDetails, setShowDetails] = useState<boolean>(false);
@@ -43,34 +48,25 @@ export default function EventCard({ event, tabName, directToNewPage, handlePress
 
   if (showDetails && !directToNewPage) {
     console.log("show details is true");
-    return (
-      <EventDetailElement event={event} />
-    )
+    return <EventDetailElement event={event} />;
   }
 
   return (
     <Pressable
-      style={({ pressed }) => [
-        styles.container,
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.container, pressed && styles.pressed]}
       onPress={() => {
         handlePress && handlePress(event);
         if (directToNewPage) {
           router.push({
             pathname: `/(${tabName})/event-detail`,
-            params: { event: JSON.stringify(event) }
-          })
+            params: { event: JSON.stringify(event) },
+          });
         } else {
           setShowDetails(true);
         }
       }}
     >
-      <Image
-        source={eventImage}
-        style={styles.imagestyle}
-        resizeMode="cover"
-      />
+      <Image source={eventImage} style={styles.imagestyle} resizeMode="cover" />
 
       <View style={styles.cardContent}>
         {/* Title */}

@@ -1,7 +1,7 @@
-import dayjs from 'dayjs';
-import timezone from 'dayjs/plugin/timezone';
-import utc from 'dayjs/plugin/utc';
-import * as Calendar from 'expo-calendar';
+import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+import * as Calendar from "expo-calendar";
 import { createContext, useContext, useEffect, useState } from "react";
 
 // Extend dayjs with plugins
@@ -9,17 +9,34 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 
 interface CalendarContext {
-  status: Calendar.PermissionResponse | null,
-  calendars: Calendar.Calendar[],
-  
-  getCalendars: (permission: Calendar.PermissionResponse | null) => Promise<Calendar.Calendar[]>,
+  status: Calendar.PermissionResponse | null;
+  calendars: Calendar.Calendar[];
 
-  getEventsFromCalendars: (startDate: Date, endDate: Date, calendarIds: string[]) => Promise<Calendar.Event[]>,
+  getCalendars: (
+    permission: Calendar.PermissionResponse | null
+  ) => Promise<Calendar.Calendar[]>;
 
-  createEvent: (eventStartDate: string, eventEndDate: string, location: string, title: string, notes?: string, url?: string) => Promise<void>,
+  getEventsFromCalendars: (
+    startDate: Date,
+    endDate: Date,
+    calendarIds: string[]
+  ) => Promise<Calendar.Event[]>;
 
-  getFreeSlots: (startDate: Date, endDate: Date, calendarIds: string[]) => Promise<TimeSlot[]>,
-};
+  createEvent: (
+    eventStartDate: string,
+    eventEndDate: string,
+    location: string,
+    title: string,
+    notes?: string,
+    url?: string
+  ) => Promise<void>;
+
+  getFreeSlots: (
+    startDate: Date,
+    endDate: Date,
+    calendarIds: string[]
+  ) => Promise<TimeSlot[]>;
+}
 
 export interface TimeSlot {
   start: Date;
@@ -33,7 +50,7 @@ export function debugFreeSlots(
   startDate: Date,
   endDate: Date
 ): void {
-  console.log('=== Free Slots Debug ===');
+  console.log("=== Free Slots Debug ===");
   console.log(`Range: ${startDate.toISOString()} → ${endDate.toISOString()}`);
   console.log(`Total free slots: ${freeSlots.length}\n`);
 
@@ -47,7 +64,7 @@ export function debugFreeSlots(
     console.log(`  Start: ${slot.start.toISOString()}`);
     console.log(`  End:   ${slot.end.toISOString()}`);
     console.log(`  Duration: ${hours}h ${mins}m`);
-    console.log('');
+    console.log("");
   });
 }
 
@@ -60,65 +77,89 @@ export const CalendarContext = createContext<CalendarContext>({
   getFreeSlots: async () => [],
 });
 
-export default function CalendarProvider({ children }: { children: React.ReactNode }) {
+export default function CalendarProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [status, requestPermission] = Calendar.useCalendarPermissions();
   const [calendars, setCalendars] = useState<Calendar.Calendar[]>([]);
 
   useEffect(() => {
-    requestPermission()
-      .then((permission) => {
-        getCalendars(permission);
-      })
+    requestPermission().then((permission) => {
+      getCalendars(permission);
+    });
   }, []);
 
-
-  const getCalendars = async (permission: Calendar.PermissionResponse | null) => {
+  const getCalendars = async (
+    permission: Calendar.PermissionResponse | null
+  ) => {
     if (permission?.granted) {
-      const allCalendars = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
-      const userCalendars = allCalendars.filter(cal => cal.allowsModifications === true);
+      const allCalendars = await Calendar.getCalendarsAsync(
+        Calendar.EntityTypes.EVENT
+      );
+      const userCalendars = allCalendars.filter(
+        (cal) => cal.allowsModifications === true
+      );
       setCalendars(userCalendars);
       return userCalendars;
     } else {
       return [];
     }
-  }
+  };
 
   const getEventsFromCalendars = async (startDate: Date, endDate: Date) => {
     if (status?.granted) {
-      const calendarIds = calendars.map(cal => cal.id);
-      const newEvents = await Calendar.getEventsAsync(calendarIds, startDate, endDate);
+      const calendarIds = calendars.map((cal) => cal.id);
+      const newEvents = await Calendar.getEventsAsync(
+        calendarIds,
+        startDate,
+        endDate
+      );
       return newEvents;
     }
     return [];
-  }
+  };
 
-  const createEvent = async (eventStartDate: string, eventEndDate: string, location: string, title: string, notes?: string, url?: string) => {
+  const createEvent = async (
+    eventStartDate: string,
+    eventEndDate: string,
+    location: string,
+    title: string,
+    notes?: string,
+    url?: string
+  ) => {
     const startDate = dayjs.utc(eventStartDate).toDate();
     const endDate = dayjs.utc(eventEndDate).toDate();
-    const eventData: Omit<Partial<Calendar.Event>, 'id' | 'organizer'> = {
+    const eventData: Omit<Partial<Calendar.Event>, "id" | "organizer"> = {
       startDate,
       endDate,
       location,
       notes,
       title,
       url,
-    }
+    };
     await Calendar.createEventInCalendarAsync(eventData);
-  }
+  };
 
-  const getFreeSlots = async (startDate: Date, endDate: Date, calendarIds: string[]) => {
+  const getFreeSlots = async (
+    startDate: Date,
+    endDate: Date,
+    calendarIds: string[]
+  ) => {
     const events = await getEventsFromCalendars(startDate, endDate);
-    const filteredEvents = events.filter(event => calendarIds.includes(event.calendarId));
+    const filteredEvents = events.filter((event) =>
+      calendarIds.includes(event.calendarId)
+    );
     const freeSlots = calculateFreeSlots(filteredEvents, startDate, endDate);
     return freeSlots;
-  }
+  };
 
   const calculateFreeSlots = (
     events: Calendar.Event[],
     startDate: Date,
-    endDate: Date,
+    endDate: Date
   ): TimeSlot[] => {
-
     // Filter out all-day events, convert to TimeSlot, and clamp to range
     const busySlots: TimeSlot[] = events
       .filter((event) => !event.allDay)
@@ -161,20 +202,27 @@ export default function CalendarProvider({ children }: { children: React.ReactNo
     }
 
     return freeSlots;
-  }
+  };
 
   return (
-    <CalendarContext value={{
-      status, calendars, getCalendars, getEventsFromCalendars, createEvent,
-      getFreeSlots,
-    }}>
+    <CalendarContext
+      value={{
+        status,
+        calendars,
+        getCalendars,
+        getEventsFromCalendars,
+        createEvent,
+        getFreeSlots,
+      }}
+    >
       {children}
     </CalendarContext>
-  )
+  );
 }
 
 export const useCalendars = () => {
   const ctx = useContext(CalendarContext);
-  if (!ctx) throw new Error("useCalendars must be used within CalendarProvider");
+  if (!ctx)
+    throw new Error("useCalendars must be used within CalendarProvider");
   return ctx;
-}
+};

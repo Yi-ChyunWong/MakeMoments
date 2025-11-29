@@ -3,8 +3,14 @@ import EventDetailElement from "@/component/EventDetailElement";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
 import EventMap from "@/component/map/EventMap";
-import MapBottomSheet, { MapBottomSheetRef } from "@/component/map/MapBottomSheet";
-import { TimeSlot, debugFreeSlots, useCalendars } from "@/context/CalendarContext";
+import MapBottomSheet, {
+  MapBottomSheetRef,
+} from "@/component/map/MapBottomSheet";
+import {
+  TimeSlot,
+  debugFreeSlots,
+  useCalendars,
+} from "@/context/CalendarContext";
 import { useFilters } from "@/context/FilterContext";
 import { LocationContext } from "@/context/LocationContext";
 import { usePreferences } from "@/context/PreferencesContext";
@@ -88,9 +94,10 @@ export default function index() {
     filterCategories,
     setFilterCategories,
     filterEventSource,
-    filterAvailability
+    filterAvailability,
   } = useFilters();
-  const { useCurrentLocation, selectedCalendars, differentLocation } = usePreferences();
+  const { useCurrentLocation, selectedCalendars, differentLocation } =
+    usePreferences();
   const { calendars, getFreeSlots } = useCalendars();
   const { currLat, currLon } = useContext(LocationContext);
   const numEvents = 30;
@@ -117,12 +124,15 @@ export default function index() {
   const handleMarkerPress = (event: EventDetails) => {
     console.log("Marker pressed with eventid:", event.id);
     setSelectedEvent(event);
-    mapRef.current?.animateToRegion({
-      latitude: event.venue.latitude - 0.005,
-      longitude: event.venue.longitude,
-      latitudeDelta: 0.02,
-      longitudeDelta: 0.02,
-    }, 500);
+    mapRef.current?.animateToRegion(
+      {
+        latitude: event.venue.latitude - 0.005,
+        longitude: event.venue.longitude,
+        latitudeDelta: 0.02,
+        longitudeDelta: 0.02,
+      },
+      500
+    );
 
     bottomSheetRef.current?.snapToIndex(1);
   };
@@ -140,15 +150,20 @@ export default function index() {
   const updateFreeSlots = async () => {
     if (filterAvailability === "Fit to my calendars") {
       const calendarIds = calendars
-        .filter(cal => selectedCalendars.includes(cal.title))
-        .map(cal => cal.id);
-      const slots = await getFreeSlots(filterStartDate, filterEndDate, calendarIds);
+        .filter((cal) => selectedCalendars.includes(cal.title))
+        .map((cal) => cal.id);
+      const slots = await getFreeSlots(
+        filterStartDate,
+        filterEndDate,
+        calendarIds
+      );
       setFreeSlots(slots);
-    } else { // all events
+    } else {
+      // all events
       const slots = [{ start: filterStartDate, end: filterEndDate }];
       setFreeSlots(slots);
     }
-  }
+  };
 
   // get free slots
   useEffect(() => {
@@ -165,7 +180,10 @@ export default function index() {
       const usedLat = useCurrentLocation ? currLat : differentLocation.lat;
       const usedLon = useCurrentLocation ? currLon : differentLocation.lon;
       console.log("Loading events at lat:", usedLat, "lon:", usedLon);
-      console.log("Using current or different location:", useCurrentLocation ? "current" : "different");
+      console.log(
+        "Using current or different location:",
+        useCurrentLocation ? "current" : "different"
+      );
       // Ticketmaster -------------------------------------
       if (filterEventSource.includes("TicketMaster")) {
         // should add startDate ("localStartDateTime") in API call
@@ -267,7 +285,6 @@ export default function index() {
     if (isFilterNearMeEventsSelected()) {
       console.log("Setting filter distance to 30 miles");
       setFilterDistance(30);
-
     } else {
       if (isMapView) {
         handleRecenterMap();
@@ -358,30 +375,50 @@ export default function index() {
     );
   }
 
-
   return (
     <>
       {!isMapView && (
         <SafeAreaView style={styles.container}>
           {logoFilterRow()}
-          <EventCardList events={loadedEvents} isLoading={isLoading} directToNewPage={true} tabName='explore' />
+          <EventCardList
+            events={loadedEvents}
+            isLoading={isLoading}
+            directToNewPage={true}
+            tabName="explore"
+          />
         </SafeAreaView>
       )}
       {isMapView && (
         <>
-          <EventMap storedEvents={loadedEvents} onMarkerPress={handleMarkerPress} mapRef={mapRef}>
+          <EventMap
+            storedEvents={loadedEvents}
+            onMarkerPress={handleMarkerPress}
+            mapRef={mapRef}
+          >
             {logoFilterRow()}
             <Pressable style={styles.locateButton} onPress={handleRecenterMap}>
               <Ionicons name="navigate-circle-outline" size={42} color="black" />
             </Pressable>
           </EventMap>
-          <MapBottomSheet onSnapChange={handleSnapChange} ref={bottomSheetRef} isEmpty={isEmpty} showDetails={selectedEvent !== null}>
+          <MapBottomSheet
+            onSnapChange={handleSnapChange}
+            ref={bottomSheetRef}
+            isEmpty={isEmpty}
+            showDetails={selectedEvent !== null}
+          >
             {selectedEvent === null && (
               <>
-                {console.log("Number of displayed events:", loadedEvents.length)}
-                <Text style={styles.bottomSheetTitle}>Explore Events Near You</Text>
+                {console.log(
+                  "Number of displayed events:",
+                  loadedEvents.length
+                )}
+                <Text style={styles.bottomSheetTitle}>
+                  Explore Events Near You
+                </Text>
                 {loadedEvents.length === 0 && (
-                  <Text style={{ fontSize: 16, marginBottom: 20 }}>There are currently no events in your area.</Text>
+                  <Text style={{ fontSize: 16, marginBottom: 20 }}>
+                    There are currently no events in your area.
+                  </Text>
                 )}
                 {loadedEvents.length > 0 && (
                   <ScrollView
@@ -394,7 +431,10 @@ export default function index() {
                       tabName="explore"
                       directToNewPage={false}
                       handlePress={(event) => {
-                        console.log("Event card pressed with eventid:", event.id);
+                        console.log(
+                          "Event card pressed with eventid:",
+                          event.id
+                        );
                         handleMarkerPress(event);
                       }}
                     />
@@ -404,12 +444,22 @@ export default function index() {
             )}
             {selectedEvent !== null && (
               <>
-                <View style={{ alignItems: "flex-end", paddingHorizontal: 10, zIndex: 50 }}>
+                <View
+                  style={{
+                    alignItems: "flex-end",
+                    paddingHorizontal: 10,
+                    zIndex: 50,
+                  }}
+                >
                   <Pressable onPress={handleCloseDetails}>
                     <Ionicons name="close-circle" size={24} color="black" />
                   </Pressable>
                 </View>
-                <ScrollView style={{marginTop: -40, maxHeight: 450}} ref={detailScrollRef} scrollEnabled={bottomSheetIndex !== 0}>
+                <ScrollView
+                  style={{ marginTop: -40, maxHeight: 450 }}
+                  ref={detailScrollRef}
+                  scrollEnabled={bottomSheetIndex !== 0}
+                >
                   <EventDetailElement event={selectedEvent} titleFirst={true} />
                 </ScrollView>
               </>

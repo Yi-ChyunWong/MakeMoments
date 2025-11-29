@@ -5,14 +5,14 @@ import { useEffect, useState } from "react";
 
 export default function EventDetailPage() {
   const { event: json } = useLocalSearchParams();
-    const [event, setEvent] = useState<EventDetails | null>(null);
-    useEffect(() => {
-      if (typeof json === "string") setEvent(JSON.parse(json));
-    }, [json]);
-    
-    if (!event) {
-      return null;
-    } else {
-      return (<EventDetailElement event={event} />);
-    }
+  const [event, setEvent] = useState<EventDetails | null>(null);
+  useEffect(() => {
+    if (typeof json === "string") setEvent(JSON.parse(json));
+  }, [json]);
+
+  if (!event) {
+    return null;
+  } else {
+    return <EventDetailElement event={event} />;
+  }
 }

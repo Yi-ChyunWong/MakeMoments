@@ -1,16 +1,22 @@
-import { Stack } from 'expo-router'
-import { StyleSheet } from 'react-native'
+import { Stack } from "expo-router";
+import { StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export default function _layout() {
   return (
     <SafeAreaProvider>
       <Stack screenOptions={{ headerShown: true }}>
-        <Stack.Screen name='index' options={{ headerShown: false, headerTitle: "" }}/>
-        <Stack.Screen name='event-detail' options={{ headerTitle: "Event Details" }} />
+        <Stack.Screen
+          name="index"
+          options={{ headerShown: false, headerTitle: "" }}
+        />
+        <Stack.Screen
+          name="event-detail"
+          options={{ headerTitle: "Event Details" }}
+        />
       </Stack>
-    </SafeAreaProvider> 
-  )
+    </SafeAreaProvider>
+  );
 }
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({});

@@ -29,10 +29,13 @@ export default function Index() {
   const [bottomSheetIndex, setBottomSheetIndex] = useState(0);
   const bottomSheetRef = useRef<MapBottomSheetRef>(null);
 
-  const { SavedEvents, RegisteredEvents, PastEvents, isLoading } = useEventStorage();
-  const [displayedEvents, setDisplayedEvents] = useState<EventDetails[]>(SavedEvents);
+  const { SavedEvents, RegisteredEvents, PastEvents, isLoading } =
+    useEventStorage();
+  const [displayedEvents, setDisplayedEvents] =
+    useState<EventDetails[]>(SavedEvents);
 
-  const [bottomSheetTitle, setBottomSheetTitle] = useState<string>("Your Saved Events");
+  const [bottomSheetTitle, setBottomSheetTitle] =
+    useState<string>("Your Saved Events");
   const [isEmpty, setIsEmpty] = useState<boolean>(displayedEvents.length === 0);
 
   const mapRef = useRef<MapView>(null!);
@@ -66,12 +69,15 @@ export default function Index() {
     console.log("Marker pressed with eventid:", event.id);
     setSelectedEvent(event);
 
-    mapRef.current?.animateToRegion({
-      latitude: event.venue.latitude - 0.005,
-      longitude: event.venue.longitude,
-      latitudeDelta: 0.02,
-      longitudeDelta: 0.02,
-    }, 500);
+    mapRef.current?.animateToRegion(
+      {
+        latitude: event.venue.latitude - 0.005,
+        longitude: event.venue.longitude,
+        latitudeDelta: 0.02,
+        longitudeDelta: 0.02,
+      },
+      500
+    );
 
     bottomSheetRef.current?.snapToIndex(1);
   };
@@ -102,7 +108,11 @@ export default function Index() {
       {isMapView && (
         <>
           {/*under isMapView*/}
-          <EventMap storedEvents={displayedEvents} onMarkerPress={handleMarkerPress} mapRef={mapRef}>
+          <EventMap
+            storedEvents={displayedEvents}
+            onMarkerPress={handleMarkerPress}
+            mapRef={mapRef}
+          >
             <LogoRow
               isMapView={isMapView}
               setIsMapView={setIsMapView}
@@ -114,13 +124,24 @@ export default function Index() {
               <Ionicons name="navigate-circle-outline" size={42} color="black" />
             </Pressable>
           </EventMap>
-          <MapBottomSheet onSnapChange={handleSnapChange} ref={bottomSheetRef} isEmpty={isEmpty} showDetails={selectedEvent !== null}>
+          <MapBottomSheet
+            onSnapChange={handleSnapChange}
+            ref={bottomSheetRef}
+            isEmpty={isEmpty}
+            showDetails={selectedEvent !== null}
+          >
             {selectedEvent === null && (
               <>
-                {console.log("Number of displayed events:", displayedEvents.length)}
+                {console.log(
+                  "Number of displayed events:",
+                  displayedEvents.length
+                )}
                 <Text style={styles.bottomSheetTitle}>{bottomSheetTitle}</Text>
                 {displayedEvents.length === 0 && (
-                  <Text style={{ fontSize: 16, marginBottom: 20 }}>You currently have no events in {bottomSheetTitle.toLowerCase()}.</Text>
+                  <Text style={{ fontSize: 16, marginBottom: 20 }}>
+                    You currently have no events in{" "}
+                    {bottomSheetTitle.toLowerCase()}.
+                  </Text>
                 )}
                 {displayedEvents.length > 0 && (
                   <ScrollView
@@ -130,10 +151,13 @@ export default function Index() {
                     <EventCardList
                       events={displayedEvents}
                       isLoading={isLoading}
-                      tabName='you'
+                      tabName="you"
                       directToNewPage={false}
                       handlePress={(event) => {
-                        console.log("Event card pressed with eventid:", event.id);
+                        console.log(
+                          "Event card pressed with eventid:",
+                          event.id
+                        );
                         handleMarkerPress(event);
                       }}
                     />
@@ -143,14 +167,24 @@ export default function Index() {
             )}
             {selectedEvent !== null && (
               <>
-                  <View style={{ alignItems: "flex-end", paddingHorizontal: 10, zIndex: 50 }}>
-                    <Pressable onPress={handleCloseDetails}>
-                      <Ionicons name="close-circle" size={24} color="black" />
-                    </Pressable>
-                  </View>
-                  <ScrollView style={{marginTop: -40, maxHeight: 450}} ref={detailScrollRef} scrollEnabled={bottomSheetIndex !== 0}>
-                    <EventDetailElement event={selectedEvent} titleFirst={true} />
-                  </ScrollView>
+                <View
+                  style={{
+                    alignItems: "flex-end",
+                    paddingHorizontal: 10,
+                    zIndex: 50,
+                  }}
+                >
+                  <Pressable onPress={handleCloseDetails}>
+                    <Ionicons name="close-circle" size={24} color="black" />
+                  </Pressable>
+                </View>
+                <ScrollView
+                  style={{ marginTop: -40, maxHeight: 450 }}
+                  ref={detailScrollRef}
+                  scrollEnabled={bottomSheetIndex !== 0}
+                >
+                  <EventDetailElement event={selectedEvent} titleFirst={true} />
+                </ScrollView>
               </>
             )}
           </MapBottomSheet>
@@ -166,7 +200,12 @@ export default function Index() {
             setInput={setInput}
           />
           <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
-          <EventCardList events={SavedEvents} isLoading={isLoading} directToNewPage={true} tabName='you' />
+          <EventCardList
+            events={SavedEvents}
+            isLoading={isLoading}
+            directToNewPage={true}
+            tabName="you"
+          />
         </SafeAreaView>
       )}
     </>
