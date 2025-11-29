@@ -18,7 +18,13 @@ function formatEventTime(startDateUTC: string, endDateUTC: string): string {
   return `${startTime} - ${endTime}`;
 }
 
-export default function EventCard(event: EventDetails) {
+interface EventCardProps {
+  event: EventDetails;
+  path: "/(explore)/event-detail" | "/(you)/event-detail";
+}
+
+export default function EventCard({ event, path }: EventCardProps) {
+  // export default function EventCard(event: EventDetails) {
   const { name, eventStartDate, eventEndDate, venue, imageLink, id, api } =
     event;
   //Set Default images
@@ -29,7 +35,7 @@ export default function EventCard(event: EventDetails) {
   return (
     <Link
       href={{
-        pathname: "/(explore)/event-detail",
+        pathname: path,
         params: { event: JSON.stringify(event) },
       }}
       style={styles.container}

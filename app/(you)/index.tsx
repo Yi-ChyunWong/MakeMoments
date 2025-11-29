@@ -46,7 +46,7 @@ export default function Index() {
   */
 
   return (
-    <>
+    <SafeAreaView style={styles.container}>
       {isMapView && (
         <>
           <YouMap onMarkerPress={handleMarkerPress}>
@@ -93,7 +93,7 @@ export default function Index() {
         </>
       )}
       {!isMapView && (
-        <SafeAreaView style={styles.container}>
+        <>
           <LogoRow
             isMapView={isMapView}
             setIsMapView={setIsMapView}
@@ -101,10 +101,14 @@ export default function Index() {
             setInput={setInput}
           />
           <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
-          <EventCardList events={SavedEvents} isLoading={isLoading} />
-        </SafeAreaView>
+          <EventCardList
+            events={SavedEvents}
+            isLoading={isLoading}
+            path="/(you)/event-detail"
+          />
+        </>
       )}
-    </>
+    </SafeAreaView>
   );
 }
 

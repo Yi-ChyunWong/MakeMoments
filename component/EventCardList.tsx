@@ -12,11 +12,13 @@ import {
 interface EventCardListProps {
   events: EventDetails[];
   isLoading: boolean;
+  path: "/(explore)/event-detail" | "/(you)/event-detail";
 }
 
 export default function EventCardList({
   events,
   isLoading,
+  path,
 }: EventCardListProps) {
   let display = true;
   let lastDate = "2025-11-12T21:55:00Z";
@@ -46,7 +48,7 @@ export default function EventCardList({
                     {display && (
                       <Text>{dayjs(lastDate).format("MMM DD / dddd")}</Text>
                     )}
-                    <EventCard {...event} />
+                    <EventCard event={event} path={path} />
                   </View>
                 );
               })}

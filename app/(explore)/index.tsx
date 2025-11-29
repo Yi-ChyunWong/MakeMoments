@@ -264,7 +264,11 @@ export default function index() {
           />
         </ScrollView>
       </View>
-      <EventCardList events={loadedEvents} isLoading={isLoading} />
+      <EventCardList
+        events={loadedEvents}
+        isLoading={isLoading}
+        path="/(explore)/event-detail"
+      />
     </SafeAreaView>
   );
 }
