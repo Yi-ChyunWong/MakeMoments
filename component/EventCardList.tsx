@@ -65,6 +65,7 @@ export default function EventCardList({
                   display = true;
                   lastDate = event.eventStartDate;
                 } else if (
+                  lastDate !== ongoingText &&
                   !dayjs(lastDate).isSame(dayjs(event.eventStartDate), "day")
                 ) {
                   display = true;
