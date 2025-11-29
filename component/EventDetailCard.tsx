@@ -38,7 +38,7 @@ interface Props {
   event: EventDetails;
   onSave?: (ev: EventDetails, pressed: boolean) => void;
   onAddToCalendar?: (ev: EventDetails) => void;
-  onRegister?: (url?: string | null) => void;
+  onRegister?: (event: EventDetails, url?: string | null) => void;
   style?: ViewStyle;
   titleFirst?: boolean;
 }
@@ -80,12 +80,23 @@ export default function EventDetailCard({
     url,
     id,
   } = event;
-  const { addEventTo, removeEventFrom, SavedEvents } = useEventStorage();
+  const {
+    addEventTo,
+    removeEventFrom,
+    SavedEvents,
+    RegisteredEvents,
+    PastEvents,
+  } = useEventStorage();
   const [saved, setSaved] = useState(SavedEvents.some((e) => e.id === id));
+  const [registered, setRegistered] = useState(
+    RegisteredEvents.some((e) => e.id === id) ||
+      PastEvents.some((e) => e.id === id)
+  );
   const address = `${addressLine}, ${city}, ${state}`;
   const datetimeText = formatEventTime(eventStartDate, eventEndDate);
-  const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${url ?? ""
-    }`;
+  const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${
+    url ?? ""
+  }`;
   useEffect(() => {
     onSave?.(event, saved);
   }, [saved]);
@@ -133,8 +144,18 @@ export default function EventDetailCard({
 
       {/* CTA row */}
       <View style={styles.ctaRow}>
-        <Pressable style={[styles.ctaButton, !url && styles.ctaButton_disabled]} onPress={() => onRegister?.(url)}>
-          <FontAwesome5 name="ticket-alt" size={18} color="#111" />
+        <Pressable
+          style={[styles.ctaButton, !url && styles.ctaButton_disabled]}
+          onPress={() => {
+            onRegister?.(event, url);
+            setRegistered((r) => true);
+          }}
+        >
+          <FontAwesome5
+            name="ticket-alt"
+            size={18}
+            color={registered ? "#ff6600" : "#111"}
+          />
           <Text style={styles.ctaText}>Register</Text>
         </Pressable>
 
@@ -161,7 +182,10 @@ export default function EventDetailCard({
           <Text style={styles.ctaText}>{saved ? "Saved" : "Save"}</Text>
         </Pressable>
 
-        <Pressable style={[styles.ctaButton, !url && styles.ctaButton_disabled]} onPress={handleShare}>
+        <Pressable
+          style={[styles.ctaButton, !url && styles.ctaButton_disabled]}
+          onPress={handleShare}
+        >
           <Ionicons name="share-outline" size={20} color="#111" />
           <Text style={styles.ctaText}>Share</Text>
         </Pressable>

@@ -3,16 +3,19 @@ import { CalendarContext } from "@/context/CalendarContext";
 import { useEventStorage } from "@/context/EventStorageContext";
 import { EventDetails } from "@/utils/event";
 
-import * as WebBrowser from 'expo-web-browser';
+import * as WebBrowser from "expo-web-browser";
 import { useContext } from "react";
 import { Alert, Linking, ScrollView, StyleSheet, View } from "react-native";
 
 interface EventDetailElementProps {
-  event: EventDetails
+  event: EventDetails;
   titleFirst?: boolean;
 }
 
-export default function EventDetailElement({ event, titleFirst = false }: EventDetailElementProps) {
+export default function EventDetailElement({
+  event,
+  titleFirst = false,
+}: EventDetailElementProps) {
   const { addEventTo, removeEventFrom } = useEventStorage();
   const { createEvent } = useContext(CalendarContext);
 
@@ -33,10 +36,22 @@ export default function EventDetailElement({ event, titleFirst = false }: EventD
   const onAddToCalendar = async (event: EventDetails) => {
     console.log("adding to calendar");
     const location: string = `${event.venue.addressLine}, ${event.venue.city}, ${event.venue.state}`;
-    await createEvent(event.eventStartDate, event.eventEndDate, location, event.name, event.eventNote, event.url);
-  }
+    await createEvent(
+      event.eventStartDate,
+      event.eventEndDate,
+      location,
+      event.name,
+      event.eventNote,
+      event.url
+    );
+  };
 
-  const onRegister = async (url: string | undefined | null) => {
+  const onRegister = async (
+    event: EventDetails,
+    url: string | undefined | null
+  ) => {
+    await addEventTo(event, "registered");
+    console.log("Registered:", event.name);
     if (!url) {
       Alert.alert("This event does not have a URL.");
       return;
@@ -46,12 +61,12 @@ export default function EventDetailElement({ event, titleFirst = false }: EventD
         showTitle: true,
       });
     } catch (error) {
-      console.log('Error opening browser:', error);
+      console.log("Error opening browser:", error);
       // Fallback to Linking if WebBrowser fails
       try {
         await Linking.openURL(url);
       } catch (fallbackError) {
-        console.log('Error', 'Could not open the URL in a browser');
+        console.log("Error", "Could not open the URL in a browser");
       }
     }
   };

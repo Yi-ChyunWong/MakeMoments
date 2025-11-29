@@ -2,6 +2,7 @@ import { EventDetails } from "@/utils/event";
 import dayjs from "dayjs";
 import {
   ActivityIndicator,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,6 +16,8 @@ interface EventCardListProps {
   tabName: "explore" | "you";
   directToNewPage: boolean;
   handlePress?: (event: EventDetails) => void;
+  refreshing: boolean;
+  onRefresh: () => void;
 }
 
 export default function EventCardList({
@@ -23,9 +26,13 @@ export default function EventCardList({
   tabName,
   directToNewPage,
   handlePress,
+  refreshing,
+  onRefresh,
 }: EventCardListProps) {
   let display = true;
-  let lastDate = "2025-11-12T21:55:00Z";
+  const now = new Date().toISOString();
+  let lastDate = dayjs().subtract(1, "day").toISOString();
+  const ongoingText = "Ongoing";
 
   return (
     <>
@@ -37,11 +44,27 @@ export default function EventCardList({
 
       {!isLoading && (
         <View style={styles.eventCardsContainer}>
-          <ScrollView>
+          <ScrollView
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            }
+          >
             <View style={styles.scroll}>
               {events.map((event, index) => {
                 display = false;
                 if (
+                  lastDate !== ongoingText &&
+                  dayjs(event.eventStartDate).isBefore(dayjs(now), "day")
+                ) {
+                  display = true;
+                  lastDate = ongoingText;
+                } else if (
+                  lastDate === ongoingText &&
+                  !dayjs(event.eventStartDate).isBefore(dayjs(now), "day")
+                ) {
+                  display = true;
+                  lastDate = event.eventStartDate;
+                } else if (
                   !dayjs(lastDate).isSame(dayjs(event.eventStartDate), "day")
                 ) {
                   display = true;
@@ -50,7 +73,11 @@ export default function EventCardList({
                 return (
                   <View key={index}>
                     {display && (
-                      <Text>{dayjs(lastDate).format("MMM DD / dddd")}</Text>
+                      <Text style={styles.text}>
+                        {lastDate !== ongoingText
+                          ? dayjs(lastDate).format("MMM DD / dddd")
+                          : lastDate}
+                      </Text>
                     )}
                     <EventCard
                       event={event}
@@ -62,6 +89,7 @@ export default function EventCardList({
                 );
               })}
             </View>
+            <View style={{ height: 100 }}></View>
           </ScrollView>
         </View>
       )}
@@ -107,5 +135,9 @@ const styles = StyleSheet.create({
     height: "100%",
     rowGap: 10,
     marginBottom: 10,
+  },
+  text: {
+    fontWeight: "bold",
+    margin: 5,
   },
 });

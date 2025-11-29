@@ -6,11 +6,7 @@ import EventMap from "@/component/map/EventMap";
 import MapBottomSheet, {
   MapBottomSheetRef,
 } from "@/component/map/MapBottomSheet";
-import {
-  TimeSlot,
-  debugFreeSlots,
-  useCalendars,
-} from "@/context/CalendarContext";
+import { TimeSlot, useCalendars } from "@/context/CalendarContext";
 import { useFilters } from "@/context/FilterContext";
 import { LocationContext } from "@/context/LocationContext";
 import { usePreferences } from "@/context/PreferencesContext";
@@ -25,7 +21,7 @@ import Feather from "@expo/vector-icons/Feather";
 import dayjs from "dayjs";
 import { Link } from "expo-router";
 import Geohash from "latlon-geohash";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import MapView from "react-native-maps";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -79,12 +75,27 @@ function dukeInRange(
   return distance <= milesThreshold;
 }
 
+function freeSlotFilter(event: EventDetails, freeSlots: TimeSlot[]): boolean {
+  for (const slot of freeSlots) {
+    if (
+      dayjs(event.eventStartDate).isAfter(dayjs(slot.start)) &&
+      dayjs(event.eventEndDate).isBefore(dayjs(slot.end))
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export default function index() {
   const [isMapView, setIsMapView] = useState(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadedEvents, setLoadedEvents] = useState<EventDetails[]>([]);
   const [input, setInput] = useState<string>("");
   const [freeSlots, setFreeSlots] = useState<TimeSlot[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshFlag, setRefreshFlag] = useState(0);
   const {
     filterStartDate,
     filterEndDate,
@@ -100,7 +111,7 @@ export default function index() {
     usePreferences();
   const { calendars, getFreeSlots } = useCalendars();
   const { currLat, currLon } = useContext(LocationContext);
-  const numEvents = 30;
+  const numEvents = 40;
 
   const [selectedEvent, setSelectedEvent] = useState<EventDetails | null>(null);
   const [bottomSheetIndex, setBottomSheetIndex] = useState(0);
@@ -111,6 +122,10 @@ export default function index() {
   const mapRef = useRef<MapView>(null!);
 
   const detailScrollRef = useRef<ScrollView>(null);
+
+  const onRefresh = useCallback(() => {
+    setRefreshFlag((f) => f + 1); // changing this reruns the effect
+  }, []);
 
   useEffect(() => {
     if (bottomSheetIndex == 0) {
@@ -171,12 +186,13 @@ export default function index() {
     updateFreeSlots();
   }, [filterAvailability, selectedCalendars, filterStartDate, filterEndDate]);
   // print out free slots
-  debugFreeSlots(freeSlots, filterStartDate, filterEndDate);
+  // debugFreeSlots(freeSlots, filterStartDate, filterEndDate);
 
   // load events
   useEffect(() => {
     const loadEvents = async () => {
       setIsLoading(true);
+      setRefreshing(true);
       const newEvents: EventDetails[] = [];
       const usedLat = useCurrentLocation ? currLat : differentLocation.lat;
       const usedLon = useCurrentLocation ? currLon : differentLocation.lon;
@@ -193,11 +209,7 @@ export default function index() {
           tkFilter = tkFilter.concat(TicketmasterSegment[filter]);
         }
 
-        const geoHash = Geohash.encode(
-          usedLat ?? 35.787743,
-          usedLon ?? -78.644257,
-          9
-        );
+        const geoHash = Geohash.encode(usedLat, usedLon, 9);
         // console.log(filterStartDate, filterEndDate);
         const s = "YYYY-MM-DDTHH:mm:ss[Z]";
         const range = `${dayjs(filterStartDate).utc().format(s)},${dayjs(
@@ -205,9 +217,9 @@ export default function index() {
         )
           .utc()
           .format(s)}`;
-        const json = await request(
-          `${ticketmasterURL}events.json?size=${numEvents}&apikey=${ticketmasterKey}&geoPoint=${geoHash}&radius=${filterDistance}&startEndDateTime=${range}`
-        );
+        const url = `${ticketmasterURL}events.json?size=${numEvents}&apikey=${ticketmasterKey}&geoPoint=${geoHash}&radius=${filterDistance}&startEndDateTime=${range}`;
+        console.log(`ticketmaster: ${url}`);
+        const json = await request(url);
         for (const data of json._embedded?.events ?? []) {
           if (filterHelp(data, tkFilter)) {
             newEvents.push(createTicketmasterEvent(data));
@@ -246,22 +258,28 @@ export default function index() {
       newEvents.sort((a, b) =>
         dayjs(a.eventStartDate).isBefore(dayjs(b.eventStartDate)) ? -1 : 1
       );
-      let temp = newEvents.filter((event) =>
-        event.name.toLowerCase().includes(input.toLowerCase())
-      );
+      console.log(`New Events: ${newEvents.length}`);
+      let temp = newEvents
+        .filter((a) => freeSlotFilter(a, freeSlots))
+        .filter((event) =>
+          event.name.toLowerCase().includes(input.toLowerCase())
+        );
+      console.log(`input: "${input}"`);
+      console.log(freeSlots);
       setLoadedEvents(temp);
-      // console.log(temp.length);
+      console.log(temp.length);
       setIsLoading(false);
+      setRefreshing(false);
     };
     loadEvents();
   }, [
     filterCategories,
     filterDistance,
     filterEventSource,
-    filterStartDate,
-    filterEndDate,
     input,
     useCurrentLocation,
+    freeSlots,
+    refreshFlag,
   ]);
 
   const toggleFilterTodayEvents = () => {
@@ -383,6 +401,8 @@ export default function index() {
             isLoading={isLoading}
             directToNewPage={true}
             tabName="explore"
+            refreshing={refreshing}
+            onRefresh={onRefresh}
           />
         </SafeAreaView>
       )}
@@ -432,6 +452,8 @@ export default function index() {
                         );
                         handleMarkerPress(event);
                       }}
+                      refreshing={refreshing}
+                      onRefresh={onRefresh}
                     />
                   </ScrollView>
                 )}

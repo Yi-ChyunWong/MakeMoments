@@ -1,7 +1,13 @@
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
-import { Category, EventDetails, EventLocation, SegmentName } from "./event";
+import {
+  Category,
+  EventDetails,
+  EventLocation,
+  SegmentName,
+  isSegmentName,
+} from "./event";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -58,10 +64,12 @@ function createEndTime(
   eventStartDate: string, // ISO 8601 date string
   segmentName: keyof typeof DurationEstimate // key into DurationEstimate
 ): string {
-  return dayjs
+  // console.log(segmentName);
+  const a = dayjs
     .utc(eventStartDate)
     .add(DurationEstimate[segmentName], "minute")
     .toISOString();
+  return a;
 }
 
 interface Images {
@@ -70,6 +78,7 @@ interface Images {
 }
 
 export function createTicketmasterEvent(data: any): EventDetails {
+  // console.log(data.name);
   const temp: Images[] = data.images;
   const image = temp.find((i) => i.ratio === "4_3");
   const imageLink =
@@ -90,17 +99,21 @@ export function createTicketmasterEvent(data: any): EventDetails {
 
   const location = data["_embedded"]["venues"][0];
 
-  const segmentName: SegmentName =
-    (data?.classifications?.[0]?.segment?.name as SegmentName) ?? "Unknown";
+  const rawSegmentName = data?.classifications?.[0]?.segment?.name;
+  const segmentName: SegmentName = isSegmentName(rawSegmentName)
+    ? (rawSegmentName as SegmentName)
+    : "Unknown";
+
   const eventStartDate =
     data["dates"]["start"]["dateTime"] ??
     createStartTime(
       data["dates"]["start"]["localDate"],
       data["dates"]["timezone"]
     ); // UTC TIME
+  // console.log(eventStartDate);
   const eventEndDate =
     data["dates"]?.end?.dateTime ?? createEndTime(eventStartDate, segmentName);
-  console.log(data.name);
+  // console.log(eventEndDate);
   const venue: EventLocation = {
     name: location?.name ?? "Unknown",
     postalCode: location?.postalCode ?? "Unknown",

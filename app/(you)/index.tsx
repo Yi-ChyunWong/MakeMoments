@@ -9,7 +9,7 @@ import YouTop from "@/component/you/YouTop";
 import { useEventStorage } from "@/context/EventStorageContext";
 import { EventDetails } from "@/utils/event";
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import MapView from "react-native-maps";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,8 +23,9 @@ export default function Index() {
   const [bottomSheetIndex, setBottomSheetIndex] = useState(0);
   const bottomSheetRef = useRef<MapBottomSheetRef>(null);
 
-  const { SavedEvents, RegisteredEvents, PastEvents, isLoading } =
+  const { SavedEvents, RegisteredEvents, PastEvents, isLoading, reloadAll } =
     useEventStorage();
+
   const [displayedEvents, setDisplayedEvents] =
     useState<EventDetails[]>(SavedEvents);
 
@@ -35,6 +36,12 @@ export default function Index() {
   const mapRef = useRef<MapView>(null!);
 
   const detailScrollRef = useRef<ScrollView>(null);
+
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshFlag, setRefreshFlag] = useState(0);
+  const onRefresh = useCallback(() => {
+    setRefreshFlag((f) => f + 1); // changing this reruns the effect
+  }, []);
 
   useEffect(() => {
     if (bottomSheetIndex == 0) {
@@ -86,6 +93,12 @@ export default function Index() {
     setSelectedEvent(null);
     bottomSheetRef.current?.snapToIndex(0);
   };
+
+  useEffect(() => {
+    setRefreshing(true);
+    reloadAll(input);
+    setRefreshing(false);
+  }, [input, refreshFlag]);
 
   /* 
   Todo: 
@@ -148,6 +161,8 @@ export default function Index() {
                         );
                         handleMarkerPress(event);
                       }}
+                      refreshing={refreshing}
+                      onRefresh={onRefresh}
                     />
                   </ScrollView>
                 )}
@@ -188,12 +203,36 @@ export default function Index() {
             setInput={setInput}
           />
           <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
-          <EventCardList
-            events={SavedEvents}
-            isLoading={isLoading}
-            directToNewPage={true}
-            tabName="you"
-          />
+          {youStatus === 1 && (
+            <EventCardList
+              events={RegisteredEvents}
+              isLoading={isLoading}
+              directToNewPage={true}
+              tabName="you"
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+            />
+          )}
+          {youStatus === 2 && (
+            <EventCardList
+              events={SavedEvents}
+              isLoading={isLoading}
+              directToNewPage={true}
+              tabName="you"
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+            />
+          )}
+          {youStatus === 3 && (
+            <EventCardList
+              events={PastEvents}
+              isLoading={isLoading}
+              directToNewPage={true}
+              tabName="you"
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+            />
+          )}
         </SafeAreaView>
       )}
     </>

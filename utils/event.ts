@@ -47,6 +47,21 @@ export type SegmentName =
   | "Miscellaneous"
   | "Unknown";
 
+const segmentNames: SegmentName[] = [
+  "Sports",
+  "Music",
+  "Arts & Theater",
+  "Arts & Theatre",
+  "Film",
+  "Family",
+  "Miscellaneous",
+  "Unknown",
+];
+
+export function isSegmentName(value: any): value is SegmentName {
+  return segmentNames.includes(value);
+}
+
 export interface EventDetails {
   name: string;
   url?: string;
