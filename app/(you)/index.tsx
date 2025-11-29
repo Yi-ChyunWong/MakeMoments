@@ -1,10 +1,10 @@
-import EventCard from "@/component/EventCard";
 import EventCardList from "@/component/EventCardList";
+import EventDetailElement from "@/component/EventDetailElement";
 import LogoRow from "@/component/LogoRow";
+import EventMap from "@/component/map/EventMap";
 import MapBottomSheet, {
   MapBottomSheetRef,
 } from "@/component/map/MapBottomSheet";
-import YouMap from "@/component/map/you-map";
 import YouTop from "@/component/you/YouTop";
 import { useEventStorage } from "@/context/EventStorageContext";
 import { EventDetails } from "@/utils/event";
@@ -31,6 +31,14 @@ export default function Index() {
 
   const mapRef = useRef<MapView>(null!);
 
+  const detailScrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (bottomSheetIndex == 0) {
+      detailScrollRef.current?.scrollTo({ y: 0, animated: true });
+    }
+  }, [bottomSheetIndex]);
+
   useEffect(() => {
     setIsEmpty(displayedEvents.length === 0);
   }, [displayedEvents]);
@@ -54,13 +62,13 @@ export default function Index() {
     setSelectedEvent(event);
 
     mapRef.current?.animateToRegion({
-      latitude: event.venue.latitude,
+      latitude: event.venue.latitude - 0.005,
       longitude: event.venue.longitude,
       latitudeDelta: 0.02,
       longitudeDelta: 0.02,
     }, 500);
 
-    bottomSheetRef.current?.snapToPosition(300);
+    bottomSheetRef.current?.snapToPosition(450);
   };
 
   const handleSnapChange = (index: number) => {
@@ -85,7 +93,7 @@ export default function Index() {
       {isMapView && (
         <>
           {/*under isMapView*/}
-          <YouMap storedEvents={displayedEvents} onMarkerPress={handleMarkerPress} mapRef={mapRef}>
+          <EventMap storedEvents={displayedEvents} onMarkerPress={handleMarkerPress} mapRef={mapRef}>
             <LogoRow
               isMapView={isMapView}
               setIsMapView={setIsMapView}
@@ -93,8 +101,8 @@ export default function Index() {
               setInput={setInput}
             />
             <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
-          </YouMap>
-          <MapBottomSheet onSnapChange={handleSnapChange} ref={bottomSheetRef} isEmpty={isEmpty}>
+          </EventMap>
+          <MapBottomSheet onSnapChange={handleSnapChange} ref={bottomSheetRef} isEmpty={isEmpty} showDetails={selectedEvent !== null}>
             {selectedEvent === null && (
               <>
                 {console.log("Number of displayed events:", displayedEvents.length)}
@@ -123,22 +131,14 @@ export default function Index() {
             )}
             {selectedEvent !== null && (
               <>
-                <View
-                  style={{
-                    paddingTop: 10,
-                    paddingBottom: 10,
-                  }}
-                >
-                  <View style={{ alignItems: "flex-end" }}>
+                  <View style={{ alignItems: "flex-end", paddingHorizontal: 10, zIndex: 50 }}>
                     <Pressable onPress={handleCloseDetails}>
                       <Ionicons name="close-circle" size={24} color="black" />
                     </Pressable>
                   </View>
-
-                  <EventCard event={selectedEvent} tabName="you" directToNewPage={false} />
-                  {/* <Text>Details for event ID: {selectedEvent?.id}</Text> */}
-
-                </View>
+                  <ScrollView style={{marginTop: -40, maxHeight: 450}} ref={detailScrollRef} scrollEnabled={bottomSheetIndex !== 0}>
+                    <EventDetailElement event={selectedEvent} titleFirst={true} />
+                  </ScrollView>
               </>
             )}
           </MapBottomSheet>

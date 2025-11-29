@@ -9,9 +9,10 @@ import { Alert, Linking, ScrollView, StyleSheet, View } from "react-native";
 
 interface EventDetailElementProps {
   event: EventDetails
+  titleFirst?: boolean;
 }
 
-export default function EventDetailElement({ event }: EventDetailElementProps) {
+export default function EventDetailElement({ event, titleFirst = false }: EventDetailElementProps) {
   const { addEventTo, removeEventFrom } = useEventStorage();
   const { createEvent } = useContext(CalendarContext);
 
@@ -66,6 +67,7 @@ export default function EventDetailElement({ event }: EventDetailElementProps) {
           onSave={onSavePress}
           onAddToCalendar={onAddToCalendar}
           onRegister={onRegister}
+          titleFirst={titleFirst}
         />
       </ScrollView>
     </View>

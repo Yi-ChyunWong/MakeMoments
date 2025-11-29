@@ -7,20 +7,22 @@ interface MapBottomSheetProps {
   children?: React.ReactNode;
   onSnapChange?: (index: number) => void;
   isEmpty?: boolean;
+  showDetails?: boolean;
 }
 
 export interface MapBottomSheetRef {
   snapToIndex: (index: number) => void;
   snapToPosition: (position: number) => void;
   isEmpty?: boolean;
+  showDetails?: boolean;
 }
 
 const MapBottomSheet = forwardRef<MapBottomSheetRef, MapBottomSheetProps>(
-  ({ children, onSnapChange, isEmpty = false }, ref) => {
+  ({ children, onSnapChange, isEmpty = false, showDetails = false }, ref) => {
     const bottomSheetRef = useRef<BottomSheet>(null);
     const snapPoints = useMemo(
-      () => (isEmpty ? [50] : [50, 195]), 
-      [isEmpty]
+      () => (isEmpty ? [50] : showDetails ? [130, 450] : [50, 180]), 
+      [isEmpty, showDetails]
     );
 
     const handleSheetChange = useCallback(

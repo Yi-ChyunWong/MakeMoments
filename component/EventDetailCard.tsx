@@ -40,6 +40,25 @@ interface Props {
   onAddToCalendar?: (ev: EventDetails) => void;
   onRegister?: (url?: string | null) => void;
   style?: ViewStyle;
+  titleFirst?: boolean;
+}
+
+function showEventPoster(imageLink?: string) {
+  return (
+    <View style={styles.posterWrap}>
+      {imageLink ? (
+        <Image
+          source={{ uri: imageLink }}
+          style={styles.poster}
+          resizeMode="cover"
+        />
+      ) : (
+        <View style={[styles.poster, styles.posterPlaceholder]}>
+          <Text style={styles.posterPlaceholderText}>No image</Text>
+        </View>
+      )}
+    </View>
+  );
 }
 
 export default function EventDetailCard({
@@ -48,6 +67,7 @@ export default function EventDetailCard({
   onAddToCalendar,
   onRegister,
   style,
+  titleFirst = false,
 }: Props) {
   const {
     imageLink,
@@ -96,20 +116,7 @@ export default function EventDetailCard({
 
   return (
     <View style={[styles.container, style]}>
-      {/* Poster */}
-      <View style={styles.posterWrap}>
-        {imageLink ? (
-          <Image
-            source={{ uri: imageLink }}
-            style={styles.poster}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={[styles.poster, styles.posterPlaceholder]}>
-            <Text style={styles.posterPlaceholderText}>No image</Text>
-          </View>
-        )}
-      </View>
+      {!titleFirst && showEventPoster(imageLink)}
 
       {/* Organizer */}
       {organizer ? (
@@ -160,6 +167,8 @@ export default function EventDetailCard({
         </Pressable>
       </View>
 
+      {titleFirst && showEventPoster(imageLink)}
+
       {/* Location + map */}
       <View style={styles.locationWrap}>
         <Text style={styles.locationLabel}>{venueName ?? "Location"}</Text>
@@ -170,7 +179,7 @@ export default function EventDetailCard({
           style={styles.mapThumbWrap}
           accessibilityRole="button"
         >
-          {latitude && longitude ? (
+          {latitude && longitude && !titleFirst ? (
             <View style={{ marginTop: 10, marginBottom: 20 }}>
               <MapCompDetail
                 latitude={latitude}
