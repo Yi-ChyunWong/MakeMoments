@@ -7,14 +7,20 @@ import MapBottomSheet, {
 } from "@/component/map/MapBottomSheet";
 import YouTop from "@/component/you/YouTop";
 import { useEventStorage } from "@/context/EventStorageContext";
+import { LocationContext } from "@/context/LocationContext";
+import { usePreferences } from "@/context/PreferencesContext";
 import { EventDetails } from "@/utils/event";
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import MapView from "react-native-maps";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+
 export default function Index() {
+  const { useCurrentLocation, differentLocation } = usePreferences();
+  const { currLat, currLon } = useContext(LocationContext);
+
   const [isMapView, setIsMapView] = useState(false);
   const [youStatus, setYouStatus] = useState(2);
   const [input, setInput] = useState<string>("");
@@ -33,7 +39,6 @@ export default function Index() {
   const [isEmpty, setIsEmpty] = useState<boolean>(displayedEvents.length === 0);
 
   const mapRef = useRef<MapView>(null!);
-
   const detailScrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
@@ -58,7 +63,7 @@ export default function Index() {
       setDisplayedEvents(PastEvents);
     }
     bottomSheetRef.current?.snapToIndex(0);
-  }, [youStatus, RegisteredEvents, SavedEvents, PastEvents]);
+  }, [youStatus]);
 
   const handleMarkerPress = (event: EventDetails) => {
     console.log("Marker pressed with eventid:", event.id);
@@ -74,11 +79,11 @@ export default function Index() {
       500
     );
 
-    bottomSheetRef.current?.snapToPosition(450);
+    bottomSheetRef.current?.snapToIndex(1);
   };
 
   const handleSnapChange = (index: number) => {
-    console.log("Bottom sheet snapped to index:", index);
+    console.log("<<<<!!!!!!!!>>>>Bottom sheet snapped to index:", index);
     setBottomSheetIndex(index);
   };
 
@@ -87,12 +92,16 @@ export default function Index() {
     bottomSheetRef.current?.snapToIndex(0);
   };
 
-  /* 
-  Todo: 
-  Handle Marker Press to render Event Card
-  Handle Bottom Sheet to render Event Details
-  Handle Map to Zoom to event location
-  */
+  const handleRecenterMap = () => {
+    console.log("Recentering map");
+    mapRef.current?.animateToRegion({
+      latitude: useCurrentLocation ? currLat : differentLocation.lat,
+      longitude: useCurrentLocation ? currLon : differentLocation.lon,
+      latitudeDelta: 0.02,
+      longitudeDelta: 0.02,
+    }, 500);
+    handleCloseDetails();
+  };
 
   return (
     <>
@@ -111,6 +120,9 @@ export default function Index() {
               setInput={setInput}
             />
             <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
+            <Pressable style={styles.locateButton} onPress={handleRecenterMap}>
+              <Ionicons name="navigate-circle-outline" size={42} color="black" />
+            </Pressable>
           </EventMap>
           <MapBottomSheet
             onSnapChange={handleSnapChange}
@@ -133,7 +145,7 @@ export default function Index() {
                 )}
                 {displayedEvents.length > 0 && (
                   <ScrollView
-                    scrollEnabled={bottomSheetIndex === 2}
+                    scrollEnabled={bottomSheetIndex > 0}
                     style={{ gap: 20, maxHeight: 450 }}
                   >
                     <EventCardList
@@ -245,5 +257,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     marginBottom: 10,
+  },
+  locateButton: {
+    position: "absolute",
+    top: 150,     // <-- distance under the logoFilterRow
+    right: 5,   // <-- anchored to the right side
+    zIndex: 999, // <-- keep it above the map
+    backgroundColor: "white", // translucent white
+    borderRadius: 30,
+    padding: 6,
+    justifyContent: "center",
+    alignItems: "center",
+
+    // Optional shadow for better visibility
+    shadowColor: "#000",
+    shadowOpacity: 0.4,
+    shadowRadius: 4,
+    elevation: 4,
   },
 });

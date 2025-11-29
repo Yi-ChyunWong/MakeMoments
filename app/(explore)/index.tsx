@@ -109,7 +109,6 @@ export default function index() {
   const [isEmpty, setIsEmpty] = useState<boolean>(loadedEvents.length === 0);
 
   const mapRef = useRef<MapView>(null!);
-
   const detailScrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
@@ -135,11 +134,11 @@ export default function index() {
       500
     );
 
-    bottomSheetRef.current?.snapToPosition(450);
+    bottomSheetRef.current?.snapToIndex(1);
   };
 
   const handleSnapChange = (index: number) => {
-    console.log("Bottom sheet snapped to index:", index);
+    console.log("<<<<!!!!!!!!>>>>Bottom sheet snapped to index:", index);
     setBottomSheetIndex(index);
   };
 
@@ -288,18 +287,21 @@ export default function index() {
       setFilterDistance(30);
     } else {
       if (isMapView) {
-        mapRef.current?.animateToRegion(
-          {
-            latitude: useCurrentLocation ? currLat : differentLocation.lat,
-            longitude: useCurrentLocation ? currLon : differentLocation.lon,
-            latitudeDelta: 0.02,
-            longitudeDelta: 0.02,
-          },
-          500
-        );
+        handleRecenterMap();
       }
       setFilterDistance(15);
     }
+  };
+
+  const handleRecenterMap = () => {
+    console.log("Recentering map");
+    mapRef.current?.animateToRegion({
+      latitude: useCurrentLocation ? currLat : differentLocation.lat,
+      longitude: useCurrentLocation ? currLon : differentLocation.lon,
+      latitudeDelta: 0.02,
+      longitudeDelta: 0.02,
+    }, 500);
+    handleCloseDetails();
   };
 
   const isFilterNearMeEventsSelected = (): boolean => {
@@ -394,6 +396,9 @@ export default function index() {
             mapRef={mapRef}
           >
             {logoFilterRow()}
+            <Pressable style={styles.locateButton} onPress={handleRecenterMap}>
+              <Ionicons name="navigate-circle-outline" size={42} color="black" />
+            </Pressable>
           </EventMap>
           <MapBottomSheet
             onSnapChange={handleSnapChange}
@@ -417,7 +422,7 @@ export default function index() {
                 )}
                 {loadedEvents.length > 0 && (
                   <ScrollView
-                    scrollEnabled={bottomSheetIndex === 2}
+                    scrollEnabled={bottomSheetIndex > 0}
                     style={{ gap: 20, maxHeight: 450 }}
                   >
                     <EventCardList
@@ -494,5 +499,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     marginBottom: 10,
+  },
+  locateButton: {
+    position: "absolute",
+    top: 150,     // <-- distance under the logoFilterRow
+    right: 5,   // <-- anchored to the right side
+    zIndex: 999, // <-- keep it above the map
+    backgroundColor: "white", // translucent white
+    borderRadius: 30,
+    padding: 6,
+    justifyContent: "center",
+    alignItems: "center",
+
+    // Optional shadow for better visibility
+    shadowColor: "#000",
+    shadowOpacity: 0.4,
+    shadowRadius: 4,
+    elevation: 4,
   },
 });
