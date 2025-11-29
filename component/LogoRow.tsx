@@ -93,6 +93,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 8,
     height: 44,
+    zIndex: 88,
   },
   logoRowLeft: {
     flexDirection: "row",

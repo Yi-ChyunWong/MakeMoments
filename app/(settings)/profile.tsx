@@ -3,7 +3,8 @@ import dayjs from 'dayjs';
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Image, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAwareScrollView, KeyboardProvider } from "react-native-keyboard-controller";
 
 export default function ProfileScreen() {
   const { name, about, imageUri, memberSince, setName, setAbout, setImageUri, setMemberSince, clearProfile } = useProfile();
@@ -76,68 +77,76 @@ export default function ProfileScreen() {
     clearProfile();
   }
 
-  return (
-    <View style={styles.safe}>
-      <View style={styles.container}>
-        {/* <Text style={styles.header}>Profile</Text> */}
-
-        <View style={styles.center}>
-          <Pressable onPress={pickImage} style={styles.avatarWrap}>
-            {localImage ? (
-              <Image source={{ uri: localImage }} style={styles.avatar} />
-            ) : (
-              <View style={[styles.avatar, styles.avatarPlaceholder]}>
-                <Text style={styles.avatarPlaceholderText}>Add</Text>
-              </View>
-            )}
-          </Pressable>
-
-          <View style={styles.actionRow}>
-            <View style={{ alignItems: "flex-end", flex: 1 }}>
-              <Pressable style={styles.smallButton} onPress={pickImage}>
-                <Text style={styles.smallText}>Choose</Text>
-              </Pressable>
+  const viewContent = (
+    <View style={styles.container}>
+      <View style={styles.center}>
+        <Pressable onPress={pickImage} style={styles.avatarWrap}>
+          {localImage ? (
+            <Image source={{ uri: localImage }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, styles.avatarPlaceholder]}>
+              <Text style={styles.avatarPlaceholderText}>Add</Text>
             </View>
+          )}
+        </Pressable>
 
-            <View style={{ alignItems: "flex-start", flex: 1 }}>
-              <Pressable style={styles.smallButton} onPress={takePhoto}>
-                <Text style={styles.smallText}>Take Photo</Text>
-              </Pressable>
-            </View>
-
+        <View style={styles.actionRow}>
+          <View style={{ alignItems: "flex-end", flex: 1 }}>
+            <Pressable style={styles.smallButton} onPress={pickImage}>
+              <Text style={styles.smallText}>Choose</Text>
+            </Pressable>
           </View>
-        </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Name</Text>
-          <TextInput value={localName} onChangeText={setLocalName} style={styles.input} />
-        </View>
+          <View style={{ alignItems: "flex-start", flex: 1 }}>
+            <Pressable style={styles.smallButton} onPress={takePhoto}>
+              <Text style={styles.smallText}>Take Photo</Text>
+            </Pressable>
+          </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>About</Text>
-          <TextInput
-            value={localAbout}
-            onChangeText={setLocalAbout}
-            style={[styles.input, { height: 140 }]}
-            multiline
-          />
-        </View>
-
-        <View style={styles.footer}>
-          <Pressable style={styles.clearBtn} onPress={onClear}>
-            <Text style={styles.clearText}>Clear</Text>
-          </Pressable>
-          <Pressable style={styles.saveBtn} onPress={onSave}>
-            <Text style={styles.saveText}>Apply</Text>
-          </Pressable>
         </View>
       </View>
+
+      <View style={styles.field}>
+        <Text style={styles.label}>Name</Text>
+        <TextInput value={localName} onChangeText={setLocalName} style={styles.input} />
+      </View>
+
+      <View style={styles.field}>
+        <Text style={styles.label}>About</Text>
+        <TextInput
+          value={localAbout}
+          onChangeText={setLocalAbout}
+          style={[styles.input, { height: 140 }]}
+          multiline
+        />
+      </View>
+
+      <View style={styles.footer}>
+        <Pressable style={styles.clearBtn} onPress={onClear}>
+          <Text style={styles.clearText}>Clear</Text>
+        </Pressable>
+        <Pressable style={styles.saveBtn} onPress={onSave}>
+          <Text style={styles.saveText}>Apply</Text>
+        </Pressable>
+      </View>
     </View>
+  )
+  if (Platform.OS === 'android') {
+    return viewContent;
+  }
+
+  return (
+    <KeyboardProvider>
+      <KeyboardAwareScrollView
+        bottomOffset={50}
+      >
+        {viewContent}
+      </KeyboardAwareScrollView >
+    </KeyboardProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "white" },
   container: { padding: 16, flex: 1 },
   header: { fontSize: 18, fontWeight: "700", textAlign: "center", marginBottom: 20 },
   center: { alignItems: "center", marginBottom: 30 },
