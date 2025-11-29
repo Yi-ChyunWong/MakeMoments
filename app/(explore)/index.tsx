@@ -1,28 +1,40 @@
 import EventCardList from "@/component/EventCardList";
+import EventDetailElement from "@/component/EventDetailElement";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
+import EventMap from "@/component/map/EventMap";
+import MapBottomSheet, {
+  MapBottomSheetRef,
+} from "@/component/map/MapBottomSheet";
+import {
+  TimeSlot,
+  debugFreeSlots,
+  useCalendars,
+} from "@/context/CalendarContext";
 import { useFilters } from "@/context/FilterContext";
 import { LocationContext } from "@/context/LocationContext";
-import { usePreferences, type Category } from "@/context/PreferencesContext";
+import { usePreferences } from "@/context/PreferencesContext";
 import { DukeEventsSegment, createDukeEvent } from "@/utils/dukeevents";
-import { EventDetails } from "@/utils/event";
+import { Category, EventDetails } from "@/utils/event";
 import {
   TicketmasterSegment,
   createTicketmasterEvent,
 } from "@/utils/ticketmaster";
+import { Ionicons } from "@expo/vector-icons";
 import Feather from "@expo/vector-icons/Feather";
 import dayjs from "dayjs";
 import { Link } from "expo-router";
 import Geohash from "latlon-geohash";
-import { useContext, useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import MapView from "react-native-maps";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const ticketmasterKey = process.env.EXPO_PUBLIC_TICKETMASTER_API_KEY;
 const ticketmasterURL = process.env.EXPO_PUBLIC_TICKETMASTER_ROOT_URL;
 
 async function request(url: string): Promise<Promise<any>> {
-  console.log(url);
+  // console.log(url);
   const response = await fetch(url);
   const json = await response.json();
   if (json.error) {
@@ -72,6 +84,7 @@ export default function index() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadedEvents, setLoadedEvents] = useState<EventDetails[]>([]);
   const [input, setInput] = useState<string>("");
+  const [freeSlots, setFreeSlots] = useState<TimeSlot[]>([]);
   const {
     filterStartDate,
     filterEndDate,
@@ -81,18 +94,97 @@ export default function index() {
     filterCategories,
     setFilterCategories,
     filterEventSource,
+    filterAvailability,
   } = useFilters();
-  const { useCurrentLocation } = usePreferences();
+  const { useCurrentLocation, selectedCalendars, differentLocation } =
+    usePreferences();
+  const { calendars, getFreeSlots } = useCalendars();
   const { currLat, currLon } = useContext(LocationContext);
   const numEvents = 30;
+
+  const [selectedEvent, setSelectedEvent] = useState<EventDetails | null>(null);
+  const [bottomSheetIndex, setBottomSheetIndex] = useState(0);
+  const bottomSheetRef = useRef<MapBottomSheetRef>(null);
+
+  const [isEmpty, setIsEmpty] = useState<boolean>(loadedEvents.length === 0);
+
+  const mapRef = useRef<MapView>(null!);
+
+  const detailScrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (bottomSheetIndex == 0) {
+      detailScrollRef.current?.scrollTo({ y: 0, animated: true });
+    }
+  }, [bottomSheetIndex]);
+
+  useEffect(() => {
+    setIsEmpty(loadedEvents.length === 0);
+  }, [loadedEvents]);
+
+  const handleMarkerPress = (event: EventDetails) => {
+    console.log("Marker pressed with eventid:", event.id);
+    setSelectedEvent(event);
+    mapRef.current?.animateToRegion(
+      {
+        latitude: event.venue.latitude - 0.005,
+        longitude: event.venue.longitude,
+        latitudeDelta: 0.02,
+        longitudeDelta: 0.02,
+      },
+      500
+    );
+
+    bottomSheetRef.current?.snapToPosition(450);
+  };
+
+  const handleSnapChange = (index: number) => {
+    console.log("Bottom sheet snapped to index:", index);
+    setBottomSheetIndex(index);
+  };
+
+  const handleCloseDetails = () => {
+    setSelectedEvent(null);
+    bottomSheetRef.current?.snapToIndex(0);
+  };
+
+  const updateFreeSlots = async () => {
+    if (filterAvailability === "Fit to my calendars") {
+      const calendarIds = calendars
+        .filter((cal) => selectedCalendars.includes(cal.title))
+        .map((cal) => cal.id);
+      const slots = await getFreeSlots(
+        filterStartDate,
+        filterEndDate,
+        calendarIds
+      );
+      setFreeSlots(slots);
+    } else {
+      // all events
+      const slots = [{ start: filterStartDate, end: filterEndDate }];
+      setFreeSlots(slots);
+    }
+  };
+
+  // get free slots
+  useEffect(() => {
+    updateFreeSlots();
+  }, [filterAvailability, selectedCalendars, filterStartDate, filterEndDate]);
+  // print out free slots
+  debugFreeSlots(freeSlots, filterStartDate, filterEndDate);
 
   // load events
   useEffect(() => {
     const loadEvents = async () => {
       setIsLoading(true);
       const newEvents: EventDetails[] = [];
-      const usedLat = useCurrentLocation ? currLat : 35.787743;
-      const usedLon = useCurrentLocation ? currLon : -78.644257;
+      const usedLat = useCurrentLocation ? currLat : differentLocation.lat;
+      const usedLon = useCurrentLocation ? currLon : differentLocation.lon;
+      console.log("Loading events at lat:", usedLat, "lon:", usedLon);
+      console.log(
+        "Using current or different location:",
+        useCurrentLocation ? "current" : "different"
+      );
       // Ticketmaster -------------------------------------
       if (filterEventSource.includes("TicketMaster")) {
         // should add startDate ("localStartDateTime") in API call
@@ -106,7 +198,7 @@ export default function index() {
           usedLon ?? -78.644257,
           9
         );
-        console.log(filterStartDate, filterEndDate);
+        // console.log(filterStartDate, filterEndDate);
         const s = "YYYY-MM-DDTHH:mm:ss[Z]";
         const range = `${dayjs(filterStartDate).utc().format(s)},${dayjs(
           filterEndDate
@@ -135,9 +227,9 @@ export default function index() {
           }
         }
         const now = new Date();
-        console.log("test");
-        console.log(filterEndDate, now);
-        console.log(dayjs(filterEndDate), dayjs(now));
+        // console.log("test");
+        // console.log(filterEndDate, now);
+        // console.log(dayjs(filterEndDate), dayjs(now));
         const future = dayjs(filterEndDate).diff(dayjs(now), "day");
         const json = await request(
           `https://calendar.duke.edu/events/index.json?${filterString}&future_days=${future}&feed_type=simple`
@@ -158,7 +250,7 @@ export default function index() {
         event.name.toLowerCase().includes(input.toLowerCase())
       );
       setLoadedEvents(temp);
-      console.log(temp.length);
+      // console.log(temp.length);
       setIsLoading(false);
     };
     loadEvents();
@@ -169,6 +261,7 @@ export default function index() {
     filterStartDate,
     filterEndDate,
     input,
+    useCurrentLocation,
   ]);
 
   const toggleFilterTodayEvents = () => {
@@ -191,8 +284,20 @@ export default function index() {
 
   const toggleFilterNearMeEvents = () => {
     if (isFilterNearMeEventsSelected()) {
+      console.log("Setting filter distance to 30 miles");
       setFilterDistance(30);
     } else {
+      if (isMapView) {
+        mapRef.current?.animateToRegion(
+          {
+            latitude: useCurrentLocation ? currLat : differentLocation.lat,
+            longitude: useCurrentLocation ? currLon : differentLocation.lon,
+            latitudeDelta: 0.02,
+            longitudeDelta: 0.02,
+          },
+          500
+        );
+      }
       setFilterDistance(15);
     }
   };
@@ -220,56 +325,144 @@ export default function index() {
     return filterCategories.includes(category);
   };
 
+  function logoFilterRow() {
+    return (
+      <>
+        <LogoRow
+          isMapView={isMapView}
+          setIsMapView={setIsMapView}
+          input={input}
+          setInput={setInput}
+        />
+
+        <View style={styles.filterRowContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterRow}
+          >
+            <Link href="/explore-filter" asChild>
+              <Pressable>
+                <Feather name="filter" size={24} color="black" />
+              </Pressable>
+            </Link>
+
+            <FilterButton
+              name="Today"
+              onPress={toggleFilterTodayEvents}
+              isSelected={isFilterTodayEventsSelected()}
+            />
+            <FilterButton
+              name="Near Me"
+              onPress={toggleFilterNearMeEvents}
+              isSelected={isFilterNearMeEventsSelected()}
+            />
+            <FilterButton
+              name="Sports"
+              onPress={() => toggleFilterCategory("Sports")}
+              isSelected={isFilterCategorySelected("Sports")}
+            />
+            <FilterButton
+              name="Food"
+              onPress={() => toggleFilterCategory("Food")}
+              isSelected={isFilterCategorySelected("Food")}
+            />
+          </ScrollView>
+        </View>
+      </>
+    );
+  }
+
   return (
-    <SafeAreaView style={styles.container}>
-      <LogoRow
-        isMapView={isMapView}
-        setIsMapView={setIsMapView}
-        input={input}
-        setInput={setInput}
-      />
-
-      {/* Filter Row */}
-      <View style={styles.filterRowContainer}>
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterRow}
-        >
-          <Link href="/explore-filter" asChild>
-            <Pressable>
-              <Feather name="filter" size={24} color="black" />
-            </Pressable>
-          </Link>
-
-          <FilterButton
-            name="Today"
-            onPress={toggleFilterTodayEvents}
-            isSelected={isFilterTodayEventsSelected()}
+    <>
+      {!isMapView && (
+        <SafeAreaView style={styles.container}>
+          {logoFilterRow()}
+          <EventCardList
+            events={loadedEvents}
+            isLoading={isLoading}
+            directToNewPage={true}
+            tabName="explore"
           />
-          <FilterButton
-            name="Near Me"
-            onPress={toggleFilterNearMeEvents}
-            isSelected={isFilterNearMeEventsSelected()}
-          />
-          <FilterButton
-            name="Sports"
-            onPress={() => toggleFilterCategory("Sports")}
-            isSelected={isFilterCategorySelected("Sports")}
-          />
-          <FilterButton
-            name="Food"
-            onPress={() => toggleFilterCategory("Food")}
-            isSelected={isFilterCategorySelected("Food")}
-          />
-        </ScrollView>
-      </View>
-      <EventCardList
-        events={loadedEvents}
-        isLoading={isLoading}
-        path="/(explore)/event-detail"
-      />
-    </SafeAreaView>
+        </SafeAreaView>
+      )}
+      {isMapView && (
+        <>
+          <EventMap
+            storedEvents={loadedEvents}
+            onMarkerPress={handleMarkerPress}
+            mapRef={mapRef}
+          >
+            {logoFilterRow()}
+          </EventMap>
+          <MapBottomSheet
+            onSnapChange={handleSnapChange}
+            ref={bottomSheetRef}
+            isEmpty={isEmpty}
+            showDetails={selectedEvent !== null}
+          >
+            {selectedEvent === null && (
+              <>
+                {console.log(
+                  "Number of displayed events:",
+                  loadedEvents.length
+                )}
+                <Text style={styles.bottomSheetTitle}>
+                  Explore Events Near You
+                </Text>
+                {loadedEvents.length === 0 && (
+                  <Text style={{ fontSize: 16, marginBottom: 20 }}>
+                    There are currently no events in your area.
+                  </Text>
+                )}
+                {loadedEvents.length > 0 && (
+                  <ScrollView
+                    scrollEnabled={bottomSheetIndex === 2}
+                    style={{ gap: 20, maxHeight: 450 }}
+                  >
+                    <EventCardList
+                      events={loadedEvents}
+                      isLoading={isLoading}
+                      tabName="explore"
+                      directToNewPage={false}
+                      handlePress={(event) => {
+                        console.log(
+                          "Event card pressed with eventid:",
+                          event.id
+                        );
+                        handleMarkerPress(event);
+                      }}
+                    />
+                  </ScrollView>
+                )}
+              </>
+            )}
+            {selectedEvent !== null && (
+              <>
+                <View
+                  style={{
+                    alignItems: "flex-end",
+                    paddingHorizontal: 10,
+                    zIndex: 50,
+                  }}
+                >
+                  <Pressable onPress={handleCloseDetails}>
+                    <Ionicons name="close-circle" size={24} color="black" />
+                  </Pressable>
+                </View>
+                <ScrollView
+                  style={{ marginTop: -40, maxHeight: 450 }}
+                  ref={detailScrollRef}
+                  scrollEnabled={bottomSheetIndex !== 0}
+                >
+                  <EventDetailElement event={selectedEvent} titleFirst={true} />
+                </ScrollView>
+              </>
+            )}
+          </MapBottomSheet>
+        </>
+      )}
+    </>
   );
 }
 
@@ -280,17 +473,6 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     paddingHorizontal: 12,
     backgroundColor: "white",
-  },
-  logoRowLeft: {
-    flexDirection: "row",
-  },
-  logoRowRight: {
-    flexDirection: "row",
-    columnGap: 20,
-  },
-  logo: {
-    width: 32,
-    height: 32,
   },
   filterRowContainer: {
     width: "100%",
@@ -303,13 +485,14 @@ const styles = StyleSheet.create({
     columnGap: 10,
     marginBottom: 10,
   },
-  eventCardsContainer: {
-    flex: 1,
-    width: "100%",
-  },
   scroll: {
     height: "100%",
     rowGap: 10,
+    marginBottom: 10,
+  },
+  bottomSheetTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
     marginBottom: 10,
   },
 });

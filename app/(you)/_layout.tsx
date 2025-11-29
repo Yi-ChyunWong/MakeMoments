@@ -5,8 +5,11 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 export default function _layout() {
   return (
     <SafeAreaProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
+      <Stack screenOptions={{ headerShown: true }}>
+        <Stack.Screen
+          name="index"
+          options={{ headerShown: false, headerTitle: "" }}
+        />
         <Stack.Screen
           name="event-detail"
           options={{ headerTitle: "Event Details" }}

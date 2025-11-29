@@ -1,4 +1,3 @@
-import EventCard from "@/component/EventCard";
 import { EventDetails } from "@/utils/event";
 import dayjs from "dayjs";
 import {
@@ -8,17 +7,22 @@ import {
   Text,
   View,
 } from "react-native";
+import EventCard from "./EventCard";
 
 interface EventCardListProps {
   events: EventDetails[];
   isLoading: boolean;
-  path: "/(explore)/event-detail" | "/(you)/event-detail";
+  tabName: "explore" | "you";
+  directToNewPage: boolean;
+  handlePress?: (event: EventDetails) => void;
 }
 
 export default function EventCardList({
   events,
   isLoading,
-  path,
+  tabName,
+  directToNewPage,
+  handlePress,
 }: EventCardListProps) {
   let display = true;
   let lastDate = "2025-11-12T21:55:00Z";
@@ -48,7 +52,12 @@ export default function EventCardList({
                     {display && (
                       <Text>{dayjs(lastDate).format("MMM DD / dddd")}</Text>
                     )}
-                    <EventCard event={event} path={path} />
+                    <EventCard
+                      event={event}
+                      tabName={tabName}
+                      directToNewPage={directToNewPage}
+                      handlePress={handlePress}
+                    />
                   </View>
                 );
               })}
