@@ -6,14 +6,14 @@ import { StyleSheet, View } from 'react-native';
 import MapView from 'react-native-maps';
 import MapComp from './MapComp';
 
-interface YouMapProps {
+interface EventMapProps {
   storedEvents?: EventDetails[];
   onMarkerPress?: (event: EventDetails) => void;
   mapRef?: React.RefObject<MapView>;
   children?: React.ReactNode;
 }
 
-export default function YouMap( { storedEvents, onMarkerPress, children, mapRef }: YouMapProps ) {
+export default function EventMap( { storedEvents, onMarkerPress, children, mapRef }: EventMapProps ) {
   const { currLat, currLon } = useContext(LocationContext);
   const { differentLocation, useCurrentLocation } = usePreferences();
 

@@ -166,7 +166,7 @@ export default function SettingIndexPage() {
 
                   <Pressable
                     onPress={() => {
-                      setDifferentLocation(null);
+                      setDifferentLocation(fallbackLocation);
                       setEditingLocation(fallbackLocation);
                       setSuggestions([]);
                     }}
