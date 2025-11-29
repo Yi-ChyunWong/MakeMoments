@@ -19,7 +19,6 @@ interface CalendarContext {
   getEventsFromCalendars: (
     startDate: Date,
     endDate: Date,
-    calendarIds: string[]
   ) => Promise<Calendar.Event[]>;
 
   createEvent: (
@@ -111,6 +110,9 @@ export default function CalendarProvider({
   const getEventsFromCalendars = async (startDate: Date, endDate: Date) => {
     if (status?.granted) {
       const calendarIds = calendars.map((cal) => cal.id);
+      if (calendarIds.length === 0) {
+        return [];
+      }
       const newEvents = await Calendar.getEventsAsync(
         calendarIds,
         startDate,

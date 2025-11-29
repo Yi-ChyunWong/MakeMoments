@@ -90,7 +90,7 @@ function freeSlotFilter(event: EventDetails, freeSlots: TimeSlot[]): boolean {
 }
 
 export default function index() {
-  const [isMapView, setIsMapView] = useState(false);
+  const [isMapView, setIsMapView] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadedEvents, setLoadedEvents] = useState<EventDetails[]>([]);
   const [input, setInput] = useState<string>("");
@@ -259,15 +259,19 @@ export default function index() {
         dayjs(a.eventStartDate).isBefore(dayjs(b.eventStartDate)) ? -1 : 1
       );
       console.log(`New Events: ${newEvents.length}`);
-      let temp = newEvents
-        .filter((a) => freeSlotFilter(a, freeSlots))
-        .filter((event) =>
-          event.name.toLowerCase().includes(input.toLowerCase())
-        );
-      console.log(`input: "${input}"`);
-      console.log(freeSlots);
-      setLoadedEvents(temp);
-      console.log(temp.length);
+      if (input.length > 0) {
+        let temp = newEvents
+          .filter((a) => freeSlotFilter(a, freeSlots))
+          .filter((event) =>
+            event.name.toLowerCase().includes(input.toLowerCase())
+          );
+        console.log(`input: "${input}"`);
+        console.log(freeSlots);
+        setLoadedEvents(temp);
+        console.log(temp.length);
+      } else {
+        setLoadedEvents(newEvents);
+      }
       setIsLoading(false);
       setRefreshing(false);
     };
