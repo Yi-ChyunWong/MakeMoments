@@ -9,7 +9,7 @@ interface CategoryChipProps {
 
 export default function CategoryChip({ categoryName, categories, setCategories }: CategoryChipProps) {
 
-  const selected = categories.includes(categoryName);
+  const selected = categories.includes(categoryName) || categories.includes("All");
 
   const toggleCategory = (category: Category) => {
     if (category === 'All') {

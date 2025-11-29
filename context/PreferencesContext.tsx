@@ -1,4 +1,4 @@
-import { Availability, Category, EventSource } from "@/utils/event";
+import { ALL_CATEGORIES, Availability, Category, EventSource } from "@/utils/event";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getCalendars } from "expo-localization";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
@@ -44,7 +44,7 @@ const STORAGE_KEY = "makeMoments:preferences";
 
 const DEFAULT_PREFERENCES = {
   distance: 50,
-  categories: [] as Category[],
+  categories: ALL_CATEGORIES,
   useCurrentLocation: true,
   differentLocation: {
     city: "Durham",

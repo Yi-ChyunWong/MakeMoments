@@ -30,11 +30,18 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
         setIsReady(true);
         return;
       }
+      try {
+        const loc = await Location.getCurrentPositionAsync({});
+        setCurrLat(loc.coords.latitude);
+        setCurrLon(loc.coords.longitude);
+        setIsReady(true);
+      } catch (e) {
+        console.log("Error getting position async:", e);
+        setCurrLat(35.994034);
+        setCurrLon(-78.898621);
+        setIsReady(true);
+      }
 
-      const loc = await Location.getCurrentPositionAsync({});
-      setCurrLat(loc.coords.latitude);
-      setCurrLon(loc.coords.longitude);
-      setIsReady(true);
     })();
   }, []);
 

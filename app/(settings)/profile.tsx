@@ -1,12 +1,12 @@
+import { useProfile } from "@/context/ProfileContext";
+import dayjs from 'dayjs';
 import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { useProfile } from "@/context/ProfileContext";
-import { useRouter } from "expo-router";
-
 export default function ProfileScreen() {
-  const { name, about, imageUri, setName, setAbout, setImageUri, clearProfile } = useProfile();
+  const { name, about, imageUri, memberSince, setName, setAbout, setImageUri, setMemberSince, clearProfile } = useProfile();
 
   const [localName, setLocalName] = useState(name);
   const [localAbout, setLocalAbout] = useState(about ?? "");
@@ -65,6 +65,9 @@ export default function ProfileScreen() {
     setName(localName || "Unnamed");
     setAbout(localAbout || null);
     setImageUri(localImage ?? null);
+    if (!memberSince) {
+      setMemberSince(dayjs().format('MMM DD, YYYY'));
+    }
     Alert.alert("Saved", "Your profile was updated.");
     router.replace("/(settings)");
   }
@@ -90,18 +93,18 @@ export default function ProfileScreen() {
           </Pressable>
 
           <View style={styles.actionRow}>
-            <View style={{alignItems: "flex-end", flex: 1}}>
+            <View style={{ alignItems: "flex-end", flex: 1 }}>
               <Pressable style={styles.smallButton} onPress={pickImage}>
                 <Text style={styles.smallText}>Choose</Text>
               </Pressable>
             </View>
-            
-            <View style={{alignItems: "flex-start", flex: 1}}>
+
+            <View style={{ alignItems: "flex-start", flex: 1 }}>
               <Pressable style={styles.smallButton} onPress={takePhoto}>
                 <Text style={styles.smallText}>Take Photo</Text>
               </Pressable>
             </View>
-            
+
           </View>
         </View>
 
@@ -148,7 +151,7 @@ const styles = StyleSheet.create({
 
   field: { marginBottom: 16 },
   label: { fontSize: 14, color: "#333", marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: "#eee", borderRadius: 8, padding: 12, fontSize: 14 },
+  input: { borderWidth: 1, borderColor: "#eee", borderRadius: 8, padding: 12, fontSize: 14, textAlignVertical: 'top' },
 
   footer: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 24 },
   clearBtn: { padding: 12 },
