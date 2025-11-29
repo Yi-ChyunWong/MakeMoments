@@ -3,6 +3,7 @@ import EventDetailElement from "@/component/EventDetailElement";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
 import EventMap from "@/component/map/EventMap";
+import LocateButton from "@/component/map/LocateButton";
 import MapBottomSheet, {
   MapBottomSheetRef,
 } from "@/component/map/MapBottomSheet";
@@ -416,9 +417,7 @@ export default function index() {
             mapRef={mapRef}
           >
             {logoFilterRow()}
-            <Pressable style={styles.locateButton} onPress={handleRecenterMap}>
-              <Ionicons name="navigate-circle-outline" size={42} color="black" />
-            </Pressable>
+            <LocateButton style={styles.locateButton} onPress={handleRecenterMap} />
           </EventMap>
           <MapBottomSheet
             onSnapChange={handleSnapChange}
@@ -524,19 +523,8 @@ const styles = StyleSheet.create({
   },
   locateButton: {
     position: "absolute",
-    top: 150,     // <-- distance under the logoFilterRow
+    top: 156,     // <-- distance under the logoFilterRow
     right: 5,   // <-- anchored to the right side
     zIndex: 999, // <-- keep it above the map
-    backgroundColor: "white", // translucent white
-    borderRadius: 30,
-    padding: 6,
-    justifyContent: "center",
-    alignItems: "center",
-
-    // Optional shadow for better visibility
-    shadowColor: "#000",
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
-    elevation: 4,
   },
 });

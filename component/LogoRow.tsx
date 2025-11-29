@@ -1,6 +1,6 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useRef, useState } from "react";
-import { Pressable, StyleSheet, TextInput, View, Image, Text, ViewStyle } from "react-native";
+import { Image, Pressable, StyleSheet, Text, TextInput, View, ViewStyle } from "react-native";
 
 interface Props {
   isMapView: boolean;

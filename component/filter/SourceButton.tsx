@@ -1,4 +1,5 @@
-import dukeIcon from "@/assets/filter_icons/duke_icon.png";
+// import dukeIcon from "@/assets/filter_icons/duke_icon.png";
+import dukeIcon from "@/assets/filter_icons/duke_logo.png";
 import ticketMasterIcon from "@/assets/filter_icons/ticketmaster-icon.png";
 import { EventSource } from "@/utils/event";
 import {
@@ -44,7 +45,7 @@ export default function SourceButton({
         style={[styles.rowContainer, isSelected && styles.containerSelected]}
       >
         <View>
-          <Image source={sourceMap[name]} style={styles.icon} />
+          <Image source={sourceMap[name]} style={styles.icon} resizeMode='contain' />
         </View>
         <View style={{ paddingTop: 2 }}>
           <Text style={[styles.text]}>{name}</Text>

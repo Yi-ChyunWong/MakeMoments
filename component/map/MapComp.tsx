@@ -8,7 +8,7 @@ interface MapCompProps {
   latitude: number;
   longitude: number;
   onMarkerPress?: (event: EventDetails) => void;
-  events?:EventDetails[];
+  events?: EventDetails[];
   mapRef?: React.RefObject<MapView>;
   children?: React.ReactNode;
 }
@@ -57,8 +57,8 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,  
-    justifyContent: 'flex-start',    
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'flex-start',
     alignItems: 'center',
     pointerEvents: 'box-none',
   },
