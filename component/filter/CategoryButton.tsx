@@ -1,10 +1,10 @@
-import { Pressable, StyleSheet, Text, View, Image, ImageSourcePropType } from 'react-native'
-import techIcon from "@/assets/filter_icons/tech.png";
-import concertIcon from "@/assets/filter_icons/concert.png";
 import aiIcon from "@/assets/filter_icons/ai.png";
-import movieIcon from "@/assets/filter_icons/movie.png";
 import artIcon from "@/assets/filter_icons/art.png";
+import concertIcon from "@/assets/filter_icons/concert.png";
+import movieIcon from "@/assets/filter_icons/movie.png";
+import techIcon from "@/assets/filter_icons/tech.png";
 import wellnessIcon from "@/assets/filter_icons/wellness.png";
+import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 
 type categoryType = "tech" | "concert" | "ai" | "movie" | 'art' | "wellness";
 interface CategoryButtonProps {
@@ -25,8 +25,8 @@ function formatFloat(n: number, decimal: number) {
   return Number.isInteger(n) ? n.toString() : n.toFixed(decimal);
 }
 
-export default function CategoryButton({name, eventNumber}: CategoryButtonProps) {
-  
+export default function CategoryButton({ name, eventNumber }: CategoryButtonProps) {
+
   return (
     <Pressable style={styles.container}>
       <View style={styles.row}>

@@ -1,3 +1,4 @@
+import { EventDetails } from '@/utils/event';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
@@ -6,17 +7,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 interface MapCompProps {
   latitude: number;
   longitude: number;
-  onMarkerPress?: (eventid: string) => void;
-  eventLocations?: { eventid: string; latitude: number; longitude: number }[];
+  onMarkerPress?: (event: EventDetails) => void;
+  events?:EventDetails[];
+  mapRef?: React.RefObject<MapView>;
   children?: React.ReactNode;
 }
 
-export default function MapComp({ latitude, longitude, onMarkerPress, eventLocations, children }: MapCompProps) {
+export default function MapComp({ latitude, longitude, onMarkerPress, events, children, mapRef }: MapCompProps) {
   console.log("MapComp rendering with latitude:", latitude, "longitude:", longitude);
   return (
     <View style={styles.container}>
       <MapView
         provider={PROVIDER_GOOGLE}
+        ref={mapRef}
         style={styles.map}
         region={{
           latitude,
@@ -26,11 +29,14 @@ export default function MapComp({ latitude, longitude, onMarkerPress, eventLocat
         }}
         showsUserLocation={true}
       >
-        {eventLocations?.map((location, index) => (
+        {events?.map((event, index) => (
           <Marker
             key={index}
-            coordinate={location}
-            onPress={() => onMarkerPress?.(location.eventid)}
+            coordinate={{
+              latitude: event.venue.latitude,
+              longitude: event.venue.longitude,
+            }}
+            onPress={() => onMarkerPress?.(event)}
           />
         ))}
       </MapView>

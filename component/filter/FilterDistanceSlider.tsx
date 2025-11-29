@@ -1,5 +1,3 @@
-import { useFilters } from "@/context/FilterContext";
-import { usePreferences } from "@/context/PreferencesContext";
 import Slider from "@react-native-community/slider";
 import { StyleSheet, View, ViewStyle } from "react-native";
 
@@ -30,6 +28,6 @@ export default function FilterDistanceSlider({ distance, setDistance, style }: F
 }
 
 const styles = StyleSheet.create({
-  wrap: {width: '100%'},
+  wrap: { width: '100%' },
   slider: { height: 40 },
 });

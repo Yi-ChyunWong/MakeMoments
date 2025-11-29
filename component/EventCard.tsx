@@ -2,8 +2,10 @@ import { usePreferences } from "@/context/PreferencesContext";
 import { EventDetails } from "@/utils/event";
 import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import { formatInTimeZone } from "date-fns-tz";
-import { Link } from "expo-router";
+import { useRouter } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import EventDetailElement from "./EventDetailElement";
 
 function formatEventTime(startDateUTC: string, endDateUTC: string): string {
   const { timezone } = usePreferences();
@@ -18,61 +20,88 @@ function formatEventTime(startDateUTC: string, endDateUTC: string): string {
   return `${startTime} - ${endTime}`;
 }
 
-export default function EventCard(event: EventDetails) {
+interface EventCardProps {
+  event: EventDetails;
+  tabName: "explore" | "you";
+  directToNewPage: boolean;
+  handlePress?: (event: EventDetails) => void;
+}
+
+export default function EventCard({ event, tabName, directToNewPage, handlePress }: EventCardProps) {
   const { name, eventStartDate, eventEndDate, venue, imageLink, id, api } =
     event;
+  const [showDetails, setShowDetails] = useState<boolean>(false);
   //Set Default images
   const eventImage = imageLink
     ? { uri: imageLink }
     : require("@/assets/images/default-event-image.png");
+  const router = useRouter();
+
+  useEffect(() => {
+    setShowDetails(false);
+  }, [event]);
+
+  if (showDetails && !directToNewPage) {
+    console.log("show details is true");
+    return (
+      <EventDetailElement event={event} />
+    )
+  }
 
   return (
-    <Link
-      href={{
-        pathname: "/(explore)/event-detail",
-        params: { event: JSON.stringify(event) },
+    <Pressable
+      style={({ pressed }) => [
+        styles.container,
+        pressed && styles.pressed,
+      ]}
+      onPress={() => {
+        handlePress && handlePress(event);
+        if (directToNewPage) {
+          router.push({
+            pathname: `/(${tabName})/event-detail`,
+            params: { event: JSON.stringify(event) }
+          })
+        } else {
+          setShowDetails(true);
+        }
       }}
-      style={styles.container}
-      asChild
     >
-      <Pressable style={({ pressed }) => [pressed && styles.pressed]}>
-        <Image
-          source={eventImage}
-          style={styles.imagestyle}
-          resizeMode="cover"
-        />
+      <Image
+        source={eventImage}
+        style={styles.imagestyle}
+        resizeMode="cover"
+      />
 
-        <View style={styles.cardContent}>
-          {/* Title */}
-          <Text style={styles.title} numberOfLines={2} ellipsizeMode="tail">
-            {name}
-          </Text>
+      <View style={styles.cardContent}>
+        {/* Title */}
+        <Text style={styles.title} numberOfLines={2} ellipsizeMode="tail">
+          {name}
+        </Text>
 
-          {/* Time and location */}
-          <View style={styles.detailsRow}>
-            <View style={styles.detailsIconTime}>
-              <MaterialIcons name="schedule" size={14} />
-              <Text style={styles.detailsTextTime}>
-                {formatEventTime(eventStartDate, eventEndDate)}
+        {/* Time and location */}
+        <View style={styles.detailsRow}>
+          <View style={styles.detailsIconTime}>
+            <MaterialIcons name="schedule" size={14} />
+            <Text style={styles.detailsTextTime}>
+              {formatEventTime(eventStartDate, eventEndDate)}
+            </Text>
+          </View>
+
+          {venue.name ? (
+            <View style={styles.detailsIconLocation}>
+              <FontAwesome name="map-marker" size={14} />
+              <Text
+                style={styles.detailsTextLocation}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {venue.name}
               </Text>
             </View>
-
-            {venue.name ? (
-              <View style={styles.detailsIconLocation}>
-                <FontAwesome name="map-marker" size={14} />
-                <Text
-                  style={styles.detailsTextLocation}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {venue.name}
-                </Text>
-              </View>
-            ) : null}
-          </View>
+          ) : null}
         </View>
-      </Pressable>
-    </Link>
+      </View>
+    </Pressable>
   );
 }
 

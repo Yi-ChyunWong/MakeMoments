@@ -9,6 +9,7 @@ import {
 import { formatInTimeZone } from "date-fns-tz";
 import { useEffect, useState } from "react";
 import {
+  Alert,
   Image,
   Linking,
   Pressable,
@@ -39,6 +40,25 @@ interface Props {
   onAddToCalendar?: (ev: EventDetails) => void;
   onRegister?: (url?: string | null) => void;
   style?: ViewStyle;
+  titleFirst?: boolean;
+}
+
+function showEventPoster(imageLink?: string) {
+  return (
+    <View style={styles.posterWrap}>
+      {imageLink ? (
+        <Image
+          source={{ uri: imageLink }}
+          style={styles.poster}
+          resizeMode="cover"
+        />
+      ) : (
+        <View style={[styles.poster, styles.posterPlaceholder]}>
+          <Text style={styles.posterPlaceholderText}>No image</Text>
+        </View>
+      )}
+    </View>
+  );
 }
 
 export default function EventDetailCard({
@@ -47,6 +67,7 @@ export default function EventDetailCard({
   onAddToCalendar,
   onRegister,
   style,
+  titleFirst = false,
 }: Props) {
   const {
     imageLink,
@@ -63,16 +84,18 @@ export default function EventDetailCard({
   const [saved, setSaved] = useState(SavedEvents.some((e) => e.id === id));
   const address = `${addressLine}, ${city}, ${state}`;
   const datetimeText = formatEventTime(eventStartDate, eventEndDate);
-
+  const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${url ?? ""
+    }`;
   useEffect(() => {
     onSave?.(event, saved);
   }, [saved]);
 
   async function handleShare() {
+    if (!url) {
+      Alert.alert("This event does not have a URL.");
+      return;
+    }
     try {
-      const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${
-        url ?? ""
-      }`;
       await Share.share({ message, url });
     } catch (err) {
       console.warn("Share failed", err);
@@ -93,20 +116,7 @@ export default function EventDetailCard({
 
   return (
     <View style={[styles.container, style]}>
-      {/* Poster */}
-      <View style={styles.posterWrap}>
-        {imageLink ? (
-          <Image
-            source={{ uri: imageLink }}
-            style={styles.poster}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={[styles.poster, styles.posterPlaceholder]}>
-            <Text style={styles.posterPlaceholderText}>No image</Text>
-          </View>
-        )}
-      </View>
+      {!titleFirst && showEventPoster(imageLink)}
 
       {/* Organizer */}
       {organizer ? (
@@ -123,7 +133,7 @@ export default function EventDetailCard({
 
       {/* CTA row */}
       <View style={styles.ctaRow}>
-        <Pressable style={styles.ctaButton} onPress={() => onRegister?.(url)}>
+        <Pressable style={[styles.ctaButton, !url && styles.ctaButton_disabled]} onPress={() => onRegister?.(url)}>
           <FontAwesome5 name="ticket-alt" size={18} color="#111" />
           <Text style={styles.ctaText}>Register</Text>
         </Pressable>
@@ -151,11 +161,13 @@ export default function EventDetailCard({
           <Text style={styles.ctaText}>{saved ? "Saved" : "Save"}</Text>
         </Pressable>
 
-        <Pressable style={styles.ctaButton} onPress={handleShare}>
+        <Pressable style={[styles.ctaButton, !url && styles.ctaButton_disabled]} onPress={handleShare}>
           <Ionicons name="share-outline" size={20} color="#111" />
           <Text style={styles.ctaText}>Share</Text>
         </Pressable>
       </View>
+
+      {titleFirst && showEventPoster(imageLink)}
 
       {/* Location + map */}
       <View style={styles.locationWrap}>
@@ -167,7 +179,7 @@ export default function EventDetailCard({
           style={styles.mapThumbWrap}
           accessibilityRole="button"
         >
-          {latitude && longitude ? (
+          {latitude && longitude && !titleFirst ? (
             <View style={{ marginTop: 10, marginBottom: 20 }}>
               <MapCompDetail
                 latitude={latitude}
@@ -254,6 +266,10 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     gap: 6,
     minHeight: 80,
+  },
+
+  ctaButton_disabled: {
+    opacity: 0.6,
   },
 
   ctaText: {

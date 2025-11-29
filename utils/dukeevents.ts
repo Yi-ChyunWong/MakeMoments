@@ -1,5 +1,4 @@
-import { Category } from "@/context/PreferencesContext";
-import { EventDetails } from "./event";
+import { Category, EventDetails } from "./event";
 
 export const DukeEventsSegment: Record<Category, string[]> = {
   All: [],
@@ -145,8 +144,8 @@ export function createDukeEvent(data: any): EventDetails {
       city: "Durham",
       state: "North Carolina",
       addressLine: "401 Chapel Drive",
-      longitude: -36.002,
-      latitude: -78.94,
+      longitude: -78.94,
+      latitude: 36.002,
     },
     api: "dukeevents",
     id: data["id"],

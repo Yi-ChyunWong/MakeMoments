@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect } from 'react'
-import { Category, usePreferences, type EventSource, type Availability } from './PreferencesContext';
-import { useState } from 'react';
+import { Availability, Category, EventSource } from '@/utils/event';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { usePreferences } from './PreferencesContext';
 
 export interface Filters {
   filterStartDate: Date;
@@ -24,18 +24,18 @@ export interface Filters {
 
 export const FilterContext = createContext<Filters | undefined>(undefined);
 
-export default function FilterContextProvider({children}: {children: React.ReactNode}) {
+export default function FilterContextProvider({ children }: { children: React.ReactNode }) {
   const now = new Date();
   const [filterStartDate, setFilterStartDate] = useState<Date>(now);
-  
+
   const end = new Date(now);
   end.setDate(end.getDate() + 7);
   const [filterEndDate, setFilterEndDate] = useState<Date>(end);
-  
+
   const [filterDistance, setFilterDistance] = useState<number>(30);
 
   // init eventSource with all
-  const [filterEventSource, setFilterEventSource] = useState<EventSource[]>(["Duke", "Eventbrite", "TicketMaster"]);
+  const [filterEventSource, setFilterEventSource] = useState<EventSource[]>(["Duke", "TicketMaster"]);
 
 
   // init categories with preference settings
