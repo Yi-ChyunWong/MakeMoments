@@ -259,7 +259,7 @@ export default function index() {
         dayjs(a.eventStartDate).isBefore(dayjs(b.eventStartDate)) ? -1 : 1
       );
       console.log(`New Events: ${newEvents.length}`);
-      if (input.length > 0) {
+      if (freeSlots.length > 0) {
         let temp = newEvents
           .filter((a) => freeSlotFilter(a, freeSlots))
           .filter((event) =>
@@ -318,12 +318,15 @@ export default function index() {
 
   const handleRecenterMap = () => {
     console.log("Recentering map");
-    mapRef.current?.animateToRegion({
-      latitude: useCurrentLocation ? currLat : differentLocation.lat,
-      longitude: useCurrentLocation ? currLon : differentLocation.lon,
-      latitudeDelta: 0.02,
-      longitudeDelta: 0.02,
-    }, 500);
+    mapRef.current?.animateToRegion(
+      {
+        latitude: useCurrentLocation ? currLat : differentLocation.lat,
+        longitude: useCurrentLocation ? currLon : differentLocation.lon,
+        latitudeDelta: 0.02,
+        longitudeDelta: 0.02,
+      },
+      500
+    );
     handleCloseDetails();
   };
 
@@ -421,7 +424,10 @@ export default function index() {
             mapRef={mapRef}
           >
             {logoFilterRow()}
-            <LocateButton style={styles.locateButton} onPress={handleRecenterMap} />
+            <LocateButton
+              style={styles.locateButton}
+              onPress={handleRecenterMap}
+            />
           </EventMap>
           <MapBottomSheet
             onSnapChange={handleSnapChange}
@@ -527,8 +533,8 @@ const styles = StyleSheet.create({
   },
   locateButton: {
     position: "absolute",
-    top: 156,     // <-- distance under the logoFilterRow
-    right: 5,   // <-- anchored to the right side
+    top: 156, // <-- distance under the logoFilterRow
+    right: 5, // <-- anchored to the right side
     zIndex: 999, // <-- keep it above the map
   },
 });
