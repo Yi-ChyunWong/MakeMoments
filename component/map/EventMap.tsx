@@ -23,7 +23,7 @@ export default function EventMap( { storedEvents, onMarkerPress, children, mapRe
   console.log("Using current or different location:", useCurrentLocation ? "current" : "different");
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} pointerEvents='box-none'>
       <MapComp latitude={safeLat} longitude={safeLon} onMarkerPress={onMarkerPress} events={storedEvents} mapRef={mapRef} children={children}>
       </MapComp>
     </View>
