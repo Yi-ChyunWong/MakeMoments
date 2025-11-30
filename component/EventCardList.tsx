@@ -33,6 +33,7 @@ export default function EventCardList({
   const now = new Date().toISOString();
   let lastDate = dayjs().subtract(1, "day").toISOString();
   const ongoingText = "Ongoing";
+  const pastText = "Past";
 
   return (
     <>
@@ -52,30 +53,69 @@ export default function EventCardList({
             <View style={styles.scroll}>
               {events.map((event, index) => {
                 display = false;
-                if (
-                  lastDate !== ongoingText &&
-                  dayjs(event.eventStartDate).isBefore(dayjs(now), "day")
-                ) {
-                  display = true;
-                  lastDate = ongoingText;
-                } else if (
-                  lastDate === ongoingText &&
-                  !dayjs(event.eventStartDate).isBefore(dayjs(now), "day")
-                ) {
-                  display = true;
-                  lastDate = event.eventStartDate;
-                } else if (
-                  lastDate !== ongoingText &&
-                  !dayjs(lastDate).isSame(dayjs(event.eventStartDate), "day")
-                ) {
-                  display = true;
-                  lastDate = event.eventStartDate;
+                // Check for Past Events ----------------------------------
+                if (dayjs(event.eventEndDate).isBefore(dayjs(now))) {
+                  if (lastDate !== pastText) {
+                    display = true;
+                    lastDate = pastText;
+                  }
                 }
+                // Check for Ongoing Events
+                else if (dayjs(event.eventStartDate).isBefore(dayjs(now))) {
+                  if (lastDate !== ongoingText) {
+                    display = true;
+                    lastDate = ongoingText;
+                  }
+                }
+                // Future Event is Left
+                else {
+                  // No Date Displayed or Old Date
+                  if (lastDate === ongoingText || lastDate === pastText) {
+                    display = true;
+                    lastDate = event.eventStartDate;
+                  } else if (
+                    !dayjs(lastDate).isSame(dayjs(event.eventStartDate), "day")
+                  ) {
+                    display = true;
+                    lastDate = event.eventStartDate;
+                  }
+                }
+                // if (
+                //   lastDate !== pastText &&
+                //   dayjs(event.eventEndDate).isBefore(dayjs(now))
+                // ) {
+                //   display = true;
+                //   lastDate = pastText;
+                // } else if (
+                //   // Text not Ongoing & event is before today
+                //   lastDate !== ongoingText &&
+                //   dayjs(event.eventStartDate).isBefore(dayjs(now), "day")
+                // ) {
+                //   // Display Ongoing
+                //   display = true;
+                //   lastDate = ongoingText;
+                // } else if (
+                //   // Text is Ongoing & event not before today
+                //   lastDate === ongoingText &&
+                //   !dayjs(event.eventStartDate).isBefore(dayjs(now), "day")
+                // ) {
+                //   // Display eventstartDate
+                //   display = true;
+                //   lastDate = event.eventStartDate;
+                // } else if (
+                //   // Text not Ongoing & eventStartDate != lastDate
+                //   lastDate !== ongoingText &&
+                //   !dayjs(lastDate).isSame(dayjs(event.eventStartDate), "day")
+                // ) {
+                //   // Display eventStartDate
+                //   display = true;
+                //   lastDate = event.eventStartDate;
+                // }
                 return (
                   <View key={index}>
                     {display && (
                       <Text style={styles.text}>
-                        {lastDate !== ongoingText
+                        {lastDate !== ongoingText && lastDate !== pastText
                           ? dayjs(lastDate).format("MMM DD / dddd")
                           : lastDate}
                       </Text>

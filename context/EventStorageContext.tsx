@@ -43,31 +43,51 @@ export const EventStorageProvider = ({
   const [PastEvents, setPastEvents] = useState<EventDetails[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    reloadAll();
-  }, []);
-
   const reloadAll = useCallback(async (input?: string) => {
     setIsLoading(true);
     try {
+      // Load events from storage
       const saved = await getEventAll("saved");
       const registered = await getEventAll("registered");
       const past = await getEventAll("past");
 
+      // Update Upcoming -> Past as needed
       const pastEvents = registered.filter((e) =>
         dayjs(e.eventEndDate).isBefore(dayjs(new Date()))
       );
-      const newRegistered = registered.filter(
+      const updatedRegistered = registered.filter(
         (e) => !dayjs(e.eventEndDate).isBefore(dayjs(new Date()))
       );
-      const newPast = [...past, ...pastEvents];
+      const updatedPast = [...past, ...pastEvents];
       for (const event of pastEvents) {
         await removeStorage(event.id, "registered");
         await addEvent(event, "past");
       }
 
+      // Sort Registered/Past Events Start Date
+      const newRegistered = updatedRegistered.sort((a, b) =>
+        dayjs(a.eventStartDate).isBefore(dayjs(b.eventStartDate)) ? -1 : 1
+      );
+      const newPast = updatedPast.sort((a, b) =>
+        dayjs(a.eventStartDate).isBefore(dayjs(b.eventStartDate)) ? -1 : 1
+      );
+
+      // Sort Saved Events by End then Start Date
+      const savedPastEvents = saved
+        .filter((e) => dayjs(e.eventEndDate).isBefore(dayjs(new Date())))
+        .sort((a, b) =>
+          dayjs(a.eventStartDate).isBefore(dayjs(b.eventStartDate)) ? -1 : 1
+        );
+      const savedOtherEvents = saved
+        .filter((e) => !dayjs(e.eventEndDate).isBefore(dayjs(new Date())))
+        .sort((a, b) =>
+          dayjs(a.eventStartDate).isBefore(dayjs(b.eventStartDate)) ? -1 : 1
+        );
+      const newSaved = [...savedPastEvents, ...savedOtherEvents];
+
+      // Filter for Search Bar
       if (!input) {
-        setSavedEvents(saved);
+        setSavedEvents(newSaved);
         setRegisteredEvents(newRegistered);
         setPastEvents(newPast);
       } else {
@@ -77,7 +97,7 @@ export const EventStorageProvider = ({
           )
         );
         setSavedEvents(
-          saved.filter((e) =>
+          newSaved.filter((e) =>
             e.name.toLowerCase().includes(input.toLowerCase())
           )
         );
@@ -125,6 +145,10 @@ export const EventStorageProvider = ({
 
   const getEventCb = useCallback(async (eventId: string, status: Status) => {
     return await getEvent(eventId, status);
+  }, []);
+
+  useEffect(() => {
+    reloadAll();
   }, []);
 
   return (
