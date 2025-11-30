@@ -3,8 +3,20 @@ import dayjs from 'dayjs';
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Image, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { KeyboardAwareScrollView, KeyboardProvider } from "react-native-keyboard-controller";
+import {
+  Alert,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import {
+  KeyboardAwareScrollView,
+  KeyboardProvider,
+} from "react-native-keyboard-controller";
 
 export default function ProfileScreen() {
   const { name, about, imageUri, memberSince, setName, setAbout, setImageUri, setMemberSince } = useProfile();
@@ -23,7 +35,10 @@ export default function ProfileScreen() {
   async function pickImage() {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permission needed", "Allow access to your photos to pick a profile image.");
+      Alert.alert(
+        "Permission needed",
+        "Allow access to your photos to pick a profile image."
+      );
       return;
     }
 
@@ -69,7 +84,7 @@ export default function ProfileScreen() {
     setAbout(localAbout || null);
     setImageUri(localImage ?? null);
     if (!memberSince) {
-      setMemberSince(dayjs().format('MMM DD, YYYY'));
+      setMemberSince(dayjs().format("MMM DD, YYYY"));
     }
     Alert.alert("Saved", "Your profile was updated.");
     router.replace("/(settings)");
@@ -107,7 +122,6 @@ export default function ProfileScreen() {
               <Text style={styles.smallText}>Take Photo</Text>
             </Pressable>
           </View>
-
         </View>
       </View>
 
@@ -123,7 +137,7 @@ export default function ProfileScreen() {
           onChangeText={setLocalAbout}
           style={[styles.input, { height: 140 }]}
           multiline
-          placeholder="What de you like to do on your free time?"
+          placeholder="What do you like to do on your free time?"
         />
       </View>
 
@@ -136,39 +150,67 @@ export default function ProfileScreen() {
         </Pressable>
       </View>
     </View>
-  )
-  if (Platform.OS === 'android') {
+  );
+  if (Platform.OS === "android") {
     return viewContent;
   }
 
   return (
     <KeyboardProvider>
-      <KeyboardAwareScrollView
-        bottomOffset={50}
-      >
+      <KeyboardAwareScrollView bottomOffset={50}>
         {viewContent}
-      </KeyboardAwareScrollView >
+      </KeyboardAwareScrollView>
     </KeyboardProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, flex: 1, backgroundColor: "#fff", minHeight: "100%" },
-  header: { fontSize: 18, fontWeight: "700", textAlign: "center", marginBottom: 20 },
+  container: {
+    padding: 16,
+    flex: 1,
+    backgroundColor: "#fff",
+    minHeight: "100%",
+  },
+  header: {
+    fontSize: 18,
+    fontWeight: "700",
+    textAlign: "center",
+    marginBottom: 20,
+  },
   center: { alignItems: "center", marginBottom: 30 },
   avatarWrap: {},
-  avatar: { width: 200, height: 200, borderRadius: 200, backgroundColor: "#eee" },
+  avatar: {
+    width: 200,
+    height: 200,
+    borderRadius: 200,
+    backgroundColor: "#eee",
+  },
   avatarPlaceholder: { alignItems: "center", justifyContent: "center" },
   avatarPlaceholderText: { color: "#999" },
   actionRow: { flexDirection: "row", marginTop: 16, gap: 16 },
-  smallButton: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: "#ddd" },
+  smallButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#ddd",
+  },
   smallText: { fontSize: 14 },
 
   field: { marginBottom: 16 },
   label: { fontSize: 16, color: "#333", marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: "#ddd", backgroundColor: "#F5F1F1", borderRadius: 8, padding: 12, fontSize: 14, textAlignVertical: 'top' },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ddd",
+    backgroundColor: "#F5F1F1",
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 14,
+    textAlignVertical: "top",
+  },
 
   footer: {
+    //position: "absolute",
     left: 0,
     right: 0,
     bottom: 15,
@@ -184,11 +226,12 @@ const styles = StyleSheet.create({
 
   clearBtn: {
     paddingHorizontal: 20,
-    paddingVertical: 12
+    paddingVertical: 12,
   },
   clearText: {
     color: "#444",
-    fontWeight: "500", fontSize: 14
+    fontWeight: "500",
+    fontSize: 14,
   },
 
   saveBtn: {
@@ -196,10 +239,5 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
   },
-  saveText: {
-    color: "#1C4CF7",
-    fontWeight: "700", fontSize: 14
-  },
-
-
+  saveText: { color: "#1C4CF7", fontWeight: "700", fontSize: 14 },
 });
