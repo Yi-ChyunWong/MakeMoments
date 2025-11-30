@@ -9,6 +9,7 @@ interface Props {
   setInput: (s: string) => void;
   style?: ViewStyle,
 }
+const logoImage = require("@/assets/images/icon-inside.png");
 
 export default function LogoRow({
   isMapView,
@@ -28,11 +29,12 @@ export default function LogoRow({
           setIsFocused(false);
           textInputRef.current?.blur();
         }}>
-          {isFocused ?
+          {isFocused &&
             <FontAwesome name={"angle-left"} size={32} />
-            :
+          }
+          {!isFocused &&
             <Image
-              source={require("@/assets/images/icon-inside.png")}
+              source={logoImage}
               style={styles.logo}
             />
           }
