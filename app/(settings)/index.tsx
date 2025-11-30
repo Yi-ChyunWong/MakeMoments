@@ -1,4 +1,3 @@
-// Imports from React / RN
 import { useRouter } from "expo-router";
 import { useContext, useRef, useState } from "react";
 import {
@@ -42,7 +41,7 @@ export default function SettingIndexPage() {
   const [query, setQuery] = useState<string>("");
   const [suggestions, setSuggestions] = useState<InitialLocationData[]>([]);
   const fetchSuggestions = async (input: string) => {
-    setQuery(input);
+    // setQuery(input);
 
     if (!input || input.trim() === "") {
       setSuggestions([]);
@@ -90,13 +89,11 @@ export default function SettingIndexPage() {
     differentLocation ?? defaultLocation
   );
 
-  // useEffect(() => {
-  //   setEditingLocation(differentLocation ?? fallbackLocation);
-  // }, [differentLocation]);
   const inputRef = useRef<TextInput>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const pressHelper = () => {
     inputRef.current?.blur();
+    setShowSuggestions(false);
     console.log("background clicked");
   };
 
@@ -171,38 +168,25 @@ export default function SettingIndexPage() {
                     <TextInput
                       ref={inputRef}
                       style={styles.differentInput}
-                      value={editingLocation.city}
+                      value={query}
                       onChangeText={(text) => {
-                        setEditingLocation({ ...editingLocation, city: text });
-                        fetchSuggestions(text);
+                        const handleChangeText = async () => {
+                          setQuery(text);
+                          setEditingLocation({ ...editingLocation, city: text });
+                          await fetchSuggestions(text);
+                        }
+                        handleChangeText();
                       }}
-                      onBlur={() => setShowSuggestions(false)}
                       onFocus={() => {
-                        fetchSuggestions(editingLocation.city);
-                        setShowSuggestions(true);
+                        const handleFocus = async () => {
+                          await fetchSuggestions(query);
+                          setShowSuggestions(true);
+                        }
+                        handleFocus();
                       }}
                       placeholder="Enter a city or address"
                       placeholderTextColor="#999"
                     />
-
-                    {/* Save Button */}
-                    {/* <Pressable
-                      onPress={() => {
-                        setDifferentLocation(editingLocation || null);
-                        console.log("Saved location:", editingLocation);
-                        console.log(
-                          "Different location set to:",
-                          differentLocation
-                        );
-                        pressHelper();
-                      }}
-                      style={({ pressed }) => [
-                        styles.saveButton,
-                        pressed && styles.savePressed,
-                      ]}
-                    >
-                      <Text style={styles.saveText}>✓</Text>
-                    </Pressable> */}
 
                     <Pressable
                       onPress={() => {
@@ -221,7 +205,7 @@ export default function SettingIndexPage() {
                   {showSuggestions && (
                     <View
                       style={styles.suggestionContainer}
-                      onStartShouldSetResponder={() => true}
+                    // onStartShouldSetResponder={() => true}
                     >
                       {suggestions.map((item, idx) => (
                         <Pressable
@@ -229,9 +213,13 @@ export default function SettingIndexPage() {
                           style={styles.suggestionItem}
                           onPress={() => {
                             setDifferentLocation(item);
+                            // console.log("dropdown clicked");
+                            console.log("Saved location:", item);
                             setEditingLocation(item);
                             setSuggestions([]);
-                            pressHelper();
+                            setShowSuggestions(false);
+                            setQuery(item.city);
+                            inputRef.current?.blur();
                           }}
                         >
                           <Text style={styles.suggestionText}>

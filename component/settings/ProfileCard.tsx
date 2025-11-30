@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   userName: { fontSize: 18, fontWeight: "700", color: "#111", marginBottom: 8, marginTop: 10 },
   memberSinceRow: { alignItems: "flex-start" },
   aboutText: { fontSize: 14, color: "#333", marginTop: 1 },
-  detailsTextDate: { marginLeft: 2, fontSize: 14, color: "#222" },
+  detailsTextDate: { fontSize: 14, color: "#222" },
   detailsIcon: { flexDirection: "row", alignItems: "center", marginBottom: 6 },
   pressed: { opacity: 0.9 },
 });
