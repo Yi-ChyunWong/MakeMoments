@@ -1,4 +1,6 @@
 import { useProfile } from "@/context/ProfileContext";
+import type { NavigationProp } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import dayjs from 'dayjs';
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
@@ -20,6 +22,23 @@ export default function ProfileScreen() {
     setLocalAbout(about ?? "");
     setLocalImage(imageUri ?? null);
   }, [name, about, imageUri]);
+
+  //Hiding tabs bar
+  const navigation = useNavigation<NavigationProp<Record<string, object | undefined>>>();
+
+  useEffect(() => {
+    // hide parent tab bar
+    const parent = (navigation as any).getParent?.();
+    const previous = parent?.getState?.().routes?.[parent.getState().index]?.params; // not required, example if saving state
+
+    parent?.setOptions?.({ tabBarStyle: { display: "none" } });
+
+    return () => {
+      // restore it when leaving
+      parent?.setOptions?.({ tabBarStyle: undefined });
+    };
+  }, [navigation]);
+
 
   // pick from gallery
   async function pickImage() {
@@ -147,7 +166,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, flex: 1, backgroundColor: "#fff"},
+  container: { padding: 16, flex: 1, backgroundColor: "#fff", minHeight:"100%"},
   header: { fontSize: 18, fontWeight: "700", textAlign: "center", marginBottom: 20 },
   center: { alignItems: "center", marginBottom: 30 },
   avatarWrap: {},
@@ -159,12 +178,37 @@ const styles = StyleSheet.create({
   smallText: { fontSize: 14 },
 
   field: { marginBottom: 16 },
-  label: { fontSize: 14, color: "#333", marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: "#ddd", backgroundColor:"#AAAAAAA", borderRadius: 8, padding: 12, fontSize: 14, textAlignVertical: 'top' },
+  label: { fontSize: 16, color: "#333", marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: "#ddd", backgroundColor:"#F5F1F1", borderRadius: 8, padding: 12, fontSize: 14, textAlignVertical: 'top' },
 
-  footer: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 24 },
-  clearBtn: { padding: 12 },
-  clearText: { color: "#333" },
-  saveBtn: { padding: 12 },
-  saveText: { color: "#111", fontWeight: "700" },
+   footer: {
+    //position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 15,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    backgroundColor: "#fff",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderTopWidth: 1,
+    borderTopColor: "#eee",
+  },
+
+  clearBtn: {
+    paddingHorizontal: 20,
+    paddingVertical: 12},
+  clearText: {
+    color: "#444",
+    fontWeight: "500", fontSize:14},
+
+  saveBtn: {
+  paddingHorizontal: 20,
+  paddingVertical: 12,
+  borderRadius: 10,},
+  saveText: {color: "#1C4CF7",
+    fontWeight: "700", fontSize:14},
+
+
 });

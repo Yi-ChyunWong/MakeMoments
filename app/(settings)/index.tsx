@@ -1,7 +1,7 @@
 // Imports from React / RN
 import { useRouter } from "expo-router";
 import { useContext, useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Import components
@@ -98,10 +98,16 @@ export default function SettingIndexPage() {
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
-        // style={{ zIndex: 0 }} 
       >
 
+        <View>
+          <Image source={require("@/assets/images/icon-inside.png")} style={styles.logo}
+          />
+        </View>
         <View style={styles.section}>
+          <Text style={styles.title}>
+            Profile
+          </Text>
           {/* <Text style={styles.title}>Profile</Text> */}
           <ProfileCard onPress={() => router.push("/(settings)/profile")} />
         </View>
@@ -264,6 +270,11 @@ const styles = StyleSheet.create({
 
   container: {
     paddingHorizontal: 16,
+  },
+
+  logo: {
+    width: 32,
+    height: 32,
   },
 
   section: {

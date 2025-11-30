@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     backgroundColor: "#F5F1F1",
-    borderRadius: 10,
+    borderRadius: 14,
     paddingVertical: 8,
     paddingHorizontal: 6,
     alignItems: "flex-start",
@@ -56,10 +56,10 @@ const styles = StyleSheet.create({
   },
   imagestyle: { width: 88, height: 88, borderRadius: 100, backgroundColor: "#e8e8e8" },
   cardContent: { flex: 1, flexDirection: "column", color: "#222" },
-  userName: { fontSize: 16, fontWeight: "800", color: "#111", marginBottom: 8, marginTop: 10 },
+  userName: { fontSize: 18, fontWeight: "700", color: "#111", marginBottom: 8, marginTop: 10 },
   memberSinceRow: { alignItems: "flex-start" },
-  aboutText: { fontSize: 13, color: "#333", marginTop: 1 },
-  detailsTextDate: { marginLeft: 2, fontSize: 12, color: "#222" },
+  aboutText: { fontSize: 14, color: "#333", marginTop: 1 },
+  detailsTextDate: { marginLeft: 2, fontSize: 14, color: "#222" },
   detailsIcon: { flexDirection: "row", alignItems: "center", marginBottom: 6 },
   pressed: { opacity: 0.9 },
 });
