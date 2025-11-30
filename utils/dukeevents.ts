@@ -126,7 +126,7 @@ export const DukeEventsSegment: Record<Category, string[]> = {
 export function createDukeEvent(data: any): EventDetails {
   const imageLink =
     data.image ??
-    "https://images.sidearmdev.com/resize?url=https%3A%2F%2Fdxbhsrqyrr690.cloudfront.net%2Fsidearm.nextgen.sites%2Fgoduke.com%2Fimages%2F2020%2F3%2F12%2FCCF80CA2_D181_4F20_AFAA_AA59515F9BE7.jpeg&height=300&type=webp";
+    "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/goduke.com/images/2020/3/12/CCF80CA2_D181_4F20_AFAA_AA59515F9BE7.jpeg";
   return {
     name: data["summary"],
     url: data["link"],

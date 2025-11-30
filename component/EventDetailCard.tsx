@@ -43,25 +43,6 @@ interface Props {
   titleFirst?: boolean;
 }
 
-function showEventPoster(imageLink?: string) {
-  return (
-    <View style={styles.posterWrap}>
-      {imageLink ? (
-        <Image
-          source={{ uri: imageLink }}
-          style={styles.poster}
-          resizeMode="contain"
-          borderRadius={12}
-        />
-      ) : (
-        <View style={[styles.poster, styles.posterPlaceholder]}>
-          <Text style={styles.posterPlaceholderText}>No image</Text>
-        </View>
-      )}
-    </View>
-  );
-}
-
 export default function EventDetailCard({
   event,
   onSave,
@@ -91,16 +72,45 @@ export default function EventDetailCard({
   const [saved, setSaved] = useState(SavedEvents.some((e) => e.id === id));
   const [registered, setRegistered] = useState(
     RegisteredEvents.some((e) => e.id === id) ||
-      PastEvents.some((e) => e.id === id)
+    PastEvents.some((e) => e.id === id)
   );
   const address = `${addressLine}, ${city}, ${state}`;
   const datetimeText = formatEventTime(eventStartDate, eventEndDate);
-  const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${
-    url ?? ""
-  }`;
+  const message = `${name}\n${datetimeText ?? ""}\n${venueName ?? ""}\n${url ?? ""
+    }`;
   useEffect(() => {
     onSave?.(event, saved);
   }, [saved]);
+
+  const [aspectRatio, setAspectRatio] = useState<number>(1);
+  function showEventPoster(imageLink?: string) {
+    // console.log("imageLink:", imageLink);
+    return (
+      <View style={[styles.posterWrap, { aspectRatio: aspectRatio }]}>
+        {imageLink ? (
+          <Image
+            source={{ uri: imageLink }}
+            onLoad={(e) => {
+              const { width, height } = e.nativeEvent.source;
+              if (width > 0 && height > 0) {
+                setAspectRatio(width / height);
+              }
+            }}
+            style={{
+              width: '100%',
+              aspectRatio: aspectRatio,
+              borderRadius: 20,
+            }}
+            resizeMode="contain"
+          />
+        ) : (
+          <View style={[styles.posterPlaceholder]}>
+            <Text style={styles.posterPlaceholderText}>No image</Text>
+          </View>
+        )}
+      </View>
+    );
+  }
 
   async function handleShare() {
     if (!url) {
@@ -229,23 +239,16 @@ export default function EventDetailCard({
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingTop: 4,
   },
-
   posterWrap: {
-    borderRadius: 14,
-    width: "100%",
-    height: 300,
-    overflow: "hidden",
+    width: '100%',
+    borderRadius: 20,
+    // overflow: 'hidden',
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
-  },
-  poster: {
-    width: "100%",
-    height: "100%",
-    // borderRadius: 14,
-    // resizeMode: "contain",
   },
   posterPlaceholder: {
     backgroundColor: "#f0f0f0",
