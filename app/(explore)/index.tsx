@@ -188,13 +188,17 @@ export default function index() {
 
   // get free slots
   useEffect(() => {
-    updateFreeSlots();
+    setTimeout(() => {
+      updateFreeSlots();
+      console.log("called updateFreeSlots()");
+    }, 1000);
   }, [filterAvailability, selectedCalendars, filterStartDate, filterEndDate]);
   // print out free slots
   // debugFreeSlots(freeSlots, filterStartDate, filterEndDate);
 
   // load events
   useEffect(() => {
+    console.log("---------------------------------");
     const loadEvents = async () => {
       setIsLoading(true);
       setRefreshing(true);
@@ -223,7 +227,7 @@ export default function index() {
           .utc()
           .format(s)}`;
         const url = `${ticketmasterURL}events.json?size=${numEvents}&apikey=${ticketmasterKey}&geoPoint=${geoHash}&radius=${filterDistance}&startEndDateTime=${range}`;
-        console.log(`ticketmaster: ${url}`);
+        // console.log(`ticketmaster: ${url}`);
         const json = await request(url);
         for (const data of json._embedded?.events ?? []) {
           if (filterHelp(data, tkFilter)) {
@@ -263,18 +267,21 @@ export default function index() {
       newEvents.sort((a, b) =>
         dayjs(a.eventStartDate).isBefore(dayjs(b.eventStartDate)) ? -1 : 1
       );
-      console.log(`New Events: ${newEvents.length}`);
+      // console.log(`New Events: ${newEvents.length}`);
+      // console.log("free slots:")
       if (freeSlots.length > 0) {
         let temp = newEvents
           .filter((a) => freeSlotFilter(a, freeSlots))
           .filter((event) =>
             event.name.toLowerCase().includes(input.toLowerCase())
           );
-        console.log(`input: "${input}"`);
-        console.log(freeSlots);
+        console.log("freeslots:" + freeSlots);
         setLoadedEvents(temp);
-        console.log(temp.length);
+        console.log("# Events: " + temp.length);
       } else {
+        console.log("freeslots:" + freeSlots);
+        console.log("# Events: " + newEvents.length);
+
         setLoadedEvents(newEvents);
       }
       setIsLoading(false);
