@@ -1,6 +1,7 @@
 import EventCardList from "@/component/EventCardList";
-import EventDetailElement from "@/component/EventDetailElement";
 import LogoRow from "@/component/LogoRow";
+import BottomSheetEventCardList from "@/component/map/BottomSheetEventCardList";
+import BottomSheetEventDetailElement from "@/component/map/BottomSheetEventDetailElement";
 import EventMap from "@/component/map/EventMap";
 import LocateButton from "@/component/map/LocateButton";
 import MapBottomSheet, {
@@ -80,8 +81,6 @@ export default function Index() {
       setDisplayedEvents(PastEvents);
     }
   }, [youStatus, SavedEvents, RegisteredEvents, PastEvents]);
-
-
 
   const handleMarkerPress = (event: EventDetails) => {
     console.log("Marker pressed with eventid:", event.id);
@@ -173,26 +172,18 @@ export default function Index() {
                   </Text>
                 )}
                 {displayedEvents.length > 0 && (
-                  <ScrollView
-                    scrollEnabled={bottomSheetIndex > 0}
-                    style={{ gap: 20, maxHeight: 450 }}
-                  >
-                    <EventCardList
-                      events={displayedEvents}
-                      isLoading={isLoading}
-                      tabName="you"
-                      directToNewPage={false}
-                      handlePress={(event) => {
-                        console.log(
-                          "Event card pressed with eventid:",
-                          event.id
-                        );
-                        handleMarkerPress(event);
-                      }}
-                      refreshing={refreshing}
-                      onRefresh={onRefresh}
-                    />
-                  </ScrollView>
+                  <BottomSheetEventCardList
+                    events={displayedEvents}
+                    isLoading={isLoading}
+                    tabName="you"
+                    directToNewPage={false}
+                    handlePress={(event) => {
+                      console.log("Event card pressed with eventid:", event.id);
+                      handleMarkerPress(event);
+                    }}
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                  />
                 )}
               </>
             )}
@@ -203,19 +194,24 @@ export default function Index() {
                     alignItems: "flex-end",
                     paddingHorizontal: 10,
                     zIndex: 50,
+                    marginBottom: -40,
                   }}
                 >
                   <Pressable onPress={handleCloseDetails}>
                     <Ionicons name="close-circle" size={24} color="black" />
                   </Pressable>
                 </View>
-                <ScrollView
+                {/* <ScrollView
                   style={{ marginTop: -40, maxHeight: 450 }}
                   ref={detailScrollRef}
                   scrollEnabled={bottomSheetIndex !== 0}
-                >
-                  <EventDetailElement event={selectedEvent} titleFirst={true} bottomSheetScroll={true} />
-                </ScrollView>
+                > */}
+                <BottomSheetEventDetailElement
+                  event={selectedEvent}
+                  titleFirst={true}
+                  bottomSheetScroll={true}
+                />
+                {/* </ScrollView> */}
               </>
             )}
           </MapBottomSheet>
@@ -317,7 +313,7 @@ const styles = StyleSheet.create({
   locateButton: {
     position: "absolute",
     top: 160,
-    right: 5, 
+    right: 5,
     zIndex: 999,
   },
   overlayContainer: {

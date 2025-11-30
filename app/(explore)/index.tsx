@@ -1,7 +1,8 @@
 import EventCardList from "@/component/EventCardList";
-import EventDetailElement from "@/component/EventDetailElement";
 import LogoRow from "@/component/LogoRow";
 import FilterButton from "@/component/filter/FilterButton";
+import BottomSheetEventCardList from "@/component/map/BottomSheetEventCardList";
+import BottomSheetEventDetailElement from "@/component/map/BottomSheetEventDetailElement";
 import EventMap from "@/component/map/EventMap";
 import LocateButton from "@/component/map/LocateButton";
 import MapBottomSheet, {
@@ -466,26 +467,18 @@ export default function index() {
                   </Text>
                 )}
                 {loadedEvents.length > 0 && (
-                  <ScrollView
-                    scrollEnabled={bottomSheetIndex > 0}
-                    style={{ gap: 20, maxHeight: 450 }}
-                  >
-                    <EventCardList
-                      events={loadedEvents}
-                      isLoading={isLoading}
-                      tabName="explore"
-                      directToNewPage={false}
-                      handlePress={(event) => {
-                        console.log(
-                          "Event card pressed with eventid:",
-                          event.id
-                        );
-                        handleMarkerPress(event);
-                      }}
-                      refreshing={refreshing}
-                      onRefresh={onRefresh}
-                    />
-                  </ScrollView>
+                  <BottomSheetEventCardList
+                    events={loadedEvents}
+                    isLoading={isLoading}
+                    tabName="explore"
+                    directToNewPage={false}
+                    handlePress={(event) => {
+                      console.log("Event card pressed with eventid:", event.id);
+                      handleMarkerPress(event);
+                    }}
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                  />
                 )}
               </>
             )}
@@ -496,19 +489,17 @@ export default function index() {
                     alignItems: "flex-end",
                     paddingHorizontal: 10,
                     zIndex: 50,
+                    marginBottom: -40,
                   }}
                 >
                   <Pressable onPress={handleCloseDetails}>
                     <Ionicons name="close-circle" size={24} color="black" />
                   </Pressable>
                 </View>
-                <ScrollView
-                  style={{ marginTop: -40, maxHeight: 450 }}
-                  ref={detailScrollRef}
-                  scrollEnabled={bottomSheetIndex !== 0}
-                >
-                  <EventDetailElement event={selectedEvent} titleFirst={true} />
-                </ScrollView>
+                <BottomSheetEventDetailElement
+                  event={selectedEvent}
+                  titleFirst={true}
+                />
               </>
             )}
           </MapBottomSheet>

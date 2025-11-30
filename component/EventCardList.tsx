@@ -80,37 +80,6 @@ export default function EventCardList({
                     lastDate = event.eventStartDate;
                   }
                 }
-                // if (
-                //   lastDate !== pastText &&
-                //   dayjs(event.eventEndDate).isBefore(dayjs(now))
-                // ) {
-                //   display = true;
-                //   lastDate = pastText;
-                // } else if (
-                //   // Text not Ongoing & event is before today
-                //   lastDate !== ongoingText &&
-                //   dayjs(event.eventStartDate).isBefore(dayjs(now), "day")
-                // ) {
-                //   // Display Ongoing
-                //   display = true;
-                //   lastDate = ongoingText;
-                // } else if (
-                //   // Text is Ongoing & event not before today
-                //   lastDate === ongoingText &&
-                //   !dayjs(event.eventStartDate).isBefore(dayjs(now), "day")
-                // ) {
-                //   // Display eventstartDate
-                //   display = true;
-                //   lastDate = event.eventStartDate;
-                // } else if (
-                //   // Text not Ongoing & eventStartDate != lastDate
-                //   lastDate !== ongoingText &&
-                //   !dayjs(lastDate).isSame(dayjs(event.eventStartDate), "day")
-                // ) {
-                //   // Display eventStartDate
-                //   display = true;
-                //   lastDate = event.eventStartDate;
-                // }
                 return (
                   <View key={index}>
                     {display && (

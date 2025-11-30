@@ -10,13 +10,11 @@ import { Alert, Linking, ScrollView, StyleSheet, View } from "react-native";
 interface EventDetailElementProps {
   event: EventDetails;
   titleFirst?: boolean;
-  bottomSheetScroll?: boolean;
 }
 
 export default function EventDetailElement({
   event,
   titleFirst = false,
-  bottomSheetScroll = false,
 }: EventDetailElementProps) {
   const { addEventTo, removeEventFrom } = useEventStorage();
   const { createEvent } = useContext(CalendarContext);
@@ -74,35 +72,20 @@ export default function EventDetailElement({
   };
 
   return (
-    <>
-      {!bottomSheetScroll && (
-        <View style={styles.container}>
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            <EventDetailCard
-              event={event}
-              onSave={onSavePress}
-              onAddToCalendar={onAddToCalendar}
-              onRegister={onRegister}
-              titleFirst={titleFirst}
-            />
-          </ScrollView>
-        </View>
-      )}
-      {bottomSheetScroll && (
-        <View style={styles.container}>
-          <EventDetailCard
-            event={event}
-            onSave={onSavePress}
-            onAddToCalendar={onAddToCalendar}
-            onRegister={onRegister}
-            titleFirst={titleFirst}
-          />
-        </View>
-      )}
-    </>
+    <View style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <EventDetailCard
+          event={event}
+          onSave={onSavePress}
+          onAddToCalendar={onAddToCalendar}
+          onRegister={onRegister}
+          titleFirst={titleFirst}
+        />
+      </ScrollView>
+    </View>
   );
 }
 
