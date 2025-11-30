@@ -437,6 +437,7 @@ export default function index() {
             storedEvents={loadedEvents}
             onMarkerPress={handleMarkerPress}
             mapRef={mapRef}
+            selectedEvent={selectedEvent}
           >
             {logoFilterRow()}
             <LocateButton
