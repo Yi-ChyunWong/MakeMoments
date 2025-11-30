@@ -147,7 +147,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, flex: 1 },
+  container: { padding: 16, flex: 1, backgroundColor: "#fff"},
   header: { fontSize: 18, fontWeight: "700", textAlign: "center", marginBottom: 20 },
   center: { alignItems: "center", marginBottom: 30 },
   avatarWrap: {},
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
 
   field: { marginBottom: 16 },
   label: { fontSize: 14, color: "#333", marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: "#eee", borderRadius: 8, padding: 12, fontSize: 14, textAlignVertical: 'top' },
+  input: { borderWidth: 1, borderColor: "#ddd", backgroundColor:"#AAAAAAA", borderRadius: 8, padding: 12, fontSize: 14, textAlignVertical: 'top' },
 
   footer: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 24 },
   clearBtn: { padding: 12 },
