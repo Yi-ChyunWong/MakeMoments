@@ -214,7 +214,7 @@ export default function Index() {
                   ref={detailScrollRef}
                   scrollEnabled={bottomSheetIndex !== 0}
                 >
-                  <EventDetailElement event={selectedEvent} titleFirst={true} />
+                  <EventDetailElement event={selectedEvent} titleFirst={true} bottomSheetScroll={true} />
                 </ScrollView>
               </>
             )}
@@ -316,9 +316,9 @@ const styles = StyleSheet.create({
   },
   locateButton: {
     position: "absolute",
-    top: 160, // <-- distance under the logoFilterRow
-    right: 5, // <-- anchored to the right side
-    zIndex: 999, // <-- keep it above the map
+    top: 160,
+    right: 5, 
+    zIndex: 999,
   },
   overlayContainer: {
     ...StyleSheet.absoluteFillObject,
