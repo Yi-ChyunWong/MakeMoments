@@ -288,6 +288,7 @@ export default function index() {
     filterEventSource,
     input,
     useCurrentLocation,
+    differentLocation,
     refreshFlag,
     filterAvailability,
     selectedCalendars,
