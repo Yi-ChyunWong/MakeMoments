@@ -1,6 +1,6 @@
 // Imports from React / RN
 import { useRouter } from "expo-router";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -72,18 +72,20 @@ export default function SettingIndexPage() {
     }
   };
 
-  const fallbackLocation: InitialLocationData = differentLocation ?? {
+  const defaultLocation: InitialLocationData = {
     city: "Durham",
     state: "North Carolina",
     country: "USA",
     lat: 35.994034,
     lon: -78.898621,
   };
+  
   const { currLat, currLon } = useContext(LocationContext);
-  const [editingLocation, setEditingLocation] = useState<InitialLocationData>(fallbackLocation);
-  useEffect(() => {
-    setEditingLocation(differentLocation ?? fallbackLocation);
-  }, [differentLocation]);
+  const [editingLocation, setEditingLocation] = useState<InitialLocationData>(differentLocation ?? defaultLocation);
+
+  // useEffect(() => {
+  //   setEditingLocation(differentLocation ?? fallbackLocation);
+  // }, [differentLocation]);
 
   const onSelectCalendars = () => {
     if (selectedCalendars.length === calendars.length) {
@@ -158,12 +160,12 @@ export default function SettingIndexPage() {
                     placeholderTextColor="#999"
                   />
 
+                  {/* Save Button */}
                   <Pressable
                     onPress={() => {
                       setDifferentLocation(editingLocation || null);
                       console.log("Saved location:", editingLocation);
                       console.log("Different location set to:", differentLocation);
-
                     }}
                     style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
                   >
@@ -172,8 +174,8 @@ export default function SettingIndexPage() {
 
                   <Pressable
                     onPress={() => {
-                      setDifferentLocation(fallbackLocation);
-                      setEditingLocation(fallbackLocation);
+                      setDifferentLocation(defaultLocation);
+                      setEditingLocation(defaultLocation);
                       setSuggestions([]);
                     }}
                     style={styles.clearSmall}
@@ -191,7 +193,6 @@ export default function SettingIndexPage() {
                         style={styles.suggestionItem}
                         onPress={() => {
                           setEditingLocation(item);
-                          setDifferentLocation(item);
                           setSuggestions([]);
                         }}
                       >
