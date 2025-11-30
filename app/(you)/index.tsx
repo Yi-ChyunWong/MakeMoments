@@ -136,7 +136,10 @@ export default function Index() {
               setInput={setInput}
             />
             <YouTop youStatus={youStatus} setYouStatus={setYouStatus} />
-            <LocateButton style={styles.locateButton} onPress={handleRecenterMap} />
+            <LocateButton
+              style={styles.locateButton}
+              onPress={handleRecenterMap}
+            />
           </EventMap>
           <MapBottomSheet
             onSnapChange={handleSnapChange}
@@ -257,6 +260,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     paddingHorizontal: 12,
+    backgroundColor: "white",
   },
   logoRowContainer: {
     width: "100%",
