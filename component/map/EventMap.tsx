@@ -31,7 +31,7 @@ export default function EventMap({
   );
 
   return (
-    <View style={styles.container} pointerEvents="auto">
+    <View style={styles.container} pointerEvents="box-none">
       <MapComp
         latitude={safeLat}
         longitude={safeLon}
