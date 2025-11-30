@@ -1,7 +1,16 @@
 // Imports from React / RN
 import { useRouter } from "expo-router";
-import { useContext, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { useContext, useRef, useState } from "react";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Import components
@@ -15,11 +24,7 @@ import { ALL_CATEGORIES } from "@/utils/event";
 import { LocationContext } from "../../context/LocationContext";
 import { usePreferences } from "../../context/PreferencesContext";
 
-
-
 export default function SettingIndexPage() {
-
-
   const GEOAPIFY_API_KEY = process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY;
   const router = useRouter();
   const {
@@ -79,21 +84,30 @@ export default function SettingIndexPage() {
     lat: 35.994034,
     lon: -78.898621,
   };
-  
+
   const { currLat, currLon } = useContext(LocationContext);
-  const [editingLocation, setEditingLocation] = useState<InitialLocationData>(differentLocation ?? defaultLocation);
+  const [editingLocation, setEditingLocation] = useState<InitialLocationData>(
+    differentLocation ?? defaultLocation
+  );
 
   // useEffect(() => {
   //   setEditingLocation(differentLocation ?? fallbackLocation);
   // }, [differentLocation]);
+  const inputRef = useRef<TextInput>(null);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const pressHelper = () => {
+    inputRef.current?.blur();
+    console.log("background clicked");
+  };
 
   const onSelectCalendars = () => {
     if (selectedCalendars.length === calendars.length) {
       setSelectedCalendars([]);
     } else {
-      setSelectedCalendars(calendars.map(calendar => calendar.title));
+      setSelectedCalendars(calendars.map((calendar) => calendar.title));
     }
-  }
+    pressHelper();
+  };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -101,163 +115,201 @@ export default function SettingIndexPage() {
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-
-        <View>
-          <Image source={require("@/assets/images/icon-inside.png")} style={styles.logo}
-          />
-        </View>
-        <View style={styles.section}>
-          <Text style={styles.title}>
-            Profile
-          </Text>
-          {/* <Text style={styles.title}>Profile</Text> */}
-          <ProfileCard onPress={() => router.push("/(settings)/profile")} />
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.title}>Preferences</Text>
-          <ProfileSlider />
-        </View>
-
-        <View style={[styles.locationSection, styles.section]}>
-          {/* <Text style={styles.subtitle}>Location</Text> */}
-
-          <View style={styles.locationRow}>
-            <View style={styles.locationLeft}>
-              <Text style={styles.subtitle}>Location</Text>
-              <Text style={styles.locationHint}>
-                {useCurrentLocation ? "Using GPS" : "Not using GPS"}
-              </Text>
-            </View>
-
-            <Switch
-              value={!!useCurrentLocation}
-              onValueChange={(v) => setUseCurrentLocation(v)}
-              trackColor={{ false: "#ccc", true: "#111"   }}
-              thumbColor={useCurrentLocation ? "#fff" : "#fff"}
+        <Pressable onPress={() => pressHelper()}>
+          <View>
+            <Image
+              source={require("@/assets/images/icon-inside.png")}
+              style={styles.logo}
+            />
+          </View>
+          <View style={styles.section}>
+            <Text style={styles.title}>Profile</Text>
+            {/* <Text style={styles.title}>Profile</Text> */}
+            <ProfileCard
+              onPress={() => {
+                router.push("/(settings)/profile");
+                pressHelper();
+              }}
             />
           </View>
 
-          {useCurrentLocation ? (
-            <Text style={styles.coords}>
-              {currLat != null && currLon != null
-                ? `Lat ${currLat.toFixed(4)}, Lon ${currLon.toFixed(4)}`
-                : "Location not available"}
-            </Text>
-          ) : (
-            <View style={styles.differentRow}>
-              {/* <Text style={styles.differentLabel}>Different location</Text> */}
-              <View style={styles.autocompleteWrapper}>
-                <View style={styles.differentInputRow}>
-                  <TextInput
-                    style={styles.differentInput}
-                    value={editingLocation.city}
-                    onChangeText={(text) => {
-                      setEditingLocation({ ...editingLocation, city: text });
-                      fetchSuggestions(text);
-                    }}
-                    placeholder="Enter a city or address"
-                    placeholderTextColor="#999"
-                  />
-
-                  {/* Save Button */}
-                  <Pressable
-                    onPress={() => {
-                      setDifferentLocation(editingLocation || null);
-                      console.log("Saved location:", editingLocation);
-                      console.log("Different location set to:", differentLocation);
-                    }}
-                    style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
-                  >
-                    <Text style={styles.saveText}>✓</Text>
-                  </Pressable>
-
-                  <Pressable
-                    onPress={() => {
-                      setDifferentLocation(defaultLocation);
-                      setEditingLocation(defaultLocation);
-                      setSuggestions([]);
-                    }}
-                    style={styles.clearSmall}
-                  >
-                    <Text style={styles.clearText}>Clear</Text>
-                  </Pressable>
-                </View>
-
-                {/* DROPDOWN SUGGESTIONS */}
-                {suggestions.length > 0 && (
-                  <View style={styles.suggestionContainer}>
-                    {suggestions.map((item, idx) => (
-                      <Pressable
-                        key={idx}
-                        style={styles.suggestionItem}
-                        onPress={() => {
-                          setEditingLocation(item);
-                          setSuggestions([]);
-                        }}
-                      >
-                        <Text style={styles.suggestionText}>
-                          {item.city}
-                          {item.state ? `, ${item.state}` : ""}
-                          {item.country ? ` — ${item.country}` : ""}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                )}
-              </View>
-              {differentLocation ? (
-                <Text style={styles.savedNote}>Saved: {differentLocation.city}</Text>
-              ) : null}
-            </View>
-          )}
-        </View>
-
-        <View style={[styles.chipsSection, styles.section]}>
-          <View style={styles.chipsHeader}>
-            <Text style={styles.subtitle}>Event Preferences</Text>
-
-            <Pressable onPress={() => setCategories([])} style={styles.clearButton}>
-              <Text style={styles.clearButtonText}>Clear All</Text>
-            </Pressable>
+          <View style={styles.section}>
+            <Text style={styles.title}>Preferences</Text>
+            <ProfileSlider />
           </View>
 
-          <View style={styles.chipsRow}>
-            {ALL_CATEGORIES.map((categoryName) => (
-              <CategoryChip key={categoryName}
-                categoryName={categoryName}
-                categories={categories}
-                setCategories={setCategories}
-              />
-            ))}
-          </View>
-        </View>
+          <View style={[styles.locationSection, styles.section]}>
+            {/* <Text style={styles.subtitle}>Location</Text> */}
 
-        <View style={styles.section}>
-          <Text style={styles.subtitle}>Calendars</Text>
-
-          <View style={styles.calendarSection}>
-            <View style={styles.chipsHeader}>
-              <Text style={styles.chipsTitle}>Fit to your calendar schedules</Text>
-
-              <Pressable onPress={onSelectCalendars} style={styles.clearButton}>
-                <Text style={styles.clearButtonText}>
-                  {selectedCalendars.length === calendars.length
-                    ? "Clear All"
-                    : "Select All"
-                  }
+            <View style={styles.locationRow}>
+              <View style={styles.locationLeft}>
+                <Text style={styles.subtitle}>Location</Text>
+                <Text style={styles.locationHint}>
+                  {useCurrentLocation ? "Using GPS" : "Not using GPS"}
                 </Text>
+              </View>
+
+              <Switch
+                value={!!useCurrentLocation}
+                onValueChange={(v) => setUseCurrentLocation(v)}
+                trackColor={{ false: "#ccc", true: "#111" }}
+                thumbColor={useCurrentLocation ? "#fff" : "#fff"}
+              />
+            </View>
+
+            {useCurrentLocation ? (
+              <Text style={styles.coords}>
+                {currLat != null && currLon != null
+                  ? `Lat ${currLat.toFixed(4)}, Lon ${currLon.toFixed(4)}`
+                  : "Location not available"}
+              </Text>
+            ) : (
+              <View style={styles.differentRow}>
+                {/* <Text style={styles.differentLabel}>Different location</Text> */}
+                <View style={styles.autocompleteWrapper}>
+                  <View style={styles.differentInputRow}>
+                    <TextInput
+                      ref={inputRef}
+                      style={styles.differentInput}
+                      value={editingLocation.city}
+                      onChangeText={(text) => {
+                        setEditingLocation({ ...editingLocation, city: text });
+                        fetchSuggestions(text);
+                      }}
+                      onBlur={() => setShowSuggestions(false)}
+                      onFocus={() => {
+                        fetchSuggestions(editingLocation.city);
+                        setShowSuggestions(true);
+                      }}
+                      placeholder="Enter a city or address"
+                      placeholderTextColor="#999"
+                    />
+
+                    {/* Save Button */}
+                    {/* <Pressable
+                      onPress={() => {
+                        setDifferentLocation(editingLocation || null);
+                        console.log("Saved location:", editingLocation);
+                        console.log(
+                          "Different location set to:",
+                          differentLocation
+                        );
+                        pressHelper();
+                      }}
+                      style={({ pressed }) => [
+                        styles.saveButton,
+                        pressed && styles.savePressed,
+                      ]}
+                    >
+                      <Text style={styles.saveText}>✓</Text>
+                    </Pressable> */}
+
+                    <Pressable
+                      onPress={() => {
+                        // setDifferentLocation(defaultLocation);
+                        setEditingLocation({ ...editingLocation, city: "" });
+                        setSuggestions([]);
+                        pressHelper();
+                      }}
+                      style={styles.clearSmall}
+                    >
+                      <Text style={styles.clearText}>Clear</Text>
+                    </Pressable>
+                  </View>
+
+                  {/* DROPDOWN SUGGESTIONS */}
+                  {showSuggestions && (
+                    <View
+                      style={styles.suggestionContainer}
+                      onStartShouldSetResponder={() => true}
+                    >
+                      {suggestions.map((item, idx) => (
+                        <Pressable
+                          key={idx}
+                          style={styles.suggestionItem}
+                          onPress={() => {
+                            setDifferentLocation(item);
+                            setEditingLocation(item);
+                            setSuggestions([]);
+                            pressHelper();
+                          }}
+                        >
+                          <Text style={styles.suggestionText}>
+                            {item.city}
+                            {item.state ? `, ${item.state}` : ""}
+                            {item.country ? ` — ${item.country}` : ""}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
+                </View>
+                {differentLocation ? (
+                  <Text style={styles.savedNote}>
+                    Saved: {differentLocation.city}
+                  </Text>
+                ) : null}
+              </View>
+            )}
+          </View>
+
+          <View style={[styles.chipsSection, styles.section]}>
+            <View style={styles.chipsHeader}>
+              <Text style={styles.subtitle}>Event Preferences</Text>
+
+              <Pressable
+                onPress={() => {
+                  setCategories([]);
+                  pressHelper();
+                }}
+                style={styles.clearButton}
+              >
+                <Text style={styles.clearButtonText}>Clear All</Text>
               </Pressable>
             </View>
-            <CalendarSelector
-              calendars={calendars}
-              selectedCalendars={selectedCalendars}
-              setSelectedCalendars={setSelectedCalendars}
-            />
-          </View>
-        </View>
 
-        <View style={{ height: 30 }} />
+            <View style={styles.chipsRow}>
+              {ALL_CATEGORIES.map((categoryName) => (
+                <CategoryChip
+                  key={categoryName}
+                  categoryName={categoryName}
+                  categories={categories}
+                  setCategories={setCategories}
+                />
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.subtitle}>Calendars</Text>
+
+            <View style={styles.calendarSection}>
+              <View style={styles.chipsHeader}>
+                <Text style={styles.chipsTitle}>
+                  Fit to your calendar schedules
+                </Text>
+
+                <Pressable
+                  onPress={onSelectCalendars}
+                  style={styles.clearButton}
+                >
+                  <Text style={styles.clearButtonText}>
+                    {selectedCalendars.length === calendars.length
+                      ? "Clear All"
+                      : "Select All"}
+                  </Text>
+                </Pressable>
+              </View>
+              <CalendarSelector
+                calendars={calendars}
+                selectedCalendars={selectedCalendars}
+                setSelectedCalendars={setSelectedCalendars}
+              />
+            </View>
+          </View>
+
+          <View style={{ height: 30 }} />
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -326,7 +378,7 @@ const styles = StyleSheet.create({
   chipsTitle: {
     fontSize: 14,
     fontWeight: "400",
-    color: "#555"
+    color: "#555",
   },
 
   chipsRow: {
@@ -464,8 +516,8 @@ const styles = StyleSheet.create({
 
   suggestionContainer: {
     position: "absolute",
-    top: 48,
-    marginTop: 4,
+    top: 40,
+    // marginTop: 10,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: "#ddd",
