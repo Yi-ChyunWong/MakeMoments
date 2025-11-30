@@ -40,8 +40,8 @@ export default function MapComp({ latitude, longitude, onMarkerPress, events, ch
           />
         ))}
       </MapView>
-      <View style={styles.overlay}>
-        <SafeAreaView style={styles.children}>
+      <View style={styles.overlay} pointerEvents='box-none'>
+        <SafeAreaView style={styles.children} pointerEvents='box-none'>
           {children}
         </SafeAreaView>
       </View>
@@ -65,5 +65,10 @@ const styles = StyleSheet.create({
   children: {
     backgroundColor: 'white',
     paddingHorizontal: 12,
+    position: 'absolute',
+    top: 0,
+    width: '100%',
+    alignItems: 'center',
+    pointerEvents: 'box-none',
   },
 });
