@@ -1,4 +1,3 @@
-// Imports from React / RN
 import { useRouter } from "expo-router";
 import { useContext, useRef, useState } from "react";
 import {
@@ -91,6 +90,7 @@ export default function SettingIndexPage() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const pressHelper = () => {
     console.log("background clicked");
+    inputRef.current?.blur();
     setShowSuggestions(false);
   };
 
@@ -116,12 +116,6 @@ export default function SettingIndexPage() {
             pressHelper();
           }}
         >
-          <View>
-            <Image
-              source={require("@/assets/images/icon-inside.png")}
-              style={styles.logo}
-            />
-          </View>
           <View style={styles.section}>
             <Text style={styles.title}>Profile</Text>
             <ProfileCard
@@ -169,12 +163,18 @@ export default function SettingIndexPage() {
                       style={styles.differentInput}
                       value={editingLocation.city}
                       onChangeText={(text) => {
-                        setEditingLocation({ ...editingLocation, city: text });
-                        fetchSuggestions(text);
+                        const handleChangeText = async () => {
+                          setEditingLocation({ ...editingLocation, city: text });
+                          await fetchSuggestions(text);
+                        }
+                        handleChangeText();
                       }}
                       onFocus={() => {
-                        fetchSuggestions(editingLocation.city);
-                        setShowSuggestions(true);
+                        const handleFocus = async () => {
+                          await fetchSuggestions(editingLocation.city);
+                          setShowSuggestions(true);
+                        }
+                        handleFocus();
                       }}
                       placeholder="Enter a city or address"
                       placeholderTextColor="#999"
@@ -196,7 +196,7 @@ export default function SettingIndexPage() {
                   {showSuggestions && (
                     <View
                       style={styles.suggestionContainer}
-                      onStartShouldSetResponder={() => true}
+                    // onStartShouldSetResponder={() => true}
                     >
                       {suggestions.map((item, idx) => (
                         <Pressable
@@ -204,9 +204,12 @@ export default function SettingIndexPage() {
                           style={styles.suggestionItem}
                           onPress={() => {
                             setDifferentLocation(item);
+                            // console.log("dropdown clicked");
+                            console.log("Saved location:", item);
                             setEditingLocation(item);
                             setSuggestions([]);
-                            pressHelper();
+                            setShowSuggestions(false);
+                            inputRef.current?.blur();
                           }}
                         >
                           <Text style={styles.suggestionText}>
@@ -221,7 +224,7 @@ export default function SettingIndexPage() {
                 </View>
                 {differentLocation ? (
                   <Text style={styles.savedNote}>
-                    Saved: {differentLocation.city}
+                    Saved: {differentLocation.city}, {differentLocation.state}
                   </Text>
                 ) : null}
               </View>
@@ -298,11 +301,6 @@ const styles = StyleSheet.create({
 
   container: {
     paddingHorizontal: 16,
-  },
-
-  logo: {
-    width: 32,
-    height: 32,
   },
 
   section: {
