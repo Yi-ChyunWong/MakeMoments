@@ -1,7 +1,5 @@
-import { useProfile } from "@/context/ProfileContext";
-import type { NavigationProp } from "@react-navigation/native";
-import { useNavigation } from "@react-navigation/native";
-import dayjs from "dayjs";
+import { DEFAULT_PROFILE, useProfile } from "@/context/ProfileContext";
+import dayjs from 'dayjs';
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -21,47 +19,17 @@ import {
 } from "react-native-keyboard-controller";
 
 export default function ProfileScreen() {
-  const {
-    name,
-    about,
-    imageUri,
-    memberSince,
-    setName,
-    setAbout,
-    setImageUri,
-    setMemberSince,
-    clearProfile,
-  } = useProfile();
-
-  const [localName, setLocalName] = useState(name ?? "");
-  const [localAbout, setLocalAbout] = useState(about ?? "");
+  const { name, about, imageUri, memberSince, setName, setAbout, setImageUri, setMemberSince } = useProfile();
+  const [localName, setLocalName] = useState(name || "");
+  const [localAbout, setLocalAbout] = useState(about || "");
   const [localImage, setLocalImage] = useState<string | null>(imageUri ?? null);
-
   const router = useRouter();
 
   useEffect(() => {
     setLocalName(name);
-    setLocalAbout(about ?? "");
+    setLocalAbout(about || "");
     setLocalImage(imageUri ?? null);
   }, [name, about, imageUri]);
-
-  //Hiding tabs bar
-  const navigation =
-    useNavigation<NavigationProp<Record<string, object | undefined>>>();
-
-  useEffect(() => {
-    // hide parent tab bar
-    const parent = (navigation as any).getParent?.();
-    const previous =
-      parent?.getState?.().routes?.[parent.getState().index]?.params; // not required, example if saving state
-
-    parent?.setOptions?.({ tabBarStyle: { display: "none" } });
-
-    return () => {
-      // restore it when leaving
-      parent?.setOptions?.({ tabBarStyle: undefined });
-    };
-  }, [navigation]);
 
   // pick from gallery
   async function pickImage() {
@@ -108,6 +76,10 @@ export default function ProfileScreen() {
   }
 
   function onSave() {
+    if (localName === "") {
+      Alert.alert("Please enter your name :)");
+      return;
+    }
     setName(localName);
     setAbout(localAbout || null);
     setImageUri(localImage ?? null);
@@ -119,7 +91,10 @@ export default function ProfileScreen() {
   }
 
   function onClear() {
-    clearProfile();
+    setLocalName(DEFAULT_PROFILE.name);
+    setLocalAbout(DEFAULT_PROFILE.about);
+    setLocalImage(DEFAULT_PROFILE.imageUri);
+    setMemberSince(dayjs().format('MMM DD, YYYY'));
   }
 
   const viewContent = (
@@ -152,12 +127,7 @@ export default function ProfileScreen() {
 
       <View style={styles.field}>
         <Text style={styles.label}>Name</Text>
-        <TextInput
-          value={localName}
-          onChangeText={setLocalName}
-          style={styles.input}
-          placeholder="Your name"
-        />
+        <TextInput value={localName} onChangeText={setLocalName} style={styles.input} placeholder="Your name" />
       </View>
 
       <View style={styles.field}>

@@ -4,9 +4,9 @@ import { createContext, ReactNode, useContext, useEffect, useState } from "react
 
 const STORAGE_KEY = "makeMoments:profile";
 
-const DEFAULT_PROFILE = {
+export const DEFAULT_PROFILE = {
   name: "",
-  about: null,
+  about: "",
   imageUri: null,
   memberSince: null,
 };
