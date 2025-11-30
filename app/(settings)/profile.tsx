@@ -11,7 +11,7 @@ import { KeyboardAwareScrollView, KeyboardProvider } from "react-native-keyboard
 export default function ProfileScreen() {
   const { name, about, imageUri, memberSince, setName, setAbout, setImageUri, setMemberSince, clearProfile } = useProfile();
 
-  const [localName, setLocalName] = useState(name);
+  const [localName, setLocalName] = useState(name ?? "");
   const [localAbout, setLocalAbout] = useState(about ?? "");
   const [localImage, setLocalImage] = useState<string | null>(imageUri ?? null);
 
@@ -82,7 +82,7 @@ export default function ProfileScreen() {
   }
 
   function onSave() {
-    setName(localName || "Unnamed");
+    setName(localName);
     setAbout(localAbout || null);
     setImageUri(localImage ?? null);
     if (!memberSince) {
@@ -127,7 +127,7 @@ export default function ProfileScreen() {
 
       <View style={styles.field}>
         <Text style={styles.label}>Name</Text>
-        <TextInput value={localName} onChangeText={setLocalName} style={styles.input} />
+        <TextInput value={localName} onChangeText={setLocalName} style={styles.input} placeholder="Your name"/>
       </View>
 
       <View style={styles.field}>
@@ -137,6 +137,7 @@ export default function ProfileScreen() {
           onChangeText={setLocalAbout}
           style={[styles.input, { height: 140 }]}
           multiline
+          placeholder="What de you like to do on your free time?"
         />
       </View>
 
