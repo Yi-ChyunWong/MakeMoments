@@ -26,7 +26,7 @@ const MapBottomSheet = forwardRef<MapBottomSheetRef, MapBottomSheetProps>(
   ({ children, onSnapChange, isEmpty = false, showDetails = false }, ref) => {
     const bottomSheetRef = useRef<BottomSheet>(null);
     const snapPoints = useMemo(
-      () => (isEmpty ? [50] : showDetails ? [130, 450] : [50, 180, 450]),
+      () => (isEmpty ? [50, 80] : showDetails ? [130, 450] : [50, 180, 450]),
       [isEmpty, showDetails]
     );
 

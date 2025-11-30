@@ -68,7 +68,7 @@ export default function Index() {
     } else if (youStatus === 3) {
       setBottomSheetTitle("Your Past Events");
     }
-
+    setSelectedEvent(null);
     bottomSheetRef.current?.snapToIndex(0);
   }, [youStatus]);
 

@@ -1,8 +1,8 @@
-import { EventDetails } from '@/utils/event';
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { EventDetails } from "@/utils/event";
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 interface MapCompProps {
   latitude: number;
@@ -14,10 +14,23 @@ interface MapCompProps {
   selectedEvent?: EventDetails | null;
 }
 
-export default function MapComp({ latitude, longitude, onMarkerPress, events, children, mapRef, selectedEvent }: MapCompProps) {
-  console.log("MapComp rendering with latitude:", latitude, "longitude:", longitude);
+export default function MapComp({
+  latitude,
+  longitude,
+  onMarkerPress,
+  events,
+  children,
+  mapRef,
+  selectedEvent,
+}: MapCompProps) {
+  console.log(
+    "MapComp rendering with latitude:",
+    latitude,
+    "longitude:",
+    longitude
+  );
   const lowZIndex = 0;
-  const popZIndex = 999;
+  const popZIndex = 1;
   return (
     <View style={styles.container}>
       <MapView
@@ -40,13 +53,11 @@ export default function MapComp({ latitude, longitude, onMarkerPress, events, ch
               longitude: event.venue.longitude,
             }}
             onPress={() => onMarkerPress?.(event)}
-            pinColor={event.id === selectedEvent?.id ? 'red' : 'blue'}
-            zIndex={event.id === selectedEvent?.id ? popZIndex : lowZIndex}
           />
         ))}
       </MapView>
-      <View style={styles.overlay} pointerEvents='box-none'>
-        <SafeAreaView style={styles.children} pointerEvents='box-none'>
+      <View style={styles.overlay} pointerEvents="box-none">
+        <SafeAreaView style={styles.children} pointerEvents="box-none">
           {children}
         </SafeAreaView>
       </View>
@@ -63,17 +74,17 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    pointerEvents: 'box-none',
+    justifyContent: "flex-start",
+    alignItems: "center",
+    pointerEvents: "box-none",
   },
   children: {
-    backgroundColor: 'white',
+    backgroundColor: "white",
     paddingHorizontal: 12,
-    position: 'absolute',
+    position: "absolute",
     top: 0,
-    width: '100%',
-    alignItems: 'center',
-    pointerEvents: 'box-none',
+    width: "100%",
+    alignItems: "center",
+    pointerEvents: "box-none",
   },
 });
