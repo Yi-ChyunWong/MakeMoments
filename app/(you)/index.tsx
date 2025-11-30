@@ -96,7 +96,7 @@ export default function Index() {
       500
     );
 
-    bottomSheetRef.current?.snapToIndex(1);
+    bottomSheetRef.current?.snapToPosition(450);
   };
 
   const handleSnapChange = (index: number) => {
@@ -194,7 +194,7 @@ export default function Index() {
                     alignItems: "flex-end",
                     paddingHorizontal: 10,
                     zIndex: 50,
-                    marginBottom: -40,
+                    marginBottom: -30,
                   }}
                 >
                   <Pressable onPress={handleCloseDetails}>

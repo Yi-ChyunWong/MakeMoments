@@ -16,6 +16,8 @@ interface MapCompProps {
 
 export default function MapComp({ latitude, longitude, onMarkerPress, events, children, mapRef, selectedEvent }: MapCompProps) {
   console.log("MapComp rendering with latitude:", latitude, "longitude:", longitude);
+  const lowZIndex = 0;
+  const popZIndex = 999;
   return (
     <View style={styles.container}>
       <MapView
@@ -30,15 +32,16 @@ export default function MapComp({ latitude, longitude, onMarkerPress, events, ch
         }}
         showsUserLocation={true}
       >
-        {events?.map((event, index) => (
+        {events?.map((event) => (
           <Marker
-            key={index}
+            key={event.id}
             coordinate={{
               latitude: event.venue.latitude,
               longitude: event.venue.longitude,
             }}
             onPress={() => onMarkerPress?.(event)}
             pinColor={event.id === selectedEvent?.id ? 'red' : 'blue'}
+            zIndex={event.id === selectedEvent?.id ? popZIndex : lowZIndex}
           />
         ))}
       </MapView>
