@@ -62,16 +62,26 @@ export default function Index() {
   useEffect(() => {
     if (youStatus === 1) {
       setBottomSheetTitle("Your Upcoming Events");
-      setDisplayedEvents(RegisteredEvents);
     } else if (youStatus === 2) {
       setBottomSheetTitle("Your Saved Events");
-      setDisplayedEvents(SavedEvents);
     } else if (youStatus === 3) {
       setBottomSheetTitle("Your Past Events");
-      setDisplayedEvents(PastEvents);
     }
+
     bottomSheetRef.current?.snapToIndex(0);
   }, [youStatus]);
+
+  useEffect(() => {
+    if (youStatus === 1) {
+      setDisplayedEvents(RegisteredEvents);
+    } else if (youStatus === 2) {
+      setDisplayedEvents(SavedEvents);
+    } else if (youStatus === 3) {
+      setDisplayedEvents(PastEvents);
+    }
+  }, [youStatus, SavedEvents, RegisteredEvents, PastEvents]);
+
+
 
   const handleMarkerPress = (event: EventDetails) => {
     console.log("Marker pressed with eventid:", event.id);
@@ -129,6 +139,7 @@ export default function Index() {
             storedEvents={displayedEvents}
             onMarkerPress={handleMarkerPress}
             mapRef={mapRef}
+            selectedEvent={selectedEvent}
           >
             <LogoRow
               isMapView={isMapView}
