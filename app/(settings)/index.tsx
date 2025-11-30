@@ -96,7 +96,7 @@ export default function SettingIndexPage() {
   const inputRef = useRef<TextInput>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const pressHelper = () => {
-    inputRef.current?.blur();
+    // inputRef.current?.blur();
     console.log("background clicked");
   };
 
@@ -115,7 +115,13 @@ export default function SettingIndexPage() {
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        <Pressable onPress={() => pressHelper()}>
+        <Pressable
+          onPress={() => {
+            console.log("outside pressable");
+            setShowSuggestions(false);
+            pressHelper();
+          }}
+        >
           <View>
             <Image
               source={require("@/assets/images/icon-inside.png")}
@@ -176,7 +182,10 @@ export default function SettingIndexPage() {
                         setEditingLocation({ ...editingLocation, city: text });
                         fetchSuggestions(text);
                       }}
-                      onBlur={() => setShowSuggestions(false)}
+                      // onBlur={() => {
+                      //   console.log("blurred");
+                      //   setShowSuggestions(false);
+                      // }}
                       onFocus={() => {
                         fetchSuggestions(editingLocation.city);
                         setShowSuggestions(true);
@@ -184,25 +193,6 @@ export default function SettingIndexPage() {
                       placeholder="Enter a city or address"
                       placeholderTextColor="#999"
                     />
-
-                    {/* Save Button */}
-                    {/* <Pressable
-                      onPress={() => {
-                        setDifferentLocation(editingLocation || null);
-                        console.log("Saved location:", editingLocation);
-                        console.log(
-                          "Different location set to:",
-                          differentLocation
-                        );
-                        pressHelper();
-                      }}
-                      style={({ pressed }) => [
-                        styles.saveButton,
-                        pressed && styles.savePressed,
-                      ]}
-                    >
-                      <Text style={styles.saveText}>✓</Text>
-                    </Pressable> */}
 
                     <Pressable
                       onPress={() => {
