@@ -17,8 +17,8 @@ export default function ProfileCard({
     ctxProfile = undefined;
   }
 
-  const userName = ctxProfile?.name ?? "User";
-  const about = ctxProfile?.about ?? "About";
+  const userName = ctxProfile?.name || "User";
+  const about = ctxProfile?.about || "About";
   const imageUri = ctxProfile?.imageUri;
   const memberSince = ctxProfile?.memberSince || "";
   const eventImage = imageUri ? { uri: imageUri } : require("@/assets/images/default-profile.png");

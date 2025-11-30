@@ -1,7 +1,7 @@
 import { usePreferences } from "@/context/PreferencesContext";
 import * as Location from "expo-location";
 import * as SplashScreen from "expo-splash-screen";
-import React, { createContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useEffect, useState } from "react";
 
 interface LocationContextType {
   currLat: number;
@@ -27,8 +27,6 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
         // console.log("location status:", status);
         if (status !== "granted") {
           console.log("Location permission not granted.");
-          setCurrLat(35.994034);
-          setCurrLon(-78.898621);
           return;
         }
         const loc = await Location.getCurrentPositionAsync({});
@@ -36,9 +34,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
         setCurrLat(loc.coords.latitude);
         setCurrLon(loc.coords.longitude);
       } catch (e) {
-        console.log("Error getting position async:", e);
-        setCurrLat(35.994034);
-        setCurrLon(-78.898621);
+        console.log("Error getting position async (using prev location):", e);
       } finally {
         setIsReady(true);
         if (isFetchingLocation) { // fetch location every 30 seconds
