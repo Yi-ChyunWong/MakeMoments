@@ -39,11 +39,8 @@ export default function SettingIndexPage() {
   } = usePreferences();
   const { calendars } = useCalendars();
 
-  const [query, setQuery] = useState<string>("");
   const [suggestions, setSuggestions] = useState<InitialLocationData[]>([]);
   const fetchSuggestions = async (input: string) => {
-    setQuery(input);
-
     if (!input || input.trim() === "") {
       setSuggestions([]);
       return;
@@ -53,7 +50,7 @@ export default function SettingIndexPage() {
       console.log("Fetching suggestions for input:", input);
       const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
         input
-      )}&limit=5&lang=en&type=city&apiKey=${GEOAPIFY_API_KEY}`;
+      )}&limit=5&lang=en&type=city&filter=countrycode:us&apiKey=${GEOAPIFY_API_KEY}`;
 
       const res = await fetch(url);
       const data = await res.json();
@@ -90,14 +87,11 @@ export default function SettingIndexPage() {
     differentLocation ?? defaultLocation
   );
 
-  // useEffect(() => {
-  //   setEditingLocation(differentLocation ?? fallbackLocation);
-  // }, [differentLocation]);
   const inputRef = useRef<TextInput>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const pressHelper = () => {
-    // inputRef.current?.blur();
     console.log("background clicked");
+    setShowSuggestions(false);
   };
 
   const onSelectCalendars = () => {
@@ -130,7 +124,6 @@ export default function SettingIndexPage() {
           </View>
           <View style={styles.section}>
             <Text style={styles.title}>Profile</Text>
-            {/* <Text style={styles.title}>Profile</Text> */}
             <ProfileCard
               onPress={() => {
                 router.push("/(settings)/profile");
@@ -145,8 +138,6 @@ export default function SettingIndexPage() {
           </View>
 
           <View style={[styles.locationSection, styles.section]}>
-            {/* <Text style={styles.subtitle}>Location</Text> */}
-
             <View style={styles.locationRow}>
               <View style={styles.locationLeft}>
                 <Text style={styles.subtitle}>Location</Text>
@@ -171,7 +162,6 @@ export default function SettingIndexPage() {
               </Text>
             ) : (
               <View style={styles.differentRow}>
-                {/* <Text style={styles.differentLabel}>Different location</Text> */}
                 <View style={styles.autocompleteWrapper}>
                   <View style={styles.differentInputRow}>
                     <TextInput
@@ -182,10 +172,6 @@ export default function SettingIndexPage() {
                         setEditingLocation({ ...editingLocation, city: text });
                         fetchSuggestions(text);
                       }}
-                      // onBlur={() => {
-                      //   console.log("blurred");
-                      //   setShowSuggestions(false);
-                      // }}
                       onFocus={() => {
                         fetchSuggestions(editingLocation.city);
                         setShowSuggestions(true);
@@ -196,7 +182,6 @@ export default function SettingIndexPage() {
 
                     <Pressable
                       onPress={() => {
-                        // setDifferentLocation(defaultLocation);
                         setEditingLocation({ ...editingLocation, city: "" });
                         setSuggestions([]);
                         pressHelper();
