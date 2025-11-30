@@ -11,9 +11,10 @@ interface MapCompProps {
   events?: EventDetails[];
   mapRef?: React.RefObject<MapView>;
   children?: React.ReactNode;
+  selectedEvent?: EventDetails | null;
 }
 
-export default function MapComp({ latitude, longitude, onMarkerPress, events, children, mapRef }: MapCompProps) {
+export default function MapComp({ latitude, longitude, onMarkerPress, events, children, mapRef, selectedEvent }: MapCompProps) {
   console.log("MapComp rendering with latitude:", latitude, "longitude:", longitude);
   return (
     <View style={styles.container}>
@@ -37,6 +38,7 @@ export default function MapComp({ latitude, longitude, onMarkerPress, events, ch
               longitude: event.venue.longitude,
             }}
             onPress={() => onMarkerPress?.(event)}
+            pinColor={event.id === selectedEvent?.id ? 'red' : 'blue'}
           />
         ))}
       </MapView>
