@@ -4,8 +4,15 @@ import { useEventStorage } from "@/context/EventStorageContext";
 import { EventDetails } from "@/utils/event";
 
 import * as WebBrowser from "expo-web-browser";
-import { useContext } from "react";
-import { Alert, Linking, ScrollView, StyleSheet, View } from "react-native";
+import { useCallback, useContext, useState } from "react";
+import {
+  Alert,
+  Linking,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 
 interface EventDetailElementProps {
   event: EventDetails;
@@ -71,20 +78,33 @@ export default function EventDetailElement({
     }
   };
 
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 300); // delay in milliseconds
+  }, []);
+
   return (
     <View style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <EventDetailCard
-          event={event}
-          onSave={onSavePress}
-          onAddToCalendar={onAddToCalendar}
-          onRegister={onRegister}
-          titleFirst={titleFirst}
-        />
-      </ScrollView>
+      {!refreshing && (
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        >
+          <EventDetailCard
+            event={event}
+            onSave={onSavePress}
+            onAddToCalendar={onAddToCalendar}
+            onRegister={onRegister}
+            titleFirst={titleFirst}
+          />
+        </ScrollView>
+      )}
     </View>
   );
 }
