@@ -11,9 +11,10 @@ interface EventMapProps {
   onMarkerPress?: (event: EventDetails) => void;
   mapRef?: React.RefObject<MapView>;
   children?: React.ReactNode;
+  selectedEvent?: EventDetails | null;
 }
 
-export default function EventMap( { storedEvents, onMarkerPress, children, mapRef }: EventMapProps ) {
+export default function EventMap( { storedEvents, onMarkerPress, children, mapRef, selectedEvent }: EventMapProps ) {
   const { currLat, currLon } = useContext(LocationContext);
   const { differentLocation, useCurrentLocation } = usePreferences();
 
@@ -24,7 +25,7 @@ export default function EventMap( { storedEvents, onMarkerPress, children, mapRe
 
   return (
     <View style={styles.container} pointerEvents='box-none'>
-      <MapComp latitude={safeLat} longitude={safeLon} onMarkerPress={onMarkerPress} events={storedEvents} mapRef={mapRef} children={children}>
+      <MapComp latitude={safeLat} longitude={safeLon} onMarkerPress={onMarkerPress} events={storedEvents} mapRef={mapRef} selectedEvent={selectedEvent} children={children}>
       </MapComp>
     </View>
   )
