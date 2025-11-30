@@ -168,47 +168,43 @@ export default function index() {
     bottomSheetRef.current?.snapToIndex(0);
   };
 
-  const updateFreeSlots = async () => {
-    if (filterAvailability === "Fit to my calendars") {
-      const calendarIds = calendars
-        .filter((cal) => selectedCalendars.includes(cal.title))
-        .map((cal) => cal.id);
-      const slots = await getFreeSlots(
-        filterStartDate,
-        filterEndDate,
-        calendarIds
-      );
-      setFreeSlots(slots);
-    } else {
-      // all events
-      const slots = [{ start: filterStartDate, end: filterEndDate }];
-      setFreeSlots(slots);
-    }
-  };
-
-  // get free slots
-  useEffect(() => {
-    setTimeout(() => {
-      updateFreeSlots();
-      console.log("called updateFreeSlots()");
-    }, 1000);
-  }, [filterAvailability, selectedCalendars, filterStartDate, filterEndDate]);
-  // print out free slots
-  // debugFreeSlots(freeSlots, filterStartDate, filterEndDate);
-
   // load events
   useEffect(() => {
     console.log("---------------------------------");
-    const loadEvents = async () => {
+    const updateFreeSlots = async () => {
+      console.log("updateFreeSlots");
+      if (filterAvailability === "Fit to my calendars") {
+        const calendarIds = calendars
+          .filter((cal) => selectedCalendars.includes(cal.title))
+          .map((cal) => cal.id);
+        const slots = await getFreeSlots(
+          filterStartDate,
+          filterEndDate,
+          calendarIds
+        );
+        setFreeSlots(slots);
+        return slots;
+      } else {
+        // all events
+        const slots = [{ start: filterStartDate, end: filterEndDate }];
+        setFreeSlots(slots);
+        return slots;
+      }
+    };
+    const loadEvents = async (slots: TimeSlot[]) => {
       setIsLoading(true);
       setRefreshing(true);
       const newEvents: EventDetails[] = [];
       const usedLat = useCurrentLocation ? currLat : differentLocation.lat;
       const usedLon = useCurrentLocation ? currLon : differentLocation.lon;
-      console.log("Loading events at lat:", usedLat, "lon:", usedLon);
       console.log(
-        "Using current or different location:",
-        useCurrentLocation ? "current" : "different"
+        "Using [" +
+          (useCurrentLocation ? "current" : "different") +
+          "] location: (" +
+          usedLat +
+          ", " +
+          usedLon +
+          ")"
       );
       // Ticketmaster -------------------------------------
       if (filterEventSource.includes("TicketMaster")) {
@@ -269,33 +265,34 @@ export default function index() {
       );
       // console.log(`New Events: ${newEvents.length}`);
       // console.log("free slots:")
-      if (freeSlots.length > 0) {
-        let temp = newEvents
-          .filter((a) => freeSlotFilter(a, freeSlots))
-          .filter((event) =>
-            event.name.toLowerCase().includes(input.toLowerCase())
-          );
-        console.log("freeslots:" + freeSlots);
-        setLoadedEvents(temp);
-        console.log("# Events: " + temp.length);
-      } else {
-        console.log("freeslots:" + freeSlots);
-        console.log("# Events: " + newEvents.length);
-
-        setLoadedEvents(newEvents);
-      }
+      // if (freeSlots.length > 0) {
+      const temp = newEvents
+        .filter((a) => freeSlotFilter(a, slots))
+        .filter((event) =>
+          event.name.toLowerCase().includes(input.toLowerCase())
+        );
+      console.log("freeslots: " + slots.length);
+      setLoadedEvents(temp);
+      console.log("# of Events Displayed: " + temp.length);
       setIsLoading(false);
       setRefreshing(false);
     };
-    loadEvents();
+    const run = async () => {
+      const slots = await updateFreeSlots();
+      await loadEvents(slots);
+    };
+    run();
   }, [
     filterCategories,
     filterDistance,
     filterEventSource,
     input,
     useCurrentLocation,
-    freeSlots,
     refreshFlag,
+    filterAvailability,
+    selectedCalendars,
+    filterStartDate,
+    filterEndDate,
   ]);
 
   const toggleFilterTodayEvents = () => {
