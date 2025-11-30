@@ -1,10 +1,10 @@
-import { LocationContext } from '@/context/LocationContext';
-import { usePreferences } from '@/context/PreferencesContext';
-import { EventDetails } from '@/utils/event';
-import { useContext } from 'react';
-import { StyleSheet, View } from 'react-native';
-import MapView from 'react-native-maps';
-import MapComp from './MapComp';
+import { LocationContext } from "@/context/LocationContext";
+import { usePreferences } from "@/context/PreferencesContext";
+import { EventDetails } from "@/utils/event";
+import { useContext } from "react";
+import { StyleSheet, View } from "react-native";
+import MapView from "react-native-maps";
+import MapComp from "./MapComp";
 
 interface EventMapProps {
   storedEvents?: EventDetails[];
@@ -13,27 +13,41 @@ interface EventMapProps {
   children?: React.ReactNode;
 }
 
-export default function EventMap( { storedEvents, onMarkerPress, children, mapRef }: EventMapProps ) {
+export default function EventMap({
+  storedEvents,
+  onMarkerPress,
+  children,
+  mapRef,
+}: EventMapProps) {
   const { currLat, currLon } = useContext(LocationContext);
   const { differentLocation, useCurrentLocation } = usePreferences();
 
-  const safeLat = useCurrentLocation ? currLat : differentLocation.lat;   
+  const safeLat = useCurrentLocation ? currLat : differentLocation.lat;
   const safeLon = useCurrentLocation ? currLon : differentLocation.lon;
   console.log("Loading events at lat:", safeLat, "lon:", safeLon);
-  console.log("Using current or different location:", useCurrentLocation ? "current" : "different");
+  console.log(
+    "Using current or different location:",
+    useCurrentLocation ? "current" : "different"
+  );
 
   return (
-    <View style={styles.container}>
-      <MapComp latitude={safeLat} longitude={safeLon} onMarkerPress={onMarkerPress} events={storedEvents} mapRef={mapRef} children={children}>
-      </MapComp>
+    <View style={styles.container} pointerEvents="auto">
+      <MapComp
+        latitude={safeLat}
+        longitude={safeLon}
+        onMarkerPress={onMarkerPress}
+        events={storedEvents}
+        mapRef={mapRef}
+        children={children}
+      ></MapComp>
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: 'white',
+    width: "100%",
+    height: "100%",
+    backgroundColor: "white",
   },
-})
+});

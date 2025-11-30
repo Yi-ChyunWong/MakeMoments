@@ -50,7 +50,8 @@ function showEventPoster(imageLink?: string) {
         <Image
           source={{ uri: imageLink }}
           style={styles.poster}
-          resizeMode="cover"
+          resizeMode="contain"
+          borderRadius={12}
         />
       ) : (
         <View style={[styles.poster, styles.posterPlaceholder]}>
@@ -233,6 +234,8 @@ const styles = StyleSheet.create({
 
   posterWrap: {
     borderRadius: 14,
+    width: "100%",
+    height: 300,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
@@ -240,8 +243,9 @@ const styles = StyleSheet.create({
   },
   poster: {
     width: "100%",
-    height: 300,
-    borderRadius: 14,
+    height: "100%",
+    // borderRadius: 14,
+    // resizeMode: "contain",
   },
   posterPlaceholder: {
     backgroundColor: "#f0f0f0",
