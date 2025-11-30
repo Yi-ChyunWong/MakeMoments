@@ -24,6 +24,7 @@ import { Link } from "expo-router";
 import Geohash from "latlon-geohash";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import MapView from "react-native-maps";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -416,7 +417,7 @@ export default function index() {
   }
 
   return (
-    <>
+    <GestureHandlerRootView style={styles.overlayContainer}>
       {!isMapView && (
         <SafeAreaView style={styles.container}>
           {logoFilterRow()}
@@ -513,7 +514,7 @@ export default function index() {
           </MapBottomSheet>
         </>
       )}
-    </>
+    </GestureHandlerRootView>
   );
 }
 
@@ -551,5 +552,10 @@ const styles = StyleSheet.create({
     top: 156, // <-- distance under the logoFilterRow
     right: 5, // <-- anchored to the right side
     zIndex: 999, // <-- keep it above the map
+  },
+  overlayContainer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "transparent",
+    pointerEvents: "box-none",
   },
 });

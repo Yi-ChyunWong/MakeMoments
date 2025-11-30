@@ -14,6 +14,7 @@ import { EventDetails } from "@/utils/event";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import MapView from "react-native-maps";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -130,7 +131,7 @@ export default function Index() {
   };
 
   return (
-    <>
+    <GestureHandlerRootView style={styles.overlayContainer}>
       {isMapView && (
         <>
           {/*under isMapView*/}
@@ -262,7 +263,7 @@ export default function Index() {
           )}
         </SafeAreaView>
       )}
-    </>
+    </GestureHandlerRootView>
   );
 }
 
@@ -318,5 +319,10 @@ const styles = StyleSheet.create({
     top: 160, // <-- distance under the logoFilterRow
     right: 5, // <-- anchored to the right side
     zIndex: 999, // <-- keep it above the map
+  },
+  overlayContainer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "transparent",
+    pointerEvents: "box-none",
   },
 });
